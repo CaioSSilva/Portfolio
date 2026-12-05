@@ -1,40 +1,19 @@
 import { GoogleGenerativeAI, Part } from '@google/generative-ai';
-
-interface ApiRequest {
-  method?: string;
-  headers: Record<string, string | string[] | undefined>;
-  body?: unknown;
-}
-
-interface ApiResponse {
-  headersSent: boolean;
-  setHeader(name: string, value: string): void;
-  status(code: number): ApiResponse;
-  json(body: unknown): void;
-  write(chunk: string): void;
-  end(): void;
-}
-
-interface GeminiModelRaw {
-  name: string;
-  displayName: string;
-  description?: string;
-  supportedGenerationMethods?: string[];
-}
-
-interface GeminiRequestBody {
-  prompt?: string;
-  history?: string;
-  fileData?: { mimeType: string; b64: string };
-  model?: string;
-  systemInstruction?: string;
-  stream?: boolean;
-}
-
-const ALLOWED_ORIGINS = new Set(['https://caiossilva.com', 'https://www.caiossilva.com']);
-
-const MODEL_PATTERN = /^gemini-[a-z0-9.-]+$/i;
-const MAX_PROMPT_LENGTH = 12000;
+import type {
+  ApiRequest,
+  ApiResponse,
+  GeminiFileData,
+  GeminiModelRaw,
+  GeminiRequestBody,
+} from '../src/app/core/models/gemini';
+import {
+  ALLOWED_ORIGINS,
+  MAX_FILE_B64_LENGTH,
+  MAX_HISTORY_LENGTH,
+  MAX_PROMPT_LENGTH,
+  MAX_SYSTEM_INSTRUCTION_LENGTH,
+  MODEL_PATTERN,
+} from './_constants.js';
 
 function getOrigin(req: ApiRequest): string | undefined {
   const header = req.headers['origin'];
@@ -68,7 +47,7 @@ function parseBody(raw: unknown): GeminiRequestBody {
 function buildParts(
   prompt: string,
   history?: string,
-  fileData?: { mimeType: string; b64: string },
+  fileData?: GeminiFileData,
 ): Array<string | Part> {
   const parts: Array<string | Part> = [];
   if (history) {
@@ -143,6 +122,44 @@ async function streamOnce(
   res.end();
 }
 
+function validateBody(body: GeminiRequestBody): string | null {
+  const { prompt, history, fileData, model, systemInstruction } = body;
+
+  if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > MAX_PROMPT_LENGTH) {
+    return 'Invalid prompt';
+  }
+
+  if (history != null && (typeof history !== 'string' || history.length > MAX_HISTORY_LENGTH)) {
+    return 'Invalid history';
+  }
+
+  if (
+    systemInstruction != null &&
+    (typeof systemInstruction !== 'string' ||
+      systemInstruction.length > MAX_SYSTEM_INSTRUCTION_LENGTH)
+  ) {
+    return 'Invalid system instruction';
+  }
+
+  if (fileData != null) {
+    const isValidFile =
+      typeof fileData === 'object' &&
+      typeof fileData.mimeType === 'string' &&
+      typeof fileData.b64 === 'string' &&
+      fileData.b64.length <= MAX_FILE_B64_LENGTH;
+
+    if (!isValidFile) {
+      return 'Invalid file data';
+    }
+  }
+
+  if (typeof model !== 'string' || !MODEL_PATTERN.test(model)) {
+    return 'Invalid model';
+  }
+
+  return null;
+}
+
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   const origin = getOrigin(req);
   if (!isAllowedOrigin(origin)) {
@@ -181,18 +198,18 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     }
 
     const body = parseBody(req.body);
-    const { prompt, history, fileData, model, systemInstruction = '', stream = false } = body;
-
-    if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > MAX_PROMPT_LENGTH) {
-      res.status(400).json({ error: 'Invalid prompt' });
+    const validationError = validateBody(body);
+    if (validationError) {
+      res.status(400).json({ error: validationError });
       return;
     }
 
-    if (typeof model !== 'string' || !MODEL_PATTERN.test(model)) {
-      res.status(400).json({ error: 'Invalid model' });
-      return;
-    }
-
+    const prompt = body.prompt!;
+    const model = body.model!;
+    const history = body.history ?? undefined;
+    const fileData = body.fileData ?? undefined;
+    const systemInstruction = body.systemInstruction ?? '';
+    const stream = Boolean(body.stream);
     const parts = buildParts(prompt, history, fileData);
 
     if (stream) {
