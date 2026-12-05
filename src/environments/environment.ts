@@ -1,4 +1,3 @@
 export const environment = {
-  geminiApiKey: '',
-  geminiApiKey2: '',
+  geminiApiUrl: '/api/gemini',
 };

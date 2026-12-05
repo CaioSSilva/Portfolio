@@ -1,16 +1,19 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
-
 export interface GeminiModel {
   name: string;
   displayName: string;
   description: string;
 }
 
-export interface GeminiModelRaw {
-  name: string;
-  displayName: string;
-  description: string;
-  supportedGenerationMethods?: string[];
+export interface GeminiFileData {
+  mimeType: string;
+  b64: string;
 }
 
-export type GenAIFactory = (apiKey: string) => Pick<GoogleGenerativeAI, 'getGenerativeModel'>;
+export interface GeminiGeneratePayload {
+  prompt: string;
+  history?: string;
+  fileData?: GeminiFileData;
+  model: string;
+  systemInstruction: string;
+  stream: boolean;
+}

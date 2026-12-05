@@ -3,7 +3,7 @@
   "version": "3.3.0",
   "scripts": {
     "ng": "ng",
-    "start": "node -r dotenv/config mynode.js && ng serve",
+    "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
@@ -55,7 +55,7 @@
     "canvas@3.2.3": true,
     "@parcel/watcher@2.6.0": true,
     "esbuild@0.28.2": true,
-    "lmdb@3.5.6": true,
-    "msgpackr-extract@3.0.7": true
+    "msgpackr-extract@3.0.7": true,
+    "lmdb@3.5.9": true
   }
 }

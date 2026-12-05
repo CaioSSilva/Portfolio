@@ -1,23 +1,16 @@
-import { inject, Injectable, InjectionToken } from '@angular/core';
-import { GoogleGenerativeAI, Part } from '@google/generative-ai';
+import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { LanguageService } from './language';
 import { Settings } from './settings';
 import { FileSystem } from './file-system';
 import { HERMES_DOCS } from './hermes-docs';
-import { GenAIFactory, GeminiModel, GeminiModelRaw } from '../models/gemini';
+import { GeminiFileData, GeminiGeneratePayload, GeminiModel } from '../models/gemini';
 
-export type { GeminiModel, GenAIFactory };
-
-export const GENAI_FACTORY = new InjectionToken<GenAIFactory>('GENAI_FACTORY', {
-  providedIn: 'root',
-  factory: () => (apiKey: string) => new GoogleGenerativeAI(apiKey),
-});
+export type { GeminiModel };
 
 @Injectable({ providedIn: 'root' })
 export class Gemini {
   private readonly langService = inject(LanguageService);
-  private readonly genAIFactory = inject(GENAI_FACTORY);
   private readonly settings = inject(Settings);
   private readonly fileSystem = inject(FileSystem);
 
@@ -38,106 +31,89 @@ export class Gemini {
       if (node.url) lines.push(`- ${node.name}: ${node.url}`);
     }
     if (lines.length === 0) return '';
-    const header = lang === 'pt'
-      ? '\n\n## Arquivos no sistema\nUse o path exato abaixo em ações como read_file_content ou open_file:\n'
-      : '\n\n## Files in the system\nUse the exact path below in actions like read_file_content or open_file:\n';
+    const header =
+      lang === 'pt'
+        ? '\n\n## Arquivos no sistema\nUse o path exato abaixo em ações como read_file_content ou open_file:\n'
+        : '\n\n## Files in the system\nUse the exact path below in actions like read_file_content or open_file:\n';
     return header + lines.join('\n');
   }
 
-  private buildParts(
+  private buildPayload(
     prompt: string,
-    history?: string,
-    fileData?: { mimeType: string; b64: string },
-  ): Array<string | Part> {
-    const parts: Array<string | Part> = [];
-    if (history) {
-      parts.push(history);
-    }
-    parts.push(prompt);
-    if (fileData) {
-      parts.push({
-        inlineData: { data: fileData.b64, mimeType: fileData.mimeType },
-      });
-    }
-    return parts;
+    history: string,
+    fileData: GeminiFileData | undefined,
+    stream: boolean,
+  ): GeminiGeneratePayload {
+    return {
+      prompt,
+      history,
+      fileData,
+      model: this.settings.geminiModel(),
+      systemInstruction: this.buildSystemInstruction(),
+      stream,
+    };
   }
 
   async listModels(): Promise<GeminiModel[]> {
-    const apiKey = environment.geminiApiKey;
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`,
-    );
+    const response = await fetch(environment.geminiApiUrl);
     if (!response.ok) throw new Error(`Failed to list models: ${response.status}`);
-    const data = await response.json();
-    const all: GeminiModelRaw[] = data.models ?? [];
-    return all
-      .filter((model) => model.supportedGenerationMethods?.includes('generateContent'))
-      .map((model) => ({
-        name: model.name.replace('models/', ''),
-        displayName: model.displayName,
-        description: model.description ?? '',
-      }));
-  }
-
-  private getModel(apiKey: string): ReturnType<GoogleGenerativeAI['getGenerativeModel']> {
-    const genAI = this.genAIFactory(apiKey);
-    return genAI.getGenerativeModel({
-      model: this.settings.geminiModel(),
-      systemInstruction: this.buildSystemInstruction(),
-    });
-  }
-
-  private isFallbackError(error: Error): boolean {
-    const errorMessage = error.message;
-    return (
-      errorMessage.includes('404') ||
-      errorMessage.includes('NOT_FOUND') ||
-      errorMessage.includes('429') ||
-      errorMessage.includes('RESOURCE_EXHAUSTED')
-    );
+    const data = (await response.json()) as { models?: GeminiModel[] };
+    return data.models ?? [];
   }
 
   async generateResponse(
     prompt: string,
     history: string,
-    fileData?: { mimeType: string; b64: string },
+    fileData?: GeminiFileData,
   ): Promise<string> {
-    const parts = this.buildParts(prompt, history, fileData);
+    const response = await fetch(environment.geminiApiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(this.buildPayload(prompt, history, fileData, false)),
+    });
 
-    try {
-      const result = await this.getModel(environment.geminiApiKey).generateContent(parts);
-      return result.response.text();
-    } catch (error) {
-      if (!this.isFallbackError(error as Error)) throw error;
-      const result = await this.getModel(environment.geminiApiKey2).generateContent(parts);
-      return result.response.text();
+    if (!response.ok) {
+      throw new Error(`Failed to generate response: ${response.status}`);
     }
+
+    const data = (await response.json()) as { text?: string };
+    return data.text ?? '';
   }
 
   async generateResponseStream(
     prompt: string,
     history: string,
-    fileData: { mimeType: string; b64: string } | undefined,
+    fileData: GeminiFileData | undefined,
     onChunk: (chunkText: string) => void,
   ): Promise<string> {
-    const parts = this.buildParts(prompt, history, fileData);
+    const response = await fetch(environment.geminiApiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(this.buildPayload(prompt, history, fileData, true)),
+    });
 
-    const runStream = async (apiKey: string): Promise<string> => {
-      const result = await this.getModel(apiKey).generateContentStream(parts);
-      let fullText = '';
-      for await (const chunk of result.stream) {
-        const chunkText = chunk.text();
-        fullText += chunkText;
-        onChunk(fullText);
-      }
-      return fullText;
-    };
-
-    try {
-      return await runStream(environment.geminiApiKey);
-    } catch (error) {
-      if (!this.isFallbackError(error as Error)) throw error;
-      return await runStream(environment.geminiApiKey2);
+    if (!response.ok || !response.body) {
+      throw new Error(`Failed to stream response: ${response.status}`);
     }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let fullText = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const chunkText = decoder.decode(value, { stream: true });
+      fullText += chunkText;
+      onChunk(fullText);
+    }
+
+    const remaining = decoder.decode();
+    if (remaining) {
+      fullText += remaining;
+      onChunk(fullText);
+    }
+
+    return fullText;
   }
 }
