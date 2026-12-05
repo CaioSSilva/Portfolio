@@ -21,7 +21,7 @@ export class Theme {
 
   private applyTheme(isDark: boolean): void {
     document.documentElement.classList.toggle('dark', isDark);
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    this.saveTheme(isDark ? 'dark' : 'light');
   }
 
   private listenToSystemChanges(): void {
@@ -29,7 +29,7 @@ export class Theme {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
       if (mediaQuery.addEventListener) {
         mediaQuery.addEventListener('change', (event) => {
-          if (typeof localStorage !== 'undefined' && !localStorage.getItem('theme')) {
+          if (!this.getSavedTheme()) {
             this.isDarkMode.set(event.matches);
           }
         });
@@ -38,13 +38,28 @@ export class Theme {
   }
 
   private getInitialTheme(): boolean {
+    const saved = this.getSavedTheme();
+    if (saved) return saved === 'dark';
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return false;
+  }
+
+  private getSavedTheme(): string | null {
     try {
-      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('theme') : null;
-      if (saved) return saved === 'dark';
-      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
+        return localStorage.getItem('theme');
       }
     } catch {}
-    return false;
+    return null;
+  }
+
+  private saveTheme(theme: 'dark' | 'light'): void {
+    try {
+      if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+        localStorage.setItem('theme', theme);
+      }
+    } catch {}
   }
 }

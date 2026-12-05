@@ -11,6 +11,7 @@ import { signal } from '@angular/core';
 describe('HermesMediaActionsService', () => {
   let service: HermesMediaActionsService;
   let audioPlayerSpy: {
+    play: ReturnType<typeof vi.fn>;
     togglePlay: ReturnType<typeof vi.fn>;
     nextTrack: ReturnType<typeof vi.fn>;
     prevTrack: ReturnType<typeof vi.fn>;
@@ -22,6 +23,7 @@ describe('HermesMediaActionsService', () => {
   };
   let fileSystemSpy: {
     ensureLoaded: ReturnType<typeof vi.fn>;
+    allFiles: ReturnType<typeof vi.fn>;
     searchFiles: ReturnType<typeof vi.fn>;
     getFileExtension: ReturnType<typeof vi.fn>;
   };
@@ -39,6 +41,7 @@ describe('HermesMediaActionsService', () => {
 
   beforeEach(() => {
     audioPlayerSpy = {
+      play: vi.fn().mockResolvedValue(undefined),
       togglePlay: vi.fn(),
       nextTrack: vi.fn(),
       prevTrack: vi.fn(),
@@ -50,6 +53,7 @@ describe('HermesMediaActionsService', () => {
     };
     fileSystemSpy = {
       ensureLoaded: vi.fn().mockResolvedValue(undefined),
+      allFiles: vi.fn().mockReturnValue([mockTrack]),
       searchFiles: vi.fn().mockReturnValue([mockTrack]),
       getFileExtension: vi.fn().mockReturnValue('mp3'),
     };
@@ -78,85 +82,114 @@ describe('HermesMediaActionsService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('music_play_pause calls togglePlay', () => {
-    service.execute({ type: 'music_play_pause' });
+  it('music_play_pause calls togglePlay when a track is loaded', async () => {
+    audioPlayerSpy.currentTrack.set(mockTrack);
+    await service.execute({ type: 'music_play_pause' });
     expect(audioPlayerSpy.togglePlay).toHaveBeenCalled();
   });
 
-  it('music_next calls nextTrack', () => {
-    service.execute({ type: 'music_next' });
+  it('music_play_pause starts first available track when no track is loaded', async () => {
+    await service.execute({ type: 'music_play_pause' });
+    expect(audioPlayerSpy.play).toHaveBeenCalledWith(mockTrack, [mockTrack]);
+  });
+
+  it('music_next calls nextTrack when a track is loaded', async () => {
+    audioPlayerSpy.currentTrack.set(mockTrack);
+    await service.execute({ type: 'music_next' });
     expect(audioPlayerSpy.nextTrack).toHaveBeenCalled();
   });
 
-  it('music_prev calls prevTrack', () => {
-    service.execute({ type: 'music_prev' });
+  it('music_next starts playback when no track is loaded', async () => {
+    await service.execute({ type: 'music_next' });
+    expect(audioPlayerSpy.play).toHaveBeenCalledWith(mockTrack, [mockTrack]);
+  });
+
+  it('music_prev calls prevTrack when a track is loaded', async () => {
+    audioPlayerSpy.currentTrack.set(mockTrack);
+    await service.execute({ type: 'music_prev' });
     expect(audioPlayerSpy.prevTrack).toHaveBeenCalled();
   });
 
-  it('music_stop calls stop', () => {
-    service.execute({ type: 'music_stop' });
+  it('music_stop calls stop', async () => {
+    await service.execute({ type: 'music_stop' });
     expect(audioPlayerSpy.stop).toHaveBeenCalled();
   });
 
-  it('music_set_volume sets volume between 0 and 1', () => {
-    service.execute({ type: 'music_set_volume', payload: { volume: 50 } });
+  it('music_set_volume sets volume between 0 and 1', async () => {
+    await service.execute({ type: 'music_set_volume', payload: { volume: 50 } });
     expect(audioPlayerSpy.setVolume).toHaveBeenCalledWith(0.5);
   });
 
-  it('music_set_volume throws when volume is not a number', () => {
-    expect(() => service.execute({ type: 'music_set_volume', payload: {} })).toThrow(
+  it('music_set_volume accepts percentage strings', async () => {
+    await service.execute({ type: 'music_set_volume', payload: { volume: '75%' as never } });
+    expect(audioPlayerSpy.setVolume).toHaveBeenCalledWith(0.75);
+  });
+
+  it('music_set_volume rejects when volume is not a number', async () => {
+    await expect(service.execute({ type: 'music_set_volume', payload: {} })).rejects.toThrow(
       'Invalid volume',
     );
   });
 
-  it('music_toggle_mute calls toggleMute', () => {
-    service.execute({ type: 'music_toggle_mute' });
+  it('music_toggle_mute calls toggleMute', async () => {
+    await service.execute({ type: 'music_toggle_mute' });
     expect(audioPlayerSpy.toggleMute).toHaveBeenCalled();
   });
 
-  it('music_seek calls seek with specified time', () => {
-    service.execute({ type: 'music_seek', payload: { time: 45 } });
+  it('music_seek calls seek with specified time', async () => {
+    await service.execute({ type: 'music_seek', payload: { time: 45 } });
     expect(audioPlayerSpy.seek).toHaveBeenCalledWith(45);
   });
 
-  it('music_seek throws when time is not a number', () => {
-    expect(() => service.execute({ type: 'music_seek', payload: {} })).toThrow(
+  it('music_seek parses mm:ss strings', async () => {
+    await service.execute({ type: 'music_seek', payload: { time: '1:30' as never } });
+    expect(audioPlayerSpy.seek).toHaveBeenCalledWith(90);
+  });
+
+  it('music_seek rejects when time is not a number', async () => {
+    await expect(service.execute({ type: 'music_seek', payload: {} })).rejects.toThrow(
       'Invalid seek time',
     );
   });
 
   it('music_play_track searches and opens the track', async () => {
-    service.execute({ type: 'music_play_track', payload: { query: 'bohemian' } });
-    await vi.waitFor(() => expect(processManagerSpy.openFile).toHaveBeenCalledWith(mockTrack));
+    await service.execute({ type: 'music_play_track', payload: { query: 'bohemian' } });
+    expect(processManagerSpy.openFile).toHaveBeenCalledWith(mockTrack);
   });
 
-  it('music_play_track throws when query is missing', () => {
-    expect(() => service.execute({ type: 'music_play_track', payload: {} })).toThrow(
-      'Missing music query',
+  it('music_play_track plays first track when query is omitted', async () => {
+    await service.execute({ type: 'music_play_track', payload: {} });
+    expect(audioPlayerSpy.play).toHaveBeenCalledWith(mockTrack, [mockTrack]);
+  });
+
+  it('music_play_track rejects when no tracks exist', async () => {
+    fileSystemSpy.allFiles.mockReturnValue([]);
+    await expect(service.execute({ type: 'music_play_track', payload: {} })).rejects.toThrow(
+      'No audio tracks available',
     );
   });
 
   describe('music_get_current', () => {
-    it('shows a notification with the current track name when playing', () => {
+    it('shows a notification with the current track name when playing', async () => {
       audioPlayerSpy.currentTrack.set(mockTrack);
-      service.execute({ type: 'music_get_current' });
+      await service.execute({ type: 'music_get_current' });
       expect(notificationSpy.show).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'bohemian.mp3' }),
       );
     });
 
-    it('shows a notification with no-track message when nothing is playing', () => {
+    it('shows a notification with no-track message when nothing is playing', async () => {
       audioPlayerSpy.currentTrack.set(null);
-      service.execute({ type: 'music_get_current' });
+      await service.execute({ type: 'music_get_current' });
       expect(notificationSpy.show).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'No track is currently playing.' }),
       );
     });
 
-    it('uses Portuguese message when lang is pt', () => {
+    it('uses Portuguese message when lang is pt', async () => {
       languageSpy.currentLang.mockReturnValue('pt');
       audioPlayerSpy.currentTrack.set(null);
-      service.execute({ type: 'music_get_current' });
+      await service.execute({ type: 'music_get_current' });
       expect(notificationSpy.show).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'Nenhuma música tocando no momento.' }),
       );

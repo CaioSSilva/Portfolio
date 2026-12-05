@@ -79,9 +79,24 @@ export class HermesSystemActionsService {
   }
 
   private setTheme(action: HermesAction): void {
-    const payload = action.payload as SetThemePayload | undefined;
-    if (typeof payload?.dark !== 'boolean') throw new Error('Invalid theme value');
-    this.theme.setDark(payload.dark);
+    const payload = action.payload as (SetThemePayload & { theme?: string }) | undefined;
+    const rawDark = payload?.dark as unknown;
+    let isDark: boolean | null = null;
+
+    if (typeof rawDark === 'boolean') {
+      isDark = rawDark;
+    } else if (typeof rawDark === 'string') {
+      const lowered = rawDark.trim().toLowerCase();
+      if (lowered === 'true' || lowered === 'dark') isDark = true;
+      if (lowered === 'false' || lowered === 'light') isDark = false;
+    } else if (typeof payload?.theme === 'string') {
+      const lowered = payload.theme.trim().toLowerCase();
+      if (lowered === 'dark') isDark = true;
+      if (lowered === 'light') isDark = false;
+    }
+
+    if (isDark === null) throw new Error('Invalid theme value');
+    this.theme.setDark(isDark);
   }
 
   private setWallpaper(action: HermesAction): void {
@@ -90,16 +105,22 @@ export class HermesSystemActionsService {
     this.settings.setWallpaper(payload.path);
   }
 
+  private parseSize(payload: SetSizePayload | undefined): number {
+    const raw = payload?.size as unknown;
+    if (raw === null || raw === undefined || raw === '') throw new Error('Invalid size');
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed)) throw new Error('Invalid size');
+    return parsed;
+  }
+
   private setDockSize(action: HermesAction): void {
-    const payload = action.payload as SetSizePayload | undefined;
-    if (typeof payload?.size !== 'number') throw new Error('Invalid dock size');
-    this.settings.setDockSize(payload.size);
+    const size = this.parseSize(action.payload as SetSizePayload | undefined);
+    this.settings.setDockSize(size);
   }
 
   private setDesktopSize(action: HermesAction): void {
-    const payload = action.payload as SetSizePayload | undefined;
-    if (typeof payload?.size !== 'number') throw new Error('Invalid desktop size');
-    this.settings.setDesktopSize(payload.size);
+    const size = this.parseSize(action.payload as SetSizePayload | undefined);
+    this.settings.setDesktopSize(size);
   }
 
   private playSound(action: HermesAction): void {

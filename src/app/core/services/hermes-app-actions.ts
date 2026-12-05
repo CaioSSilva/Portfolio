@@ -19,6 +19,7 @@ import { HttpClient } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 import { HermesChatService } from './hermes-chat';
 import { IMAGE_EXTENSIONS, DOC_EXTENSIONS, FileItem } from '../models/file';
+import { AppDefinition } from '../models/dock';
 
 @Injectable({ providedIn: 'root' })
 export class HermesAppActionsService {
@@ -28,7 +29,7 @@ export class HermesAppActionsService {
   private readonly http = inject(HttpClient);
   private readonly injector = inject(Injector);
 
-  execute(action: HermesAction): void {
+  async execute(action: HermesAction): Promise<void> {
     switch (action.type) {
       case 'open_app':
         this.openApp(action);
@@ -40,10 +41,10 @@ export class HermesAppActionsService {
         this.openFile(action);
         break;
       case 'photos_open_photo':
-        this.openMediaByQuery(action, IMAGE_EXTENSIONS);
+        await this.openMediaByQuery(action, IMAGE_EXTENSIONS);
         break;
       case 'docs_open_document':
-        this.openMediaByQuery(action, DOC_EXTENSIONS);
+        await this.openMediaByQuery(action, DOC_EXTENSIONS);
         break;
       case 'terminal_exec':
         this.terminalExec(action);
@@ -52,7 +53,7 @@ export class HermesAppActionsService {
         this.filesSearch(action);
         break;
       case 'read_file_content':
-        this.readFileContent(action);
+        await this.readFileContent(action);
         break;
       default:
         this.dispatchWindowOrBrowserAction(action);
@@ -79,40 +80,48 @@ export class HermesAppActionsService {
     }
   }
 
+  private resolveApp(appQuery: string | undefined): AppDefinition | undefined {
+    const normalized = appQuery?.trim().toLowerCase();
+    if (!normalized) return undefined;
+    return this.appRegistry.getAppById(normalized) ?? this.appRegistry.searchApps(normalized)[0];
+  }
+
   private openApp(action: HermesAction): void {
     const payload = action.payload as OpenAppPayload | undefined;
-    if (!payload?.app) throw new Error('Missing app');
-    const app = this.appRegistry.getAppById(payload.app);
-    if (!app) throw new Error(`App not found: ${payload.app}`);
+    const app = this.resolveApp(payload?.app);
+    if (!app) throw new Error(`App not found: ${payload?.app}`);
     this.processManager.open(app, app.data);
   }
 
   private closeApp(action: HermesAction): void {
     const payload = action.payload as CloseAppPayload | undefined;
-    if (!payload?.app) throw new Error('Missing app');
-    this.processManager.closeAllInstancesById(payload.app);
+    const app = this.resolveApp(payload?.app);
+    const targetId = app?.id ?? payload?.app?.trim();
+    if (!targetId) throw new Error('Missing app');
+    this.processManager.closeAllInstancesById(targetId);
   }
 
   private openFile(action: HermesAction): void {
-    const payload = action.payload as OpenFilePayload | undefined;
-    if (!payload?.name || !payload?.url) throw new Error('Missing file info');
+    const payload = action.payload as (OpenFilePayload & { path?: string }) | undefined;
+    const url = payload?.url ?? payload?.path;
+    if (!url) throw new Error('Missing file info');
+    const name = payload?.name || url.split('/').pop() || url;
     this.processManager.openFile({
-      id: payload.name,
-      name: payload.name,
+      id: name,
+      name,
       type: 'file',
       icon: 'fas fa-file',
-      url: payload.url as string,
+      url,
     });
   }
 
-  private openMediaByQuery(action: HermesAction, extensions: string[]): void {
+  private async openMediaByQuery(action: HermesAction, extensions: string[]): Promise<void> {
     const payload = action.payload as MediaSearchPayload | undefined;
     if (!payload?.query) throw new Error('Missing search query');
-    this.fileSystem.ensureLoaded().then(() => {
-      const file = this.findByQuery(payload.query, extensions);
-      if (!file) throw new Error(`No file found for: ${payload.query}`);
-      this.processManager.openFile(file);
-    });
+    await this.fileSystem.ensureLoaded();
+    const file = this.findByQuery(payload.query, extensions);
+    if (!file) throw new Error(`No file found for: ${payload.query}`);
+    this.processManager.openFile(file);
   }
 
   private findByQuery(query: string, extensions: string[]): FileItem | undefined {
@@ -128,10 +137,16 @@ export class HermesAppActionsService {
 
   private focusApp(action: HermesAction): void {
     const payload = action.payload as FocusAppPayload | undefined;
-    if (!payload?.app) throw new Error('Missing app');
-    const target = this.processManager.processes().find((proc) => proc.appId === payload.app);
-    if (!target) throw new Error(`App not running: ${payload.app}`);
-    this.processManager.focus(target.id);
+    const app = this.resolveApp(payload?.app);
+    const targetId = app?.id ?? payload?.app?.trim();
+    if (!targetId) throw new Error('Missing app');
+    const target = this.processManager.processes().find((proc) => proc.appId === targetId);
+    if (target) {
+      this.processManager.focus(target.id);
+      return;
+    }
+    if (!app) throw new Error(`App not running: ${targetId}`);
+    this.processManager.open(app, app.data);
   }
 
   private browserOpenUrl(action: HermesAction): void {
@@ -139,7 +154,10 @@ export class HermesAppActionsService {
     if (!payload?.url) throw new Error('Missing url');
     const app = this.appRegistry.getAppById('firefox');
     if (!app) throw new Error('Firefox not found');
-    this.processManager.open(app, { url: payload.url });
+    const normalizedUrl = /^https?:\/\//i.test(payload.url)
+      ? payload.url
+      : `https://${payload.url}`;
+    this.processManager.open(app, { url: normalizedUrl });
   }
 
   private browserSearch(action: HermesAction): void {
@@ -167,14 +185,13 @@ export class HermesAppActionsService {
     this.processManager.open(app, { searchQuery: payload.query });
   }
 
-  private readFileContent(action: HermesAction): void {
-    const payload = action.payload as ReadFileContentPayload | undefined;
-    if (!payload?.path) throw new Error('Missing file path');
-    this.fileSystem.ensureLoaded().then(() =>
-      lastValueFrom(this.http.get(payload.path, { responseType: 'text' })).then((content) => {
-        const chat = this.injector.get(HermesChatService);
-        chat.injectSystemMessage(payload.path, content);
-      }),
-    );
+  private async readFileContent(action: HermesAction): Promise<void> {
+    const payload = action.payload as (ReadFileContentPayload & { url?: string }) | undefined;
+    const path = payload?.path ?? payload?.url;
+    if (!path) throw new Error('Missing file path');
+    await this.fileSystem.ensureLoaded();
+    const content = await lastValueFrom(this.http.get(path, { responseType: 'text' }));
+    const chat = this.injector.get(HermesChatService);
+    chat.injectSystemMessage(path, content);
   }
 }

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Hermes } from './hermes';
-import { Gemini, GENAI_FACTORY, GenAIFactory } from '../../core/services/gemini';
+import { Gemini } from '../../core/services/gemini';
 import { LanguageService } from '../../core/services/language';
 import { NotificationService } from '../../core/services/notification';
 import { HermesActionService } from '../../core/services/hermes-action';
@@ -23,20 +23,6 @@ describe('Hermes', () => {
     parseActions: ReturnType<typeof vi.fn>;
     execute: ReturnType<typeof vi.fn>;
   };
-
-  const makeFactory = (): GenAIFactory => () => ({
-    getGenerativeModel: vi.fn().mockReturnValue({
-      generateContent: vi.fn().mockResolvedValue({
-        response: { text: () => 'Mocked response' },
-      }),
-      generateContentStream: vi.fn().mockResolvedValue({
-        stream: (async function* () {
-          yield { text: () => 'Mocked stream' };
-        })(),
-      }),
-    }),
-  });
-
   let settingsSpy: {
     geminiModel: ReturnType<typeof vi.fn>;
     setGeminiModel: ReturnType<typeof vi.fn>;
@@ -77,7 +63,7 @@ describe('Hermes', () => {
         cleanText: 'Mock AI response',
         actions: [],
       } satisfies ParseActionResult),
-      execute: vi.fn(),
+      execute: vi.fn().mockResolvedValue(undefined),
     };
 
     await TestBed.configureTestingModule({
@@ -86,7 +72,6 @@ describe('Hermes', () => {
         LanguageService,
         HermesChatService,
         { provide: Gemini, useValue: geminiSpy },
-        { provide: GENAI_FACTORY, useValue: makeFactory() },
         { provide: NotificationService, useValue: notificationSpy },
         { provide: HermesActionService, useValue: actionServiceSpy },
         { provide: Settings, useValue: settingsSpy },

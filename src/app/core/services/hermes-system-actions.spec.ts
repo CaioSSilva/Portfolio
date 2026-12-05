@@ -67,7 +67,12 @@ describe('HermesSystemActionsService', () => {
       expect(themeSpy.setDark).toHaveBeenCalledWith(true);
     });
 
-    it('set_theme throws when dark is not a boolean', () => {
+    it('set_theme accepts theme string fallback', () => {
+      service.execute({ type: 'set_theme', payload: { theme: 'light' } as never });
+      expect(themeSpy.setDark).toHaveBeenCalledWith(false);
+    });
+
+    it('set_theme throws when dark is not valid', () => {
       expect(() => service.execute({ type: 'set_theme', payload: { dark: 'yes' } })).toThrow(
         'Invalid theme value',
       );
@@ -96,9 +101,14 @@ describe('HermesSystemActionsService', () => {
       expect(settingsSpy.setDockSize).toHaveBeenCalledWith(56);
     });
 
+    it('set_dock_size accepts numeric string', () => {
+      service.execute({ type: 'set_dock_size', payload: { size: '56' as never } });
+      expect(settingsSpy.setDockSize).toHaveBeenCalledWith(56);
+    });
+
     it('set_dock_size throws when size is not a number', () => {
       expect(() => service.execute({ type: 'set_dock_size', payload: { size: 'big' } })).toThrow(
-        'Invalid dock size',
+        'Invalid size',
       );
     });
 
@@ -107,9 +117,9 @@ describe('HermesSystemActionsService', () => {
       expect(settingsSpy.setDesktopSize).toHaveBeenCalledWith(44);
     });
 
-    it('set_desktop_size throws when size is not a number', () => {
+    it('set_desktop_size throws when size is null', () => {
       expect(() => service.execute({ type: 'set_desktop_size', payload: { size: null } })).toThrow(
-        'Invalid desktop size',
+        'Invalid size',
       );
     });
 

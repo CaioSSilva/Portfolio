@@ -11,7 +11,7 @@ import {
   ParseActionResult,
 } from '../models/hermes-action';
 
-const APP_ACTION_TYPES: HermesActionType[] = [
+const APP_ACTION_TYPES = new Set<HermesActionType>([
   'open_app',
   'close_app',
   'open_file',
@@ -25,8 +25,9 @@ const APP_ACTION_TYPES: HermesActionType[] = [
   'terminal_exec',
   'files_search',
   'read_file_content',
-];
-const MEDIA_ACTION_TYPES: HermesActionType[] = [
+]);
+
+const MEDIA_ACTION_TYPES = new Set<HermesActionType>([
   'music_play_pause',
   'music_next',
   'music_prev',
@@ -36,8 +37,9 @@ const MEDIA_ACTION_TYPES: HermesActionType[] = [
   'music_toggle_mute',
   'music_seek',
   'music_get_current',
-];
-const SYSTEM_ACTION_TYPES: HermesActionType[] = [
+]);
+
+const SYSTEM_ACTION_TYPES = new Set<HermesActionType>([
   'set_theme',
   'toggle_theme',
   'set_wallpaper',
@@ -53,7 +55,11 @@ const SYSTEM_ACTION_TYPES: HermesActionType[] = [
   'clear_notifications',
   'toggle_notification_panel',
   'show_notification',
-];
+]);
+
+const ACTION_TAG_REGEX =
+  /(?:```[\w-]*\s*)?`?<!--\s*caios:action:?\s*([\s\S]*?)\s*-->`?(?:\s*```)?/gi;
+const INCOMPLETE_ACTION_TAG_REGEX = /(?:```[\w-]*\s*)?`?<!--\s*caios:action[\s\S]*$/i;
 
 @Injectable({ providedIn: 'root' })
 export class HermesActionService {
@@ -65,43 +71,72 @@ export class HermesActionService {
 
   parseActions(text: string): ParseActionResult {
     const actions: HermesAction[] = [];
-    const actionRegex = /<!--\s*caios:action\s*([\s\S]*?)\s*-->/g;
-    const cleanText = text
-      .replace(actionRegex, (fullMatch, jsonStr) => {
-        try {
-          const parsed = JSON.parse(jsonStr) as HermesAction;
-          if (parsed && typeof parsed.type === 'string') {
-            actions.push(parsed);
-          }
-        } catch {}
-        return '';
-      })
+    const withoutCompleteTags = text.replace(ACTION_TAG_REGEX, (_, jsonStr: string) => {
+      const parsed = this.tryParseAction(jsonStr);
+      if (parsed) {
+        actions.push(parsed);
+      }
+      return '';
+    });
+
+    const cleanText = withoutCompleteTags
+      .replace(INCOMPLETE_ACTION_TAG_REGEX, '')
+      .replace(/\n{3,}/g, '\n\n')
       .trim();
 
     return { cleanText, actions };
   }
 
-  execute(action: HermesAction): void {
+  async execute(action: HermesAction): Promise<void> {
     if (!action?.type) return;
 
     try {
-      this.dispatchAction(action);
+      await this.dispatchAction(action);
     } catch {
       const errors = this.lang.t().errors;
       this.infoActions.showError(errors.systemError, errors.actionExecutionFailed);
     }
   }
 
-  private dispatchAction(action: HermesAction): void {
-    if (APP_ACTION_TYPES.includes(action.type)) {
-      this.appActions.execute(action);
+  private tryParseAction(rawJson: string): HermesAction | null {
+    const sanitized = rawJson.trim().replace(/,\s*([}\]])/g, '$1');
+    try {
+      const parsed = JSON.parse(sanitized) as Record<string, unknown>;
+      if (!parsed || typeof parsed['type'] !== 'string') return null;
+
+      const type = parsed['type'].trim().toLowerCase() as HermesActionType;
+      const existingPayload = parsed['payload'];
+
+      if (existingPayload && typeof existingPayload === 'object') {
+        return { type, payload: existingPayload as HermesAction['payload'] };
+      }
+
+      const rest: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(parsed)) {
+        if (key !== 'type' && key !== 'payload') {
+          rest[key] = value;
+        }
+      }
+
+      return {
+        type,
+        payload: Object.keys(rest).length > 0 ? (rest as HermesAction['payload']) : undefined,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  private async dispatchAction(action: HermesAction): Promise<void> {
+    if (APP_ACTION_TYPES.has(action.type)) {
+      await this.appActions.execute(action);
       return;
     }
-    if (MEDIA_ACTION_TYPES.includes(action.type)) {
-      this.mediaActions.execute(action);
+    if (MEDIA_ACTION_TYPES.has(action.type)) {
+      await this.mediaActions.execute(action);
       return;
     }
-    if (SYSTEM_ACTION_TYPES.includes(action.type)) {
+    if (SYSTEM_ACTION_TYPES.has(action.type)) {
       this.systemActions.execute(action);
       return;
     }
@@ -119,7 +154,9 @@ export class HermesActionService {
 
   private setLanguageAction(action: HermesAction): void {
     const payload = action.payload as SetLanguagePayload | undefined;
-    if (payload?.lang !== 'pt' && payload?.lang !== 'en') throw new Error('Invalid language');
-    this.lang.setLanguage(payload.lang);
+    const rawLang = typeof payload?.lang === 'string' ? payload.lang.trim().toLowerCase() : '';
+    const normalized = rawLang.startsWith('pt') ? 'pt' : rawLang.startsWith('en') ? 'en' : null;
+    if (!normalized) throw new Error('Invalid language');
+    this.lang.setLanguage(normalized);
   }
 }

@@ -13,7 +13,10 @@ import { signal } from '@angular/core';
 describe('HermesAppActionsService', () => {
   let service: HermesAppActionsService;
   let httpMock: HttpTestingController;
-  let appRegistrySpy: { getAppById: ReturnType<typeof vi.fn> };
+  let appRegistrySpy: {
+    getAppById: ReturnType<typeof vi.fn>;
+    searchApps: ReturnType<typeof vi.fn>;
+  };
   let processManagerSpy: {
     open: ReturnType<typeof vi.fn>;
     close: ReturnType<typeof vi.fn>;
@@ -47,7 +50,10 @@ describe('HermesAppActionsService', () => {
   };
 
   beforeEach(() => {
-    appRegistrySpy = { getAppById: vi.fn() };
+    appRegistrySpy = {
+      getAppById: vi.fn(),
+      searchApps: vi.fn().mockReturnValue([]),
+    };
     processManagerSpy = {
       open: vi.fn(),
       close: vi.fn(),
@@ -89,108 +95,150 @@ describe('HermesAppActionsService', () => {
   });
 
   describe('open_app', () => {
-    it('opens the app via processManager when found', () => {
+    it('opens the app via processManager when found by id', async () => {
       const mockApp = { id: 'terminal', title: 'Terminal', data: { id: '1' } };
       appRegistrySpy.getAppById.mockReturnValue(mockApp);
 
-      service.execute({ type: 'open_app', payload: { app: 'terminal' } });
+      await service.execute({ type: 'open_app', payload: { app: 'terminal' } });
 
       expect(appRegistrySpy.getAppById).toHaveBeenCalledWith('terminal');
       expect(processManagerSpy.open).toHaveBeenCalledWith(mockApp, mockApp.data);
     });
 
-    it('throws when app payload is missing', () => {
-      expect(() => service.execute({ type: 'open_app', payload: {} })).toThrow('Missing app');
+    it('resolves the app by title via searchApps when id is not found', async () => {
+      const mockApp = { id: 'musics', title: 'Músicas', data: undefined };
+      appRegistrySpy.getAppById.mockReturnValue(undefined);
+      appRegistrySpy.searchApps.mockReturnValue([mockApp]);
+
+      await service.execute({ type: 'open_app', payload: { app: 'Músicas' } });
+
+      expect(appRegistrySpy.searchApps).toHaveBeenCalledWith('músicas');
+      expect(processManagerSpy.open).toHaveBeenCalledWith(mockApp, undefined);
     });
 
-    it('throws when app is not found in registry', () => {
-      appRegistrySpy.getAppById.mockReturnValue(undefined);
-      expect(() => service.execute({ type: 'open_app', payload: { app: 'ghost' } })).toThrow(
-        'App not found: ghost',
+    it('rejects when app payload is missing', async () => {
+      await expect(service.execute({ type: 'open_app', payload: {} })).rejects.toThrow(
+        'App not found: undefined',
       );
+    });
+
+    it('rejects when app is not found in registry', async () => {
+      appRegistrySpy.getAppById.mockReturnValue(undefined);
+      await expect(
+        service.execute({ type: 'open_app', payload: { app: 'ghost' } }),
+      ).rejects.toThrow('App not found: ghost');
     });
   });
 
   describe('close_app', () => {
-    it('closes all instances by app id', () => {
-      service.execute({ type: 'close_app', payload: { app: 'terminal' } });
+    it('closes all instances by app id', async () => {
+      await service.execute({ type: 'close_app', payload: { app: 'terminal' } });
       expect(processManagerSpy.closeAllInstancesById).toHaveBeenCalledWith('terminal');
     });
 
-    it('throws when app payload is missing', () => {
-      expect(() => service.execute({ type: 'close_app', payload: {} })).toThrow('Missing app');
+    it('rejects when app payload is missing', async () => {
+      await expect(service.execute({ type: 'close_app', payload: {} })).rejects.toThrow(
+        'Missing app',
+      );
     });
   });
 
   describe('window management actions', () => {
-    it('minimize_all calls minimizeAllVisible', () => {
-      service.execute({ type: 'minimize_all' });
+    it('minimize_all calls minimizeAllVisible', async () => {
+      await service.execute({ type: 'minimize_all' });
       expect(processManagerSpy.minimizeAllVisible).toHaveBeenCalled();
     });
 
-    it('close_all_apps closes all processes', () => {
+    it('close_all_apps closes all processes', async () => {
       processManagerSpy.processes.set([
         { id: 'proc-1', appId: 'terminal' } as Process,
         { id: 'proc-2', appId: 'files' } as Process,
       ]);
 
-      service.execute({ type: 'close_all_apps' });
+      await service.execute({ type: 'close_all_apps' });
       expect(processManagerSpy.close).toHaveBeenCalledWith('proc-1');
       expect(processManagerSpy.close).toHaveBeenCalledWith('proc-2');
     });
 
-    it('focus_app focuses existing process', () => {
-      processManagerSpy.processes.set([
-        { id: 'proc-1', appId: 'terminal' } as Process,
-      ]);
+    it('focus_app focuses existing process', async () => {
+      processManagerSpy.processes.set([{ id: 'proc-1', appId: 'terminal' } as Process]);
 
-      service.execute({ type: 'focus_app', payload: { app: 'terminal' } });
+      await service.execute({ type: 'focus_app', payload: { app: 'terminal' } });
       expect(processManagerSpy.focus).toHaveBeenCalledWith('proc-1');
     });
 
-    it('focus_app throws when app is not running', () => {
+    it('focus_app opens app when not running but registered', async () => {
+      const mockTerminal = { id: 'terminal', title: 'Terminal', data: undefined };
       processManagerSpy.processes.set([]);
-      expect(() => service.execute({ type: 'focus_app', payload: { app: 'terminal' } })).toThrow(
-        'App not running: terminal',
-      );
+      appRegistrySpy.getAppById.mockReturnValue(mockTerminal);
+
+      await service.execute({ type: 'focus_app', payload: { app: 'terminal' } });
+      expect(processManagerSpy.open).toHaveBeenCalledWith(mockTerminal, undefined);
     });
 
-    it('focus_app throws when app payload is missing', () => {
-      expect(() => service.execute({ type: 'focus_app', payload: {} })).toThrow('Missing app');
+    it('focus_app rejects when app is not running and not registered', async () => {
+      processManagerSpy.processes.set([]);
+      appRegistrySpy.getAppById.mockReturnValue(undefined);
+
+      await expect(
+        service.execute({ type: 'focus_app', payload: { app: 'ghost' } }),
+      ).rejects.toThrow('App not running: ghost');
+    });
+
+    it('focus_app rejects when app payload is missing', async () => {
+      await expect(service.execute({ type: 'focus_app', payload: {} })).rejects.toThrow(
+        'Missing app',
+      );
     });
   });
 
   describe('browser actions', () => {
-    it('browser_open_url opens firefox with given url', () => {
+    it('browser_open_url opens firefox with given url', async () => {
       const mockFirefox = { id: 'firefox', title: 'Firefox' };
       appRegistrySpy.getAppById.mockReturnValue(mockFirefox);
 
-      service.execute({ type: 'browser_open_url', payload: { url: 'https://github.com' } });
-      expect(processManagerSpy.open).toHaveBeenCalledWith(mockFirefox, { url: 'https://github.com' });
+      await service.execute({ type: 'browser_open_url', payload: { url: 'https://github.com' } });
+      expect(processManagerSpy.open).toHaveBeenCalledWith(mockFirefox, {
+        url: 'https://github.com',
+      });
     });
 
-    it('browser_open_url throws when url is missing', () => {
-      expect(() => service.execute({ type: 'browser_open_url', payload: {} })).toThrow('Missing url');
-    });
-
-    it('browser_search opens firefox with google search url', () => {
+    it('browser_open_url prepends https when protocol is omitted', async () => {
       const mockFirefox = { id: 'firefox', title: 'Firefox' };
       appRegistrySpy.getAppById.mockReturnValue(mockFirefox);
 
-      service.execute({ type: 'browser_search', payload: { query: 'angular signals' } });
+      await service.execute({ type: 'browser_open_url', payload: { url: 'github.com' } });
+      expect(processManagerSpy.open).toHaveBeenCalledWith(mockFirefox, {
+        url: 'https://github.com',
+      });
+    });
+
+    it('browser_open_url rejects when url is missing', async () => {
+      await expect(service.execute({ type: 'browser_open_url', payload: {} })).rejects.toThrow(
+        'Missing url',
+      );
+    });
+
+    it('browser_search opens firefox with google search url', async () => {
+      const mockFirefox = { id: 'firefox', title: 'Firefox' };
+      appRegistrySpy.getAppById.mockReturnValue(mockFirefox);
+
+      await service.execute({ type: 'browser_search', payload: { query: 'angular signals' } });
       expect(processManagerSpy.open).toHaveBeenCalledWith(mockFirefox, {
         url: 'https://www.google.com/search?q=angular%20signals',
       });
     });
 
-    it('browser_search throws when query is missing', () => {
-      expect(() => service.execute({ type: 'browser_search', payload: {} })).toThrow('Missing search query');
+    it('browser_search rejects when query is missing', async () => {
+      await expect(service.execute({ type: 'browser_search', payload: {} })).rejects.toThrow(
+        'Missing search query',
+      );
     });
   });
 
   describe('open_file', () => {
-    it('opens the file via processManager', () => {
-      service.execute({
+    it('opens the file via processManager', async () => {
+      await service.execute({
         type: 'open_file',
         payload: { name: 'Resume.pdf', url: '/data/Resume.pdf' },
       });
@@ -204,11 +252,23 @@ describe('HermesAppActionsService', () => {
       });
     });
 
-    it('throws when name or url is missing', () => {
-      expect(() => service.execute({ type: 'open_file', payload: { name: 'x' } })).toThrow(
-        'Missing file info',
-      );
-      expect(() => service.execute({ type: 'open_file', payload: { url: '/x' } })).toThrow(
+    it('derives file name from path when name is omitted', async () => {
+      await service.execute({
+        type: 'open_file',
+        payload: { path: '/data/notes.md' } as never,
+      });
+
+      expect(processManagerSpy.openFile).toHaveBeenCalledWith({
+        id: 'notes.md',
+        name: 'notes.md',
+        type: 'file',
+        icon: 'fas fa-file',
+        url: '/data/notes.md',
+      });
+    });
+
+    it('rejects when both url and path are missing', async () => {
+      await expect(service.execute({ type: 'open_file', payload: { name: 'x' } })).rejects.toThrow(
         'Missing file info',
       );
     });
@@ -219,14 +279,12 @@ describe('HermesAppActionsService', () => {
       fileSystemSpy.searchFiles.mockReturnValue([mockPhoto]);
       fileSystemSpy.getFileExtension.mockReturnValue('webp');
 
-      service.execute({ type: 'photos_open_photo', payload: { query: 'sunset' } });
-      await vi.waitFor(() =>
-        expect(processManagerSpy.openFile).toHaveBeenCalledWith(mockPhoto),
-      );
+      await service.execute({ type: 'photos_open_photo', payload: { query: 'sunset' } });
+      expect(processManagerSpy.openFile).toHaveBeenCalledWith(mockPhoto);
     });
 
-    it('throws when query is missing', () => {
-      expect(() => service.execute({ type: 'photos_open_photo', payload: {} })).toThrow(
+    it('rejects when query is missing', async () => {
+      await expect(service.execute({ type: 'photos_open_photo', payload: {} })).rejects.toThrow(
         'Missing search query',
       );
     });
@@ -237,68 +295,69 @@ describe('HermesAppActionsService', () => {
       fileSystemSpy.searchFiles.mockReturnValue([mockDoc]);
       fileSystemSpy.getFileExtension.mockReturnValue('pdf');
 
-      service.execute({ type: 'docs_open_document', payload: { query: 'resume' } });
-      await vi.waitFor(() =>
-        expect(processManagerSpy.openFile).toHaveBeenCalledWith(mockDoc),
-      );
+      await service.execute({ type: 'docs_open_document', payload: { query: 'resume' } });
+      expect(processManagerSpy.openFile).toHaveBeenCalledWith(mockDoc);
     });
 
-    it('throws when query is missing', () => {
-      expect(() => service.execute({ type: 'docs_open_document', payload: {} })).toThrow(
+    it('rejects when query is missing', async () => {
+      await expect(service.execute({ type: 'docs_open_document', payload: {} })).rejects.toThrow(
         'Missing search query',
       );
     });
   });
 
   describe('terminal_exec', () => {
-    it('opens terminal with the given command as data', () => {
+    it('opens terminal with the given command as data', async () => {
       const mockTerminal = { id: 'terminal', title: 'Terminal' };
       appRegistrySpy.getAppById.mockReturnValue(mockTerminal);
 
-      service.execute({ type: 'terminal_exec', payload: { command: 'neofetch' } });
+      await service.execute({ type: 'terminal_exec', payload: { command: 'neofetch' } });
       expect(processManagerSpy.open).toHaveBeenCalledWith(mockTerminal, { command: 'neofetch' });
     });
 
-    it('throws when command is missing', () => {
-      expect(() => service.execute({ type: 'terminal_exec', payload: {} })).toThrow(
+    it('rejects when command is missing', async () => {
+      await expect(service.execute({ type: 'terminal_exec', payload: {} })).rejects.toThrow(
         'Missing command',
       );
     });
 
-    it('throws when terminal app is not registered', () => {
+    it('rejects when terminal app is not registered', async () => {
       appRegistrySpy.getAppById.mockReturnValue(undefined);
-      expect(() =>
+      await expect(
         service.execute({ type: 'terminal_exec', payload: { command: 'ls' } }),
-      ).toThrow('Terminal not found');
+      ).rejects.toThrow('Terminal not found');
     });
   });
 
   describe('files_search', () => {
-    it('opens files with the given search query as data', () => {
+    it('opens files with the given search query as data', async () => {
       const mockFiles = { id: 'files', title: 'Files' };
       appRegistrySpy.getAppById.mockReturnValue(mockFiles);
 
-      service.execute({ type: 'files_search', payload: { query: 'project' } });
+      await service.execute({ type: 'files_search', payload: { query: 'project' } });
       expect(processManagerSpy.open).toHaveBeenCalledWith(mockFiles, { searchQuery: 'project' });
     });
 
-    it('throws when query is missing', () => {
-      expect(() => service.execute({ type: 'files_search', payload: {} })).toThrow(
+    it('rejects when query is missing', async () => {
+      await expect(service.execute({ type: 'files_search', payload: {} })).rejects.toThrow(
         'Missing search query',
       );
     });
 
-    it('throws when files app is not registered', () => {
+    it('rejects when files app is not registered', async () => {
       appRegistrySpy.getAppById.mockReturnValue(undefined);
-      expect(() =>
+      await expect(
         service.execute({ type: 'files_search', payload: { query: 'test' } }),
-      ).toThrow('Files not found');
+      ).rejects.toThrow('Files not found');
     });
   });
 
   describe('read_file_content', () => {
     it('ensures filesystem is loaded and fetches content', async () => {
-      service.execute({ type: 'read_file_content', payload: { path: '/data/notes.md' } });
+      const promise = service.execute({
+        type: 'read_file_content',
+        payload: { path: '/data/notes.md' },
+      });
 
       await Promise.resolve();
 
@@ -306,16 +365,15 @@ describe('HermesAppActionsService', () => {
       const req = httpMock.expectOne('/data/notes.md');
       req.flush('# Notes\nHello world');
 
-      await vi.waitFor(() =>
-        expect(chatSpy.injectSystemMessage).toHaveBeenCalledWith(
-          '/data/notes.md',
-          '# Notes\nHello world',
-        ),
+      await promise;
+      expect(chatSpy.injectSystemMessage).toHaveBeenCalledWith(
+        '/data/notes.md',
+        '# Notes\nHello world',
       );
     });
 
-    it('throws when path is missing', () => {
-      expect(() => service.execute({ type: 'read_file_content', payload: {} })).toThrow(
+    it('rejects when path and url are missing', async () => {
+      await expect(service.execute({ type: 'read_file_content', payload: {} })).rejects.toThrow(
         'Missing file path',
       );
     });
