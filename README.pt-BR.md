@@ -612,7 +612,7 @@ interface LoadedDoc {
 | `LanguageService` | Troca de idioma (pt/en), persistência em `localStorage` |
 | `NotificationService` | Fila de notificações ativas e histórico |
 | `Sound` | Player de sons via `AudioContext`, cache de buffers |
-| `Gemini` | Wrapper da API Google Generative AI com fallback de chave |
+| `Gemini` | Cliente do proxy serverless `/api/gemini`. Envia prompt, histórico, modelo, idioma e a lista de arquivos; o prompt de sistema fica no servidor (`api/_prompt.ts`), com validação de entrada, rate limit por cliente (30 req/min, `429` com `Retry-After`) e erro `500` genérico |
 | `HermesChatService` | Estado do chat, histórico, envio com streaming |
 | `HermesActionService` | Parse e dispatch de tags `<!--caios:action -->` |
 | `HermesAppActionsService` | Ações do Hermes para abrir e controlar aplicativos |

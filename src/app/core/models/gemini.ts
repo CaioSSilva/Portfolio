@@ -1,3 +1,5 @@
+import type { Language } from '../language/i18n.types';
+
 export interface GeminiModel {
   name: string;
   displayName: string;
@@ -16,12 +18,18 @@ export interface GeminiFileData {
   b64: string;
 }
 
+export interface GeminiFileEntry {
+  name: string;
+  url: string;
+}
+
 export interface GeminiGeneratePayload {
   prompt: string;
   history?: string;
   fileData?: GeminiFileData;
   model: string;
-  systemInstruction: string;
+  language: Language;
+  files: GeminiFileEntry[];
   stream: boolean;
 }
 
@@ -30,7 +38,8 @@ export interface GeminiRequestBody {
   history?: string;
   fileData?: GeminiFileData;
   model?: string;
-  systemInstruction?: string;
+  language?: string;
+  files?: GeminiFileEntry[];
   stream?: boolean;
 }
 

@@ -333,7 +333,6 @@ src/
 │   │   │   ├── hermes-action.ts     # Action parser + dispatcher
 │   │   │   ├── hermes-app-actions.ts  # open_app / close_app / open_file
 │   │   │   ├── hermes-system-actions.ts # set_theme / set_wallpaper / etc.
-│   │   │   ├── hermes-docs.ts       # System prompt + action reference (PT/EN)
 │   │   │   ├── agent-mode.ts        # Agent Mode state machine orchestrator
 │   │   │   ├── speech-recognition.ts  # Web Speech API wrapper + backoff
 │   │   │   ├── speech-synthesis.ts  # Browser TTS wrapper, Markdown stripping
@@ -573,7 +572,9 @@ Manages active and historical notifications. Auto-dismisses after `duration` ms 
 ---
 
 ### `Gemini` — `core/services/gemini.ts`
-Wraps `@google/generative-ai`. Uses `environment.geminiApiKey` with fallback to `environment.geminiApiKey2` on 404/429 errors. Injects Hermes system prompt + `HERMES_DOCS`.
+Client for the `/api/gemini` serverless proxy. Sends the prompt, history, model, current language and the list of file names and URLs. It never sends a system instruction: the Hermes prompt and `HERMES_DOCS` live on the server (`api/_prompt.ts`, `api/_hermes-docs.ts`), so a client cannot override them.
+
+**Server (`api/gemini.ts`):** the API keys stay in server environment variables (`GEMINI_API_KEY`, optional `GEMINI_API_KEY_2` as fallback on 404/429). The handler validates every field, rejects file index entries that are not plain names and `/data/...` paths, applies an in-memory rate limit per client (30 requests per minute, `429` with `Retry-After`), and returns a generic `500` while logging the real error server-side. The rate limit is per serverless instance, so it limits bursts but is not a global quota.
 
 **Public API:** `listModels()`, `generateResponse(prompt, history, fileData?)`, `generateResponseStream(prompt, history, fileData?, onChunk)`
 

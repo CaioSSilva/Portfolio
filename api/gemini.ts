@@ -3,21 +3,49 @@ import type {
   ApiRequest,
   ApiResponse,
   GeminiFileData,
+  GeminiFileEntry,
   GeminiModelRaw,
   GeminiRequestBody,
 } from '../src/app/core/models/gemini';
+import type { Language } from '../src/app/core/language/i18n.types';
 import {
   ALLOWED_ORIGINS,
+  FILE_NAME_PATTERN,
+  FILE_URL_PATTERN,
+  LIST_MODELS_TIMEOUT_MS,
   MAX_FILE_B64_LENGTH,
+  MAX_FILE_INDEX_ENTRIES,
+  MAX_FILE_NAME_LENGTH,
+  MAX_FILE_URL_LENGTH,
   MAX_HISTORY_LENGTH,
   MAX_PROMPT_LENGTH,
-  MAX_SYSTEM_INSTRUCTION_LENGTH,
   MODEL_PATTERN,
+  SUPPORTED_LANGUAGES,
 } from './_constants.js';
+import { buildSystemInstruction } from './_prompt.js';
+import { checkRateLimit } from './_rate-limit.js';
+
+function getHeader(req: ApiRequest, name: string): string | undefined {
+  const header = req.headers[name];
+  return Array.isArray(header) ? header[0] : header;
+}
 
 function getOrigin(req: ApiRequest): string | undefined {
-  const header = req.headers['origin'];
-  return Array.isArray(header) ? header[0] : header;
+  return getHeader(req, 'origin');
+}
+
+function getClientKey(req: ApiRequest): string {
+  const forwarded = getHeader(req, 'x-forwarded-for');
+  return forwarded?.split(',')[0]?.trim() || 'unknown';
+}
+
+function isLanguage(value: string): value is Language {
+  return SUPPORTED_LANGUAGES.includes(value);
+}
+
+function logError(event: string, error: unknown): void {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(JSON.stringify({ level: 'error', event, message }));
 }
 
 function isAllowedOrigin(origin: string | undefined): boolean {
@@ -63,9 +91,10 @@ function buildParts(
 }
 
 async function handleListModels(res: ApiResponse, apiKey: string): Promise<void> {
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`,
-  );
+  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+    headers: { 'x-goog-api-key': apiKey },
+    signal: AbortSignal.timeout(LIST_MODELS_TIMEOUT_MS),
+  });
   if (!response.ok) {
     res.status(response.status).json({ error: `Failed to list models: ${response.status}` });
     return;
@@ -122,8 +151,30 @@ async function streamOnce(
   res.end();
 }
 
+function isValidFileEntry(entry: GeminiFileEntry): boolean {
+  return (
+    typeof entry === 'object' &&
+    entry !== null &&
+    typeof entry.name === 'string' &&
+    typeof entry.url === 'string' &&
+    entry.name.length <= MAX_FILE_NAME_LENGTH &&
+    entry.url.length <= MAX_FILE_URL_LENGTH &&
+    FILE_NAME_PATTERN.test(entry.name) &&
+    FILE_URL_PATTERN.test(entry.url) &&
+    !entry.url.includes('..')
+  );
+}
+
+function isValidFiles(files: unknown): files is GeminiFileEntry[] {
+  return (
+    Array.isArray(files) &&
+    files.length <= MAX_FILE_INDEX_ENTRIES &&
+    files.every((entry) => isValidFileEntry(entry))
+  );
+}
+
 function validateBody(body: GeminiRequestBody): string | null {
-  const { prompt, history, fileData, model, systemInstruction } = body;
+  const { prompt, history, fileData, model, language, files } = body;
 
   if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > MAX_PROMPT_LENGTH) {
     return 'Invalid prompt';
@@ -133,12 +184,12 @@ function validateBody(body: GeminiRequestBody): string | null {
     return 'Invalid history';
   }
 
-  if (
-    systemInstruction != null &&
-    (typeof systemInstruction !== 'string' ||
-      systemInstruction.length > MAX_SYSTEM_INSTRUCTION_LENGTH)
-  ) {
-    return 'Invalid system instruction';
+  if (language != null && (typeof language !== 'string' || !isLanguage(language))) {
+    return 'Invalid language';
+  }
+
+  if (files != null && !isValidFiles(files)) {
+    return 'Invalid files';
   }
 
   if (fileData != null) {
@@ -160,6 +211,14 @@ function validateBody(body: GeminiRequestBody): string | null {
   return null;
 }
 
+function applyRateLimit(req: ApiRequest, res: ApiResponse): boolean {
+  const result = checkRateLimit(getClientKey(req));
+  if (result.allowed) return true;
+  res.setHeader('Retry-After', String(result.retryAfterSeconds));
+  res.status(429).json({ error: 'Too many requests' });
+  return false;
+}
+
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   const origin = getOrigin(req);
   if (!isAllowedOrigin(origin)) {
@@ -178,11 +237,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return;
   }
 
+  if (!applyRateLimit(req, res)) return;
+
   const primaryKey = process.env['GEMINI_API_KEY'];
   const fallbackKey = process.env['GEMINI_API_KEY_2'];
 
   if (!primaryKey) {
-    res.status(500).json({ error: 'API key not configured' });
+    logError('missing_api_key', 'GEMINI_API_KEY is not configured');
+    res.status(500).json({ error: 'Internal server error' });
     return;
   }
 
@@ -208,7 +270,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const model = body.model!;
     const history = body.history ?? undefined;
     const fileData = body.fileData ?? undefined;
-    const systemInstruction = body.systemInstruction ?? '';
+    const language: Language = body.language && isLanguage(body.language) ? body.language : 'en';
+    const systemInstruction = buildSystemInstruction(language, body.files ?? []);
     const stream = Boolean(body.stream);
     const parts = buildParts(prompt, history, fileData);
 
@@ -235,9 +298,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       res.status(200).json({ text });
     }
   } catch (error) {
+    logError('handler_failure', error);
     if (!res.headersSent) {
-      const message = error instanceof Error ? error.message : 'Internal server error';
-      res.status(500).json({ error: message });
+      res.status(500).json({ error: 'Internal server error' });
     } else {
       res.end();
     }

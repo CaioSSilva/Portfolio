@@ -173,7 +173,7 @@ describe('Gemini', () => {
     });
   });
 
-  describe('system instruction and file index', () => {
+  describe('language and file index payload', () => {
     beforeEach(() => {
       fetchMock.mockResolvedValue({
         ok: true,
@@ -182,20 +182,19 @@ describe('Gemini', () => {
       });
     });
 
-    it('uses Portuguese system instruction when language is pt', async () => {
-      langService.setLanguage('pt');
+    it('never sends a system instruction to the server', async () => {
       await service.generateResponse('Olá', '');
 
       const sentBody = JSON.parse(fetchMock.mock.calls[0][1].body as string);
-      expect(sentBody.systemInstruction).toContain('Você é Hermes');
+      expect(sentBody).not.toHaveProperty('systemInstruction');
     });
 
-    it('uses English system instruction when language is en', async () => {
-      langService.setLanguage('en');
+    it.each(['pt', 'en'] as const)('sends the current language (%s)', async (lang) => {
+      langService.setLanguage(lang);
       await service.generateResponse('Hello', '');
 
       const sentBody = JSON.parse(fetchMock.mock.calls[0][1].body as string);
-      expect(sentBody.systemInstruction).toContain('You are Hermes');
+      expect(sentBody.language).toBe(lang);
     });
 
     it('does not call allFiles when filesystem is not loaded', async () => {
@@ -203,10 +202,11 @@ describe('Gemini', () => {
       await service.generateResponse('test', '');
 
       expect(fileSystemSpy.allFiles).not.toHaveBeenCalled();
+      const sentBody = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+      expect(sentBody.files).toEqual([]);
     });
 
-    it('appends file index to systemInstruction when filesystem is loaded', async () => {
-      langService.setLanguage('pt');
+    it('sends only files that have a url when filesystem is loaded', async () => {
       fileSystemSpy.isLoaded.set(true);
       fileSystemSpy.allFiles.mockReturnValue([
         {
@@ -216,15 +216,15 @@ describe('Gemini', () => {
           icon: '',
           url: '/data/root/home/documents/Resume.pdf',
         },
+        { id: 'doc2', name: 'NoUrl.txt', type: 'file', icon: '' },
       ]);
 
       await service.generateResponse('test', '');
 
-      expect(fileSystemSpy.allFiles).toHaveBeenCalled();
       const sentBody = JSON.parse(fetchMock.mock.calls[0][1].body as string);
-      expect(sentBody.systemInstruction).toContain(
-        '- Resume.pdf: /data/root/home/documents/Resume.pdf',
-      );
+      expect(sentBody.files).toEqual([
+        { name: 'Resume.pdf', url: '/data/root/home/documents/Resume.pdf' },
+      ]);
     });
   });
 

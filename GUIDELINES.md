@@ -232,7 +232,7 @@ Files that are **exempt** from this rule (they contain no logic):
 
 - `core/models/*.ts` — pure interfaces, types, and enums
 - `core/language/en.ts` and `core/language/pt.ts` — plain translation data objects
-- `core/services/hermes-docs.ts` — plain string constants
+- `api/_hermes-docs.ts` — plain string constants
 - `*.routes.ts`, `*.config.ts` — Angular bootstrap configuration
 
 Naming: the spec file must be placed next to its source file and named `<source>.spec.ts`.

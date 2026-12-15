@@ -1,4 +1,6 @@
-export const HERMES_DOCS: Record<string, string> = {
+import type { Language } from '../src/app/core/language/i18n.types';
+
+export const HERMES_DOCS: Record<Language, string> = {
   pt: `
 # Cai_OS - Resumo
 Cai_OS é um web desktop inspirado no GNOME, portfólio de Caio Souza Silva.
