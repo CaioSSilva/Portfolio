@@ -9,7 +9,7 @@ export class SystemInfoService {
   private readonly screen = inject(ScreenService);
 
   readonly info: SystemInfo = {
-    os: 'Cai_OS 2.0.1 (Gnome-like Web Desktop)',
+    os: 'Cai_OS 3.3.0 (Gnome-like Web Desktop)',
     kernel: 'Linux 6.8.0-generic (WebAssembly Runtime)',
     arch: typeof navigator !== 'undefined' ? navigator.platform : 'x86_64',
     cpu:
