@@ -596,13 +596,13 @@
               },
               {
                 "id": "mus11",
-                "name": "AURORA - Do You Feel?.mp3",
+                "name": "AURORA - Do You Feel.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
                 "color": "#0077b6",
                 "size": 7266220,
-                "url": "/data/root/home/musics/AURORA - Do You Feel?.mp3",
-                "thumb": "/data/root/home/musics/covers/AURORA - Do You Feel?.jpg"
+                "url": "/data/root/home/musics/AURORA - Do You Feel.mp3",
+                "thumb": "/data/root/home/musics/covers/AURORA - Do You Feel.jpg"
               },
               {
                 "id": "mus12",
