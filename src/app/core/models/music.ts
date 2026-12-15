@@ -8,8 +8,15 @@ export interface LrcLine {
 }
 
 export interface LrclibResponse {
-  syncedLyrics?: string | null;
+  id?: number;
+  name?: string;
+  trackName?: string | null;
+  artistName?: string | null;
+  albumName?: string | null;
+  duration?: number | null;
+  instrumental?: boolean;
   plainLyrics?: string | null;
+  syncedLyrics?: string | null;
 }
 
 export interface MusicPlayerState {
@@ -22,4 +29,11 @@ export interface MusicPlayerState {
   volume: number;
   isMuted: boolean;
   discSpinState: DiscSpinState;
+}
+
+export interface TrackMetadata {
+  title: string;
+  artist: string;
+  rawName: string;
+  coverUrl?: string;
 }

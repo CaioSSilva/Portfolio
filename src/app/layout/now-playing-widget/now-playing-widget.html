@@ -12,7 +12,7 @@
       [class.widget-disc-paused]="player.discSpinState() === 'paused'"
     ></i>
     <span class="text-[10px] sm:text-[11px] font-semibold truncate leading-none text-gnome-text">
-      {{ player.currentTrack()!.name }}
+      {{ displayTitle() }}
     </span>
   </button>
 }

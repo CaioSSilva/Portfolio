@@ -70,6 +70,14 @@ describe('NowPlayingWidget', () => {
     expect(textSpan).not.toBeUndefined();
   });
 
+  it('strips extensions like .mp3 or .mp4 from displayTitle', () => {
+    audioPlayer.currentTrack.set(mockTrack('Video Song.mp4'));
+    fixture.detectChanges();
+    const spans: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('button span');
+    const textSpan = Array.from(spans).find((s) => s.textContent?.trim() === 'Video Song');
+    expect(textSpan).not.toBeUndefined();
+  });
+
   it('disc icon has widget-disc-paused class when not playing', () => {
     audioPlayer.currentTrack.set(mockTrack());
     audioPlayer.discSpinState.set('paused');

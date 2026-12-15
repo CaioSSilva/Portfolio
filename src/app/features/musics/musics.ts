@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, timer } from 'rxjs';
 import { Base, ProcessData } from '../../core/models/base';
 import { AUDIO_EXTENSIONS, FileItem } from '../../core/models/file';
+import { parseTrackMetadata } from '../../core/utils/music';
 import { LanguageService } from '../../core/services/language';
 import { FileSystem } from '../../core/services/file-system';
 import { AudioPlayer } from '../../core/services/audio-player';
@@ -50,7 +51,15 @@ export class Musics extends Base {
   private readonly isSeeking = signal(false);
   private readonly seekPreview = signal(0);
 
+  readonly trackMetadata = computed(() => parseTrackMetadata(this.player.currentTrack()));
   readonly fileName = computed(() => this.player.currentTrack()?.name || '---');
+  readonly trackTitle = computed(() => this.trackMetadata().title || '---');
+  readonly artistName = computed(
+    () => this.trackMetadata().artist || this.lang.t().audioPlayer.appSubtitle,
+  );
+  readonly trackCover = computed(
+    () => this.player.currentTrack()?.thumb || this.trackMetadata().coverUrl,
+  );
   readonly displayTime = computed(() =>
     this.isSeeking() ? this.seekPreview() : this.player.currentTime(),
   );
@@ -115,6 +124,18 @@ export class Musics extends Base {
     const seekTime = (event.target as HTMLInputElement).valueAsNumber;
     this.isSeeking.set(false);
     this.player.seek(seekTime, true);
+  }
+
+  getTrackTitle(track: FileItem): string {
+    return parseTrackMetadata(track).title;
+  }
+
+  getTrackArtist(track: FileItem): string {
+    return parseTrackMetadata(track).artist || this.lang.t().audioPlayer.appSubtitle;
+  }
+
+  getTrackCover(track: FileItem): string | undefined {
+    return track.thumb || parseTrackMetadata(track).coverUrl;
   }
 
   formatTime(time: number): string {

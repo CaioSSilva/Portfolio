@@ -11,6 +11,7 @@ import {
   MusicSeekPayload,
 } from '../models/hermes-action';
 import { AUDIO_EXTENSIONS, FileItem } from '../models/file';
+import { parseTrackMetadata } from '../utils/music';
 
 @Injectable({ providedIn: 'root' })
 export class HermesMediaActionsService {
@@ -137,7 +138,16 @@ export class HermesMediaActionsService {
     const track =
       directResults.find((fileItem) =>
         AUDIO_EXTENSIONS.includes(this.fileSystem.getFileExtension(fileItem.name)),
-      ) ?? tracks.find((fileItem) => this.normalizeText(fileItem.name).includes(normalizedQuery));
+      ) ??
+      tracks.find((fileItem) => {
+        const normName = this.normalizeText(fileItem.name);
+        const meta = parseTrackMetadata(fileItem);
+        return (
+          normName.includes(normalizedQuery) ||
+          this.normalizeText(meta.title).includes(normalizedQuery) ||
+          this.normalizeText(meta.artist).includes(normalizedQuery)
+        );
+      });
 
     if (!track) throw new Error(`No track found for: ${query}`);
     this.processManager.openFile(track);

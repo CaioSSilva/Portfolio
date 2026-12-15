@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { AudioPlayer } from '../../core/services/audio-player';
 import { LanguageService } from '../../core/services/language';
+import { parseTrackMetadata } from '../../core/utils/music';
 import { Apps } from '../../core/services/apps';
 import { NotificationService } from '../../core/services/notification';
 
@@ -25,6 +26,15 @@ export class MusicWidget {
   readonly lang = inject(LanguageService);
 
   readonly widgetThumbError = signal(false);
+  readonly trackMetadata = computed(() => parseTrackMetadata(this.player.currentTrack()));
+  readonly trackTitle = computed(() => this.trackMetadata().title);
+  readonly trackArtist = computed(
+    () => this.trackMetadata().artist || this.lang.t().audioPlayer.nowPlaying,
+  );
+  readonly trackCover = computed(
+    () => this.player.currentTrack()?.thumb || this.trackMetadata().coverUrl,
+  );
+
   private readonly isSeeking = signal(false);
   private readonly seekPreview = signal(0);
   readonly displayTime = computed(() =>

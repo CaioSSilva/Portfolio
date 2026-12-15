@@ -8,15 +8,15 @@
       <div
         class="w-9 h-9 rounded-xl bg-gnome-blue flex items-center justify-center shrink-0 overflow-hidden"
       >
-        @if (player.currentTrack()?.thumb && !widgetThumbError()) {
+        @if (trackCover() && !widgetThumbError()) {
           <img
-            [src]="player.currentTrack()!.thumb"
+            [src]="trackCover()"
             (error)="widgetThumbError.set(true)"
             class="w-full h-full object-cover"
             alt=""
           />
         }
-        @if (!player.currentTrack()?.thumb || widgetThumbError()) {
+        @if (!trackCover() || widgetThumbError()) {
           <i
             class="fas fa-compact-disc text-white text-sm"
             [class.disc-playing]="player.discSpinState() === 'playing' && !player.isLoading()"
@@ -26,8 +26,8 @@
         }
       </div>
       <div class="flex-1 min-w-0">
-        <p class="text-xs font-bold text-gnome-text truncate">{{ player.currentTrack()!.name }}</p>
-        <p class="text-[10px] text-gnome-text-secondary">{{ lang.t().audioPlayer.nowPlaying }}</p>
+        <p class="text-xs font-bold text-gnome-text truncate">{{ trackTitle() }}</p>
+        <p class="text-[10px] text-gnome-text-secondary truncate">{{ trackArtist() }}</p>
       </div>
       <i class="fas fa-chevron-right text-[10px] text-gnome-text-secondary opacity-50 shrink-0"></i>
     </div>

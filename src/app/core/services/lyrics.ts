@@ -1,6 +1,7 @@
 import { Injectable, signal, computed, effect, inject, untracked } from '@angular/core';
 import { FileItem } from '../models/file';
 import { LrcLine, LrclibResponse } from '../models/music';
+import { parseLrc } from '../utils/music';
 import { AudioPlayer } from './audio-player';
 
 const LRCLIB_SEARCH = 'https://lrclib.net/api/search';
@@ -92,11 +93,17 @@ export class LyricsService {
   }
 
   private applyLyricsData(data: LrclibResponse | null): void {
-    if (data?.syncedLyrics) {
-      this.lines.set(this.parseLRC(data.syncedLyrics));
-      this.isPlainOnly.set(false);
-      this.hasLyrics.set(true);
-    } else if (data?.plainLyrics) {
+    if (data?.syncedLyrics && data.syncedLyrics.trim().length > 0) {
+      const parsed = parseLrc(data.syncedLyrics);
+      if (parsed.length > 0) {
+        this.lines.set(parsed);
+        this.isPlainOnly.set(false);
+        this.hasLyrics.set(true);
+        return;
+      }
+    }
+
+    if (data?.plainLyrics && data.plainLyrics.trim().length > 0) {
       this.lines.set(
         data.plainLyrics
           .split('\n')
@@ -114,30 +121,98 @@ export class LyricsService {
     signal?: AbortSignal,
   ): Promise<LrclibResponse | null> {
     const clean = name.replace(/\.[^.]+$/, '').trim();
-    const query = clean.replace(' - ', ' ');
-    const params = new URLSearchParams({ q: query });
-    if (duration && isFinite(duration) && duration > 0) {
-      params.set('duration', Math.round(duration).toString());
+    const hasSeparator = clean.includes(' - ');
+
+    const searchLrc = async (paramsObj: Record<string, string>): Promise<LrclibResponse[]> => {
+      const params = new URLSearchParams(paramsObj);
+      const response = await fetch(`${LRCLIB_SEARCH}?${params}`, { signal });
+      if (!response.ok) return [];
+      const data = await response.json();
+      return Array.isArray(data) ? data : data ? [data] : [];
+    };
+
+    const candidates: LrclibResponse[] = [];
+
+    if (hasSeparator) {
+      const [part1, part2] = clean.split(' - ').map((s) => s.trim());
+      if (part1 && part2) {
+        try {
+          const direct = await searchLrc({ track_name: part1, artist_name: part2 });
+          if (direct.length > 0) candidates.push(...direct);
+        } catch {}
+
+        if (!candidates.some((c) => c.syncedLyrics)) {
+          try {
+            const swapped = await searchLrc({ track_name: part2, artist_name: part1 });
+            if (swapped.length > 0) candidates.push(...swapped);
+          } catch {}
+        }
+      }
     }
-    const response = await fetch(`${LRCLIB_SEARCH}?${params}`, { signal });
-    if (!response.ok) return null;
-    const results: LrclibResponse[] = await response.json();
-    return (
-      results.find((entry) => entry.syncedLyrics != null && entry.syncedLyrics.trim().length > 0) ??
-      results.find((entry) => entry.plainLyrics != null && entry.plainLyrics.trim().length > 0) ??
-      null
-    );
+
+    if (!candidates.some((c) => c.syncedLyrics)) {
+      const query = clean.replace(' - ', ' ');
+      const searchParams: Record<string, string> = { q: query };
+      if (duration && isFinite(duration) && duration > 0) {
+        searchParams['duration'] = Math.round(duration).toString();
+      }
+      try {
+        const queryResults = await searchLrc(searchParams);
+        if (queryResults.length > 0) candidates.push(...queryResults);
+      } catch {}
+
+      if (!candidates.some((c) => c.syncedLyrics) && searchParams['duration']) {
+        try {
+          const fallbackResults = await searchLrc({ q: query });
+          if (fallbackResults.length > 0) candidates.push(...fallbackResults);
+        } catch {}
+      }
+    }
+
+    if (!candidates.length) return null;
+    return this.selectBestCandidate(candidates, duration);
   }
 
-  private parseLRC(lrc: string): LrcLine[] {
-    const re = /\[(\d+):(\d+(?:\.\d+)?)\](.*)/;
-    return lrc
-      .split('\n')
-      .map((line) => re.exec(line))
-      .filter((match): match is RegExpExecArray => match !== null)
-      .map((match) => ({
-        time: parseInt(match[1], 10) * 60 + parseFloat(match[2]),
-        text: match[3].trim(),
-      }));
+  private selectBestCandidate(
+    results: LrclibResponse[],
+    targetDuration?: number,
+  ): LrclibResponse | null {
+    if (!results || !results.length) return null;
+
+    const withSynced = results.filter(
+      (r) => typeof r.syncedLyrics === 'string' && r.syncedLyrics.trim().length > 0,
+    );
+
+    if (withSynced.length > 0) {
+      if (targetDuration && isFinite(targetDuration) && targetDuration > 0) {
+        return withSynced.reduce((best, curr) => {
+          if (!best.duration) return curr;
+          if (!curr.duration) return best;
+          const bestDiff = Math.abs(best.duration - targetDuration);
+          const currDiff = Math.abs(curr.duration - targetDuration);
+          return currDiff < bestDiff ? curr : best;
+        }, withSynced[0]);
+      }
+      return withSynced[0];
+    }
+
+    const withPlain = results.filter(
+      (r) => typeof r.plainLyrics === 'string' && r.plainLyrics.trim().length > 0,
+    );
+
+    if (withPlain.length > 0) {
+      if (targetDuration && isFinite(targetDuration) && targetDuration > 0) {
+        return withPlain.reduce((best, curr) => {
+          if (!best.duration) return curr;
+          if (!curr.duration) return best;
+          const bestDiff = Math.abs(best.duration - targetDuration);
+          const currDiff = Math.abs(curr.duration - targetDuration);
+          return currDiff < bestDiff ? curr : best;
+        }, withPlain[0]);
+      }
+      return withPlain[0];
+    }
+
+    return null;
   }
 }
