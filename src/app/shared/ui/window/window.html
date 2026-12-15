@@ -92,7 +92,13 @@
   ) {
     <div
       (pointerdown)="windowService.startResize($event)"
-      class="absolute bottom-0 right-0 w-6 h-6 cursor-nwse-resize flex items-end justify-end p-1 z-50 opacity-0 hover:opacity-100 transition-opacity touch-none"
+      [class.w-6]="!inputCapability.isTouchActive()"
+      [class.h-6]="!inputCapability.isTouchActive()"
+      [class.opacity-0]="!inputCapability.isTouchActive()"
+      [class.hover:opacity-100]="!inputCapability.isTouchActive()"
+      [class.w-11]="inputCapability.isTouchActive()"
+      [class.h-11]="inputCapability.isTouchActive()"
+      class="absolute bottom-0 right-0 cursor-nwse-resize flex items-end justify-end p-1 z-50 transition-opacity touch-none"
     >
       <div class="w-2 h-2 border-r-2 border-b-2 border-gnome-text-secondary"></div>
     </div>

@@ -17,7 +17,7 @@ import { LanguageService } from '../../core/services/language';
 import { TerminalCommands } from '../../core/services/terminal-commands';
 import { TerminalAutocomplete } from '../../core/services/terminal-autocomplete';
 import { TerminalHistoryService } from '../../core/services/terminal-history';
-import { ScreenService } from '../../core/services/screen';
+import { InputCapabilityService } from '../../core/services/input-capability';
 import { Base } from '../../core/models/base';
 import {
   CommandResult,
@@ -42,7 +42,7 @@ export class Terminal extends Base {
   private readonly autocompleteService = inject(TerminalAutocomplete);
   readonly historyService = inject(TerminalHistoryService);
   readonly lang = inject(LanguageService);
-  readonly screen = inject(ScreenService);
+  readonly inputCapability = inject(InputCapabilityService);
 
   readonly currentPath = signal('home');
   readonly history = signal<TerminalLine[]>([]);

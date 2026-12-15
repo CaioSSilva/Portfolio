@@ -17,7 +17,7 @@ import { Base } from '../../core/models/base';
 import { LanguageService } from '../../core/services/language';
 import { Apps } from '../../core/services/apps';
 import { FileSystem } from '../../core/services/file-system';
-import { ScreenService } from '../../core/services/screen';
+import { InputCapabilityService } from '../../core/services/input-capability';
 import { ProcessManager } from '../../core/services/process-manager';
 import { MarkdownPipe } from '../../core/pipes/markdown-pipe';
 import { FileItem } from '../../core/models/file';
@@ -38,7 +38,7 @@ export class DocumentViewer extends Base {
 
   private readonly appsService = inject(Apps);
   private readonly hostEl = inject(ElementRef<HTMLElement>);
-  private readonly screen = inject(ScreenService);
+  private readonly inputCapability = inject(InputCapabilityService);
   private readonly processManager = inject(ProcessManager);
   private readonly destroyRef = inject(DestroyRef);
   readonly lang = inject(LanguageService);
@@ -250,7 +250,7 @@ export class DocumentViewer extends Base {
   }
 
   onTouchStart(event: TouchEvent): void {
-    if (!this.screen.isMobile()) return;
+    if (!this.inputCapability.hasTouchScreen()) return;
     if (event.touches.length === 2) {
       const pinchDistance = this.getPinchDistance(event.touches);
       this.pinchStartDistance = pinchDistance;
@@ -266,7 +266,7 @@ export class DocumentViewer extends Base {
   }
 
   onTouchMove(event: TouchEvent): void {
-    if (!this.screen.isMobile() || event.touches.length !== 2) return;
+    if (!this.inputCapability.hasTouchScreen() || event.touches.length !== 2) return;
     event.preventDefault();
     const now = Date.now();
     if (now - this.pinchLastStepTime < 120) return;
@@ -296,7 +296,7 @@ export class DocumentViewer extends Base {
   }
 
   onTouchEnd(event: TouchEvent): void {
-    if (!this.screen.isMobile() || !this.isViewingDocument()) return;
+    if (!this.inputCapability.hasTouchScreen() || !this.isViewingDocument()) return;
     if (event.touches.length > 0 || this.zoom() > 1) return;
     if (this.isInsideHorizontalScrollable(this.touchStartTarget)) return;
 

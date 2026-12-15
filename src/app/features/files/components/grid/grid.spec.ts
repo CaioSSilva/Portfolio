@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { FilesGrid } from './grid';
 import { LanguageService } from '../../../../core/services/language';
+import { InputCapabilityService } from '../../../../core/services/input-capability';
 import { FileItem } from '../../../../core/models/file';
 import { outputToObservable } from '@angular/core/rxjs-interop';
 
@@ -11,11 +13,13 @@ const textFile: FileItem = { id: 't1', name: 'readme.txt', type: 'file', icon: '
 describe('FilesGrid', () => {
   let component: FilesGrid;
   let fixture: ComponentFixture<FilesGrid>;
+  let isTouchActive: ReturnType<typeof signal<boolean>>;
 
   beforeEach(async () => {
+    isTouchActive = signal(false);
     await TestBed.configureTestingModule({
       imports: [FilesGrid],
-      providers: [LanguageService],
+      providers: [LanguageService, { provide: InputCapabilityService, useValue: { isTouchActive } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FilesGrid);
@@ -77,5 +81,37 @@ describe('FilesGrid', () => {
     outputToObservable(component.onSelect).subscribe((v) => (emitted = v));
     component.onSelect.emit('f1');
     expect(emitted).toBe('f1');
+  });
+
+  it('onItemClick only selects when the mouse is the active input', () => {
+    const selected: string[] = [];
+    const navigated: FileItem[] = [];
+    outputToObservable(component.onSelect).subscribe((v) => selected.push(v));
+    outputToObservable(component.onNavigate).subscribe((v) => navigated.push(v));
+
+    component.onItemClick(new Event('click'), folder);
+
+    expect(selected).toEqual(['f1']);
+    expect(navigated).toEqual([]);
+  });
+
+  it('onItemClick selects and opens in a single tap when touch is the active input', () => {
+    isTouchActive.set(true);
+    const selected: string[] = [];
+    const navigated: FileItem[] = [];
+    outputToObservable(component.onSelect).subscribe((v) => selected.push(v));
+    outputToObservable(component.onNavigate).subscribe((v) => navigated.push(v));
+
+    component.onItemClick(new Event('click'), folder);
+
+    expect(selected).toEqual(['f1']);
+    expect(navigated).toEqual([folder]);
+  });
+
+  it('onItemClick stops event propagation', () => {
+    const event = new Event('click');
+    const stopSpy = vi.spyOn(event, 'stopPropagation');
+    component.onItemClick(event, folder);
+    expect(stopSpy).toHaveBeenCalled();
   });
 });

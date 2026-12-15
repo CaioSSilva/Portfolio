@@ -17,6 +17,7 @@ import { ProcessManager } from './core/services/process-manager';
 import { Settings } from './core/services/settings';
 import { Sound } from './core/services/sound';
 import { ScreenService } from './core/services/screen';
+import { InputCapabilityService } from './core/services/input-capability';
 import { Apps } from './core/services/apps';
 import { SystemTips } from './core/services/system-tips';
 import { AppsGrid } from './layout/apps-grid/apps-grid';
@@ -60,6 +61,7 @@ export class App {
   readonly processManager = inject(ProcessManager);
   readonly settingsService = inject(Settings);
   readonly screen = inject(ScreenService);
+  readonly inputCapability = inject(InputCapabilityService);
 
   readonly systemReady = signal(false);
   readonly isShuttingDown = signal(false);
@@ -77,16 +79,22 @@ export class App {
 
   @HostListener('mousedown')
   onClick(): void {
-    if (this.systemReady() && !this.screen.isMobile()) {
+    if (this.canPlayMouseSound()) {
       this.sound.play('mouse_down');
     }
   }
 
   @HostListener('mouseup')
   onMouseUp(): void {
-    if (this.systemReady() && !this.screen.isMobile()) {
+    if (this.canPlayMouseSound()) {
       this.sound.play('mouse_up');
     }
+  }
+
+  private canPlayMouseSound(): boolean {
+    return (
+      this.systemReady() && !this.screen.isMobile() && !this.inputCapability.isTouchActive()
+    );
   }
 
   private handleSystemReady(): void {

@@ -5,6 +5,7 @@ import { Apps } from '../../core/services/apps';
 import { LanguageService } from '../../core/services/language';
 import { ContextMenuService } from '../../core/services/context-menu';
 import { ScreenService } from '../../core/services/screen';
+import { InputCapabilityService } from '../../core/services/input-capability';
 
 @Component({
   selector: 'app-apps-grid',
@@ -18,6 +19,7 @@ export class AppsGrid {
   readonly contextMenu = inject(ContextMenuService);
   readonly lang = inject(LanguageService);
   readonly screen = inject(ScreenService);
+  readonly inputCapability = inject(InputCapabilityService);
 
   private touchStartX = 0;
   private touchStartY = 0;

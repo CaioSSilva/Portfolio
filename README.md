@@ -122,6 +122,16 @@ Keyboard shortcuts: `Alt` + `←` / `→` snaps to a side; `Alt` + `↑` maximiz
 
 On mobile, apps open full-screen and use a dedicated navigation bar, overview, and app drawer. Dragging, resizing, and window snapping are disabled.
 
+### Hybrid devices
+
+Layout (screen width) and input (touch, mouse, keyboard) are detected separately and automatically, with no manual setting. Detection is reactive: plugging in a mouse, switching a 2-in-1 to tablet mode, or typing on a keyboard updates the interface immediately.
+
+- While touch is active, the dock and top bar stay visible (there is no hover to reveal them), the resize handle is larger and always visible, and a single tap opens files and folders in Files
+- While the mouse is active, auto-hide, apps-grid drag and click sounds return
+- Pinch and swipe in the document viewer work on any device with a touch screen
+- The Terminal key bar appears only when touch is active and no physical keyboard is detected
+- `Ctrl` + `` ` `` stays available in narrow windows when a physical keyboard is present
+
 ## Terminal
 
 The terminal navigates the virtual file system. Use `Tab` for autocomplete and `↑` / `↓` to browse command history. Folder and file names follow the active language; `cd` and `open` accept either the translated or original name. On touch devices, suggestion chips, an on-screen key bar, command history, and tappable `ls` results are available.
@@ -303,7 +313,8 @@ src/
 │   │   │   ├── window.ts            # Per-window drag/resize and snap application (provided per Window)
 │   │   │   ├── window-snap.ts       # Snap zone geometry and keyboard shortcut resolution
 │   │   │   ├── window-constants.ts  # Shared window layout constants
-│   │   │   ├── screen.ts            # Viewport size, isMobile, isDesktop, hasCoarsePointer
+│   │   │   ├── screen.ts            # Viewport size, isMobile, isDesktop
+│   │   │   ├── input-capability.ts  # Detected pointers, touch, keyboard and active input
 │   │   │   ├── apps.ts              # App grid, search, context menu
 │   │   │   ├── app-launcher.ts      # Launch wrapper
 │   │   │   ├── app-registry.ts      # Registry computed from getInstalledApps()
@@ -474,9 +485,20 @@ Calculates snap zones for Classic, Halves, and Thirds layouts and resolves their
 ---
 
 ### `ScreenService` — `core/services/screen.ts`
-Tracks viewport dimensions. `MOBILE_BREAKPOINT = 768`, `TABLET_BREAKPOINT = 1024`.
+Tracks viewport dimensions and drives **layout** only (window mode, dock vs. mobile nav). `MOBILE_BREAKPOINT = 768`, `TABLET_BREAKPOINT = 1024`.
 
-**Signals:** `width`, `height`, `isMobile` (computed), `isDesktop` (computed), `hasCoarsePointer` (`(pointer: coarse) and (hover: none)`, updates on media query change)
+**Signals:** `width`, `height`, `isMobile` (computed), `isDesktop` (computed)
+
+---
+
+### `InputCapabilityService` — `core/services/input-capability.ts`
+Detects, automatically and reactively, what the device can do. Layout (width) and input (touch, mouse, keyboard) are independent, so hybrid devices (2-in-1 laptops, tablets with a keyboard or mouse, narrow desktop windows) get the right behaviour without a manual setting.
+
+**Signals:** `hasFinePointer` (`any-pointer: fine`), `hasTouchScreen` (`any-pointer: coarse` or `maxTouchPoints`), `hasPhysicalKeyboard`, `activeInput` (`'touch' | 'mouse'`, follows the last `pointerType` used), `isTouchActive` (computed), `shouldShowTouchKeys` (computed)
+
+`hasPhysicalKeyboard` starts from `(pointer: fine) and (hover: hover)` and becomes `true` as soon as a shortcut modifier, navigation key or function key is pressed. Capabilities update live on `matchMedia` changes (plugging in a mouse, switching a 2-in-1 to tablet mode).
+
+Used by: dock and top bar (stay visible while touching, since there is no hover), window resize handle (larger and always visible on touch), Files (single tap opens an item), Apps grid (HTML5 drag disabled on touch), Terminal (touch key bar only without a physical keyboard), Document viewer (pinch and swipe wherever a touch screen exists), window switcher (`Ctrl` + `` ` `` available on narrow layouts with a keyboard) and mouse click sounds (muted while touching).
 
 ---
 
@@ -649,7 +671,7 @@ State machine orchestrating the full Agent Mode lifecycle: off → listening →
 ---
 
 ### `SpeechRecognitionService` — `core/services/speech-recognition.ts`
-Wraps the browser Web Speech API with continuous restart and exponential backoff. Detects mobile devices (`navigator.maxTouchPoints` + UA) and marks them as unsupported.
+Wraps the browser Web Speech API with continuous restart and exponential backoff. Detects mobile platforms (`navigator.userAgentData.mobile`, User-Agent, and iPadOS reporting as Mac with `maxTouchPoints > 1`) and marks them as unsupported. Touchscreen laptops and convertibles (Surface, Chromebook in tablet mode) are not blocked, since detection is by platform and not by pointer type.
 
 **Tokens:** `SPEECH_RECOGNITION_FACTORY`, `SPEECH_RECOGNITION_UNSUPPORTED_REASON`
 

@@ -4,6 +4,7 @@ import { Subscription, timer } from 'rxjs';
 import { LanguageService } from './language';
 import {
   AgentUnsupportedReason,
+  NavigatorWithUserAgentData,
   SpeechRecognitionConstructor,
   SpeechRecognitionLike,
   SpeechRecognitionWindow,
@@ -12,12 +13,10 @@ import {
 } from '../models/agent-mode';
 
 function isMobileDevice(): boolean {
-  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return true;
-  if (typeof window.matchMedia !== 'function') return false;
-  const hasCoarseOnly =
-    window.matchMedia('(pointer: coarse)').matches &&
-    !window.matchMedia('(pointer: fine)').matches;
-  return hasCoarseOnly;
+  const nav = navigator as NavigatorWithUserAgentData;
+  if (nav.userAgentData?.mobile) return true;
+  if (/Android|iPhone|iPad|iPod/i.test(nav.userAgent)) return true;
+  return nav.platform === 'MacIntel' && nav.maxTouchPoints > 1;
 }
 
 function resolveUnsupportedReason(): AgentUnsupportedReason {

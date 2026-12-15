@@ -222,6 +222,16 @@ Pressione `Ctrl + \`` (backtick) para abrir o seletor de janelas. Pressione nova
 
 No mobile, todas as janelas são automaticamente maximizadas em tela cheia. Arrastar, redimensionar, layouts de snap, configurações de snap e atalhos ficam desabilitados.
 
+### Dispositivos híbridos
+
+O layout (largura da tela) e a forma de entrada (toque, mouse, teclado) são detectados separadamente e de forma automática, sem configuração manual. A detecção é reativa: conectar um mouse, trocar um 2-em-1 para modo tablet ou começar a usar o teclado atualiza a interface na hora.
+
+- Com toque ativo, a dock e a barra superior ficam sempre visíveis (não há hover para revelá-las), a alça de redimensionar fica maior e sempre visível, e um único toque abre arquivos e pastas no Files
+- Com mouse ativo, voltam o auto-ocultar, o arrastar da grade de apps e os sons de clique
+- Pinça e deslize no visualizador de documentos funcionam em qualquer dispositivo com tela sensível ao toque
+- A barra de teclas do Terminal só aparece com toque ativo e sem teclado físico
+- `Ctrl` + `` ` `` continua disponível em janelas estreitas quando há teclado físico
+
 ---
 
 ## Terminal
@@ -306,7 +316,7 @@ Clicar no ícone desativa o Modo Agente.
 
 **Privacidade:** o Modo Agente usa a Web Speech API do navegador. No Chrome, o áudio é enviado para os servidores do Google — e não apenas o áudio após a palavra-chave. Ative somente em redes confiáveis. A funcionalidade é opt-in e desativada por padrão.
 
-**Suporte:** Chrome/Chromium no desktop (completo). Firefox (não suportado). Dispositivos móveis (não suportado — o reconhecimento contínuo é instável no mobile; o botão é desativado automaticamente com uma mensagem clara).
+**Suporte:** Chrome/Chromium no desktop (completo). Firefox (não suportado). Dispositivos móveis (não suportado — detectados por plataforma, não por tipo de ponteiro: celulares, tablets Android e iPad ficam bloqueados; notebooks com tela de toque e conversíveis como Surface e Chromebook em modo tablet continuam funcionando; o botão é desativado automaticamente com uma mensagem clara).
 
 ---
 
@@ -588,7 +598,8 @@ interface LoadedDoc {
 | `ProcessManager` | Ciclo de vida de janelas/processos (abrir, fechar, focar, minimizar) |
 | `WindowService` | Arrastar, redimensionar e aplicar layouts de snap por janela (fornecido localmente) |
 | `WindowSnapService` | Calcular zonas de snap e resolver atalhos do teclado |
-| `ScreenService` | Largura/altura do viewport, sinais `isMobile`, `isDesktop` e `hasCoarsePointer` |
+| `ScreenService` | Largura/altura do viewport e sinais `isMobile` e `isDesktop` (apenas layout) |
+| `InputCapabilityService` | Detecção automática e reativa de ponteiro fino, toque, teclado físico e entrada ativa (`touch` ou `mouse`), para dispositivos híbridos |
 | `Apps` | Estado da grade de aplicativos, pesquisa e abertura via launcher |
 | `AppRegistry` | Catálogo reativo de apps, busca por ID e extensão de arquivo |
 | `AppLauncher` | Orquestração de abertura de aplicativos |

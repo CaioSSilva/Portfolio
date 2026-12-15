@@ -6,6 +6,7 @@ import { ProcessManager } from '../../core/services/process-manager';
 import { Settings } from '../../core/services/settings';
 import { LanguageService } from '../../core/services/language';
 import { ContextMenuService } from '../../core/services/context-menu';
+import { InputCapabilityService } from '../../core/services/input-capability';
 import { DockItem } from '../../core/models/dock';
 
 @Component({
@@ -23,6 +24,7 @@ export class Dock {
   readonly apps = inject(Apps);
   readonly processManager = inject(ProcessManager);
   readonly settings = inject(Settings);
+  readonly inputCapability = inject(InputCapabilityService);
   readonly isDockContextMenuOpen = computed(
     () => this.contextMenu.isOpen() && this.contextMenu.origin() === 'dock',
   );

@@ -35,7 +35,7 @@
       >
         @for (app of appsService.appSearchResult(); track app.id) {
           <button
-            [attr.draggable]="!screen.isMobile()"
+            [attr.draggable]="!screen.isMobile() && !inputCapability.isTouchActive()"
             (dragstart)="onDragStart($event, app)"
             (contextmenu)="appsService.onRightClickApp($event, app.id)"
             (click)="onAppClick($event, app)"

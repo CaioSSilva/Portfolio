@@ -64,7 +64,7 @@
     }
   </div>
 
-  @if (screen.hasCoarsePointer() && (suggestions().length > 0 || isInputFocused())) {
+  @if (inputCapability.shouldShowTouchKeys() && (suggestions().length > 0 || isInputFocused())) {
     <div
       class="shrink-0 border-t border-gnome-border/40 bg-gnome-surface/50"
       data-interactive

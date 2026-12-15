@@ -47,6 +47,10 @@ export interface SpeechRecognitionConstructor {
   new (): SpeechRecognitionLike;
 }
 
+export type NavigatorWithUserAgentData = Navigator & {
+  userAgentData?: { mobile: boolean };
+};
+
 export type SpeechRecognitionWindow = Window & {
   SpeechRecognition?: SpeechRecognitionConstructor;
   webkitSpeechRecognition?: SpeechRecognitionConstructor;

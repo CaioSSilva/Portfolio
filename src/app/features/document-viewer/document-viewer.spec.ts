@@ -9,7 +9,7 @@ import { LanguageService } from '../../core/services/language';
 import { Apps } from '../../core/services/apps';
 import { FileSystem } from '../../core/services/file-system';
 import { DocumentLoaderService } from '../../core/services/document-loader';
-import { ScreenService } from '../../core/services/screen';
+import { InputCapabilityService } from '../../core/services/input-capability';
 import { Sound } from '../../core/services/sound';
 import { WINDOW_ANIMATION_DURATION_MS } from '../../core/services/window-constants';
 import { FileItem } from '../../core/models/file';
@@ -73,7 +73,7 @@ describe('DocumentViewer', () => {
     processFile: ReturnType<typeof vi.fn>;
     resetState: ReturnType<typeof vi.fn>;
   };
-  let screenSpy: { isMobile: ReturnType<typeof vi.fn> };
+  let inputSpy: { hasTouchScreen: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     const makeSignalMock = (v: boolean) => {
@@ -110,7 +110,7 @@ describe('DocumentViewer', () => {
       error: vi.fn().mockReturnValue(null),
       isLoading: vi.fn().mockReturnValue(false),
     };
-    screenSpy = { isMobile: vi.fn().mockReturnValue(false) };
+    inputSpy = { hasTouchScreen: vi.fn().mockReturnValue(false) };
 
     await TestBed.configureTestingModule({
       imports: [DocumentViewer],
@@ -124,7 +124,7 @@ describe('DocumentViewer', () => {
         ContextMenuService,
         { provide: FileSystem, useValue: fsSpy },
         { provide: DocumentLoaderService, useValue: loaderSpy },
-        { provide: ScreenService, useValue: screenSpy },
+        { provide: InputCapabilityService, useValue: inputSpy },
         { provide: Sound, useValue: { play: vi.fn().mockResolvedValue(undefined) } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -342,16 +342,16 @@ describe('DocumentViewer', () => {
       } as Partial<TouchList> as TouchList;
     };
 
-    it('should not change zoom when not mobile', () => {
-      screenSpy.isMobile.mockReturnValue(false);
+    it('should not change zoom when there is no touch screen', () => {
+      inputSpy.hasTouchScreen.mockReturnValue(false);
       component.zoom.set(1.0);
       const event: Partial<TouchEvent> = { touches: makeTouches(200) };
       component.onTouchMove(event as TouchEvent);
       expect(component.zoom()).toBe(1.0);
     });
 
-    it('should change zoom when mobile and pinch distance diff > 18', () => {
-      screenSpy.isMobile.mockReturnValue(true);
+    it('should change zoom when touch is available and pinch distance diff > 18', () => {
+      inputSpy.hasTouchScreen.mockReturnValue(true);
       component.zoom.set(1.0);
       const startEvent: Partial<TouchEvent> = { touches: makeTouches(100) };
       component.onTouchStart(startEvent as TouchEvent);
@@ -364,7 +364,7 @@ describe('DocumentViewer', () => {
     });
 
     it('should set isPinchZoomed when zoom changes via pinch', () => {
-      screenSpy.isMobile.mockReturnValue(true);
+      inputSpy.hasTouchScreen.mockReturnValue(true);
       const startEvent: Partial<TouchEvent> = { touches: makeTouches(100) };
       component.onTouchStart(startEvent as TouchEvent);
       const moveEvent: Partial<TouchEvent> = {
@@ -376,7 +376,7 @@ describe('DocumentViewer', () => {
     });
 
     it('should not react if only 1 touch point in onTouchStart', () => {
-      screenSpy.isMobile.mockReturnValue(true);
+      inputSpy.hasTouchScreen.mockReturnValue(true);
       component.zoom.set(1.0);
       const event: Partial<TouchEvent> = {
         touches: { 0: { clientX: 10, clientY: 20 } as Touch, length: 1, item: () => null } as Partial<TouchList> as TouchList,
@@ -411,7 +411,7 @@ describe('DocumentViewer', () => {
     };
 
     beforeEach(() => {
-      screenSpy.isMobile.mockReturnValue(true);
+      inputSpy.hasTouchScreen.mockReturnValue(true);
       component.availableDocs.set(mockDocs);
       component.selectFile(mockDocs[0]);
       component.isViewingDocument.set(true);

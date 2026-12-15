@@ -41,10 +41,12 @@
         <app-apps-grid></app-apps-grid>
         @if (!screen.isMobile()) {
           <app-dock></app-dock>
-          <app-window-switcher></app-window-switcher>
         } @else {
           <app-mobile-nav-bar></app-mobile-nav-bar>
           <app-mobile-overview></app-mobile-overview>
+        }
+        @if (!screen.isMobile() || inputCapability.hasPhysicalKeyboard()) {
+          <app-window-switcher></app-window-switcher>
         }
 
         <app-context-menu></app-context-menu>

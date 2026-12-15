@@ -13,6 +13,7 @@ import { ProcessManager } from '../../core/services/process-manager';
 import { NotificationCenter } from '../notification-center/notification-center';
 import { NotificationService } from '../../core/services/notification';
 import { ScreenService } from '../../core/services/screen';
+import { InputCapabilityService } from '../../core/services/input-capability';
 import localePtBr from '@angular/common/locales/pt';
 import { LanguageService } from '../../core/services/language';
 import { NowPlayingWidget } from '../now-playing-widget/now-playing-widget';
@@ -34,6 +35,7 @@ export class TopBar {
   readonly processManager = inject(ProcessManager);
   readonly notificationService = inject(NotificationService);
   readonly screen = inject(ScreenService);
+  readonly inputCapability = inject(InputCapabilityService);
   readonly lang = inject(LanguageService);
   readonly agentMode = inject(AgentModeService);
   readonly settings = inject(Settings);

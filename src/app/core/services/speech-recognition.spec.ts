@@ -124,29 +124,31 @@ describe('SpeechRecognitionService', () => {
 });
 
 describe('SpeechRecognitionService — mobile detection via token factory', () => {
-  const originalMatchMedia = window.matchMedia;
+  const WINDOWS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120';
+  const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15';
+
+  const overriddenProps = ['userAgent', 'platform', 'maxTouchPoints', 'userAgentData'];
 
   afterEach(() => {
-    vi.restoreAllMocks();
-    Object.defineProperty(window, 'matchMedia', { value: originalMatchMedia, writable: true });
+    overriddenProps.forEach((prop) => Reflect.deleteProperty(navigator, prop));
   });
 
-  function mockMatchMedia(coarse: boolean, fine: boolean): void {
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: (query: string) => ({
-        matches:
-          (query === '(pointer: coarse)' && coarse) ||
-          (query === '(pointer: fine)' && fine),
-        media: query,
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }),
-    });
+  function override(prop: string, value: string | number | { mobile: boolean }): void {
+    Object.defineProperty(navigator, prop, { value, configurable: true });
+  }
+
+  function mockNavigator(config: {
+    ua?: string;
+    platform?: string;
+    touchPoints?: number;
+    uaDataMobile?: boolean;
+  }): void {
+    override('userAgent', config.ua ?? WINDOWS_UA);
+    override('platform', config.platform ?? 'Win32');
+    override('maxTouchPoints', config.touchPoints ?? 0);
+    if (config.uaDataMobile !== undefined) {
+      override('userAgentData', { mobile: config.uaDataMobile });
+    }
   }
 
   function resolveReason(): string | null {
@@ -155,26 +157,48 @@ describe('SpeechRecognitionService — mobile detection via token factory', () =
     return TestBed.inject(SPEECH_RECOGNITION_UNSUPPORTED_REASON);
   }
 
-  it('desktop with mouse only (fine, no coarse) — not mobile', () => {
-    mockMatchMedia(false, true);
+  it('desktop without touch — not mobile', () => {
+    mockNavigator({});
     expect(resolveReason()).not.toBe('mobile');
   });
 
-  it('desktop touchscreen with mouse (coarse + fine) — not mobile', () => {
-    mockMatchMedia(true, true);
+  it('Windows touchscreen (Surface) — not mobile', () => {
+    mockNavigator({ touchPoints: 10, uaDataMobile: false });
     expect(resolveReason()).not.toBe('mobile');
   });
 
-  it('touch-only device (coarse, no fine, no UA) — mobile', () => {
-    mockMatchMedia(true, false);
+  it('Chromebook in tablet mode — not mobile', () => {
+    mockNavigator({
+      ua: 'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 Chrome/120',
+      platform: 'Linux x86_64',
+      touchPoints: 10,
+      uaDataMobile: false,
+    });
+    expect(resolveReason()).not.toBe('mobile');
+  });
+
+  it('Mac without touch — not mobile', () => {
+    mockNavigator({ ua: MAC_UA, platform: 'MacIntel', touchPoints: 0 });
+    expect(resolveReason()).not.toBe('mobile');
+  });
+
+  it('Android UA — mobile', () => {
+    mockNavigator({ ua: 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120' });
     expect(resolveReason()).toBe('mobile');
   });
 
-  it('Android UA — mobile regardless of pointer media', () => {
-    mockMatchMedia(false, true);
-    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
-      'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120',
-    );
+  it('iPhone UA — mobile', () => {
+    mockNavigator({ ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' });
+    expect(resolveReason()).toBe('mobile');
+  });
+
+  it('iPadOS reporting as Mac with touch — mobile', () => {
+    mockNavigator({ ua: MAC_UA, platform: 'MacIntel', touchPoints: 5 });
+    expect(resolveReason()).toBe('mobile');
+  });
+
+  it('userAgentData.mobile true — mobile', () => {
+    mockNavigator({ uaDataMobile: true });
     expect(resolveReason()).toBe('mobile');
   });
 });

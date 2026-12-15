@@ -42,7 +42,8 @@
     processManager.isTopBarHidden() &&
     !forceShow() &&
     !notificationService.isPanelOpen() &&
-    !screen.isMobile()
+    !screen.isMobile() &&
+    !inputCapability.isTouchActive()
   "
   [style.transform]="
     screen.isMobile() && pullOffset() > 0 ? 'translate3d(0, ' + pullOffset() + 'px, 0)' : ''

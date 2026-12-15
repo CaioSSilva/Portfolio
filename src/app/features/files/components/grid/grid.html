@@ -4,7 +4,7 @@
 >
   @for (file of files(); track file.id) {
     <div
-      (click)="$event.stopPropagation(); onSelect.emit(file.id)"
+      (click)="onItemClick($event, file)"
       (dblclick)="onNavigate.emit(file)"
       class="group cursor-pointer flex flex-col items-center p-2 rounded-xl border-2 border-transparent transition-all cursor-default select-none"
       [class.bg-gnome-blue/10]="selectedId() === file.id"

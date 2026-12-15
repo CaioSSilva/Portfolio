@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { Process } from '../../../core/models/process';
 import { WindowService } from '../../../core/services/window';
 import { LanguageService } from '../../../core/services/language';
+import { InputCapabilityService } from '../../../core/services/input-capability';
 
 @Component({
   selector: 'app-window',
@@ -25,6 +26,7 @@ import { LanguageService } from '../../../core/services/language';
 export class Window implements AfterViewInit {
   readonly lang = inject(LanguageService);
   readonly windowService = inject(WindowService);
+  readonly inputCapability = inject(InputCapabilityService);
   readonly process = input.required<Process>();
   readonly windowFrame = viewChild.required<ElementRef<HTMLElement>>('windowFrame');
 
