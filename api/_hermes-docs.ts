@@ -1,4 +1,4 @@
-import type { Language } from '../src/app/core/language/i18n.types';
+import type { Language } from '../src/app/core/language/i18n.types.js';
 
 export const HERMES_DOCS: Record<Language, string> = {
   pt: `

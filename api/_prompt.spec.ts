@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildSystemInstruction } from './_prompt';
-import { HERMES_DOCS } from './_hermes-docs';
+import { buildSystemInstruction } from './_prompt.js';
+import { HERMES_DOCS } from './_hermes-docs.js';
 
 describe('buildSystemInstruction', () => {
   it('uses the Portuguese intro and docs for pt', () => {

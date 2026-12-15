@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ApiRequest, ApiResponse } from '../src/app/core/models/gemini';
+import type { ApiRequest, ApiResponse } from '../src/app/core/models/gemini.js';
 import {
   MAX_FILE_B64_LENGTH,
   MAX_FILE_INDEX_ENTRIES,
   MAX_HISTORY_LENGTH,
   MAX_PROMPT_LENGTH,
   RATE_LIMIT_MAX_REQUESTS,
-} from './_constants';
-import { resetRateLimit } from './_rate-limit';
+} from './_constants.js';
+import { resetRateLimit } from './_rate-limit.js';
 
 const {
   generateContentMock,
@@ -37,7 +37,7 @@ vi.mock('@google/generative-ai', () => ({
   GoogleGenerativeAI: GoogleGenerativeAIMock,
 }));
 
-import handler from './gemini';
+import handler from './gemini.js';
 
 interface MockResponse extends ApiResponse {
   statusCode: number;

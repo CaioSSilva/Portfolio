@@ -1,5 +1,5 @@
-import type { GeminiFileEntry } from '../src/app/core/models/gemini';
-import type { Language } from '../src/app/core/language/i18n.types';
+import type { GeminiFileEntry } from '../src/app/core/models/gemini.js';
+import type { Language } from '../src/app/core/language/i18n.types.js';
 import { HERMES_DOCS } from './_hermes-docs.js';
 
 const ACTION_TAG = '<!--caios:action {"type": "...", "payload": {...}} -->';

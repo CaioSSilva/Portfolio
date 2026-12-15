@@ -6,8 +6,8 @@ import type {
   GeminiFileEntry,
   GeminiModelRaw,
   GeminiRequestBody,
-} from '../src/app/core/models/gemini';
-import type { Language } from '../src/app/core/language/i18n.types';
+} from '../src/app/core/models/gemini.js';
+import type { Language } from '../src/app/core/language/i18n.types.js';
 import {
   ALLOWED_ORIGINS,
   FILE_NAME_PATTERN,

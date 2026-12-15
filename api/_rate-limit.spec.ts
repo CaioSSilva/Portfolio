@@ -3,8 +3,8 @@ import {
   RATE_LIMIT_MAX_REQUESTS,
   RATE_LIMIT_MAX_TRACKED,
   RATE_LIMIT_WINDOW_MS,
-} from './_constants';
-import { checkRateLimit, resetRateLimit } from './_rate-limit';
+} from './_constants.js';
+import { checkRateLimit, resetRateLimit } from './_rate-limit.js';
 
 describe('checkRateLimit', () => {
   beforeEach(() => resetRateLimit());
