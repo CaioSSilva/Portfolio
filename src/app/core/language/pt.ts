@@ -269,7 +269,7 @@ export const pt = {
       vweUI: 'VWE UI',
       version: 'Versão',
       description:
-        'Um sistema operacional web construído com Angular 21, inspirado na elegância do GNOME Desktop Environment.',
+        'Um sistema operacional web construído com Angular 22, inspirado na elegância do GNOME Desktop Environment.',
 
       hardwareInfo: 'Informações de Hardware',
       cpu: 'Processador',

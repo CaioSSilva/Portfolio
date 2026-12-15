@@ -4,14 +4,9 @@
     <meta charset="utf-8" />
     <title>Cai_OS | Sistema Operacional</title>
 
-    <meta name="title" content="Cai_OS | Sistema Operacional Web Interativo - Caio Silva" />
     <meta
       name="description"
       content="Explore um ambiente desktop interativo inspirado no GNOME Linux, desenvolvido com Angular 22 por Caio Silva. Terminal Unix-like, explorador de arquivos, apps funcionais e IA integrada (Gemini)."
-    />
-    <meta
-      name="keywords"
-      content="portfolio, web desktop, GNOME, Linux, Angular 22, Fullstack Developer, Web OS, Terminal, Sistema Operacional Web, Caio Silva, caiossilva, TypeScript, Tailwind CSS, Google Gemini, IA"
     />
     <meta name="author" content="Caio Silva" />
     <meta name="robots" content="index, follow" />
@@ -41,7 +36,6 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Cai_OS - Sistema Operacional Web Desktop" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:locale:alternate" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://caiossilva.com/" />
@@ -57,72 +51,67 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Cai_OS",
-        "alternateName": "Cai Operating System",
-        "description": "Sistema operacional web interativo inspirado no GNOME Linux, desenvolvido com Angular 22",
-        "url": "https://caiossilva.com",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Web Browser",
-        "browserRequirements": "Requires JavaScript, Modern Browser (Chrome, Firefox, Safari, Edge)",
-        "screenshot": "https://caiossilva.com/og-preview.png",
-        "author": {
-          "@type": "Person",
-          "name": "Caio Silva",
-          "url": "https://caiossilva.com",
-          "email": "caiosouzasilva13650@gmail.com",
-          "jobTitle": "Fullstack Developer",
-          "image": "https://caiossilva.com/profile.png",
-          "sameAs": ["https://github.com/CaioSSilva", "https://linkedin.com/in/caiossilva"]
-        },
-        "creator": {
-          "@type": "Person",
-          "name": "Caio Silva"
-        },
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD",
-          "availability": "https://schema.org/InStock"
-        },
-        "featureList": [
-          "Terminal Unix-like interativo",
-          "Explorador de arquivos virtual",
-          "Gerenciamento de janelas (drag, resize, snap)",
-          "Sistema de notificações",
-          "Temas claro e escuro",
-          "Integração com IA (Google Gemini)",
-          "Apps funcionais (Files, Browser, Terminal, Photos, Music Player)",
-          "Suporte multilíngue (PT/EN)"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://caiossilva.com/#website",
+            "url": "https://caiossilva.com/",
+            "name": "Cai_OS",
+            "inLanguage": "pt-BR",
+            "publisher": { "@id": "https://caiossilva.com/#person" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://caiossilva.com/#app",
+            "name": "Cai_OS",
+            "alternateName": "Cai Operating System",
+            "description": "Sistema operacional web interativo inspirado no GNOME Linux, desenvolvido com Angular 22",
+            "url": "https://caiossilva.com/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web Browser",
+            "browserRequirements": "Requires JavaScript, Modern Browser (Chrome, Firefox, Safari, Edge)",
+            "screenshot": "https://caiossilva.com/og-preview.png",
+            "author": { "@id": "https://caiossilva.com/#person" },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            },
+            "featureList": [
+              "Terminal Unix-like interativo",
+              "Explorador de arquivos virtual",
+              "Gerenciamento de janelas (drag, resize, snap)",
+              "Sistema de notificações",
+              "Temas claro e escuro",
+              "Integração com IA (Google Gemini)",
+              "Apps funcionais (Files, Browser, Terminal, Photos, Music Player)",
+              "Suporte multilíngue (PT/EN)"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://caiossilva.com/#person",
+            "name": "Caio Silva",
+            "alternateName": "Caio Souza Silva",
+            "url": "https://caiossilva.com/",
+            "image": "https://caiossilva.com/profile.png",
+            "jobTitle": "Fullstack Developer",
+            "worksFor": { "@type": "Organization", "name": "Freelancer" },
+            "knowsAbout": [
+              "Angular",
+              "TypeScript",
+              "JavaScript",
+              "React",
+              "Node.js",
+              "Tailwind CSS",
+              "Web Development",
+              "Frontend Development",
+              "Full Stack Development"
+            ],
+            "sameAs": ["https://github.com/CaioSSilva", "https://linkedin.com/in/caiossilva"]
+          }
         ]
-      }
-    </script>
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Caio Silva",
-        "alternateName": "Caio Souza Silva",
-        "url": "https://caiossilva.com",
-        "image": "https://caiossilva.com/profile.png",
-        "jobTitle": "Fullstack Developer",
-        "worksFor": {
-          "@type": "Organization",
-          "name": "Freelancer"
-        },
-        "knowsAbout": [
-          "Angular",
-          "TypeScript",
-          "JavaScript",
-          "React",
-          "Node.js",
-          "Tailwind CSS",
-          "Web Development",
-          "Frontend Development",
-          "Full Stack Development"
-        ],
-        "sameAs": ["https://github.com/CaioSSilva", "https://linkedin.com/in/caiossilva"]
       }
     </script>
 
@@ -145,7 +134,6 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://www.googletagmanager.com" />
     <link rel="dns-prefetch" href="https://generativelanguage.googleapis.com" />
 
     <script>
@@ -166,21 +154,26 @@
     <link rel="preload" as="image" href="/wallpapers/desktop/default.webp" />
     <link rel="preload" as="image" href="/wallpapers/desktop/nebula.webp" />
     <link rel="preload" as="image" href="/wallpapers/desktop/sunset.webp" />
-    <link rel="preload" as="image" href="/wallpapers/desktop/waves.webp" />
 
     <link rel="preload" as="image" href="/wallpapers/mobile/default.webp" />
-    <link rel="preload" as="image" href="/wallpapers/mobile/ballon.webp" />
-    <link rel="preload" as="image" href="/wallpapers/mobile/road.webp" />
   </head>
   <body>
     <noscript>
       <div style="padding: 40px; text-align: center; font-family: system-ui">
-        <h1>🖥️ Cai_OS</h1>
-        <p>Este portfolio interativo requer JavaScript para funcionar.</p>
-        <p>Por favor, habilite JavaScript no seu navegador.</p>
-        <p>---</p>
-        <p>This interactive portfolio requires JavaScript to work.</p>
-        <p>Please enable JavaScript in your browser.</p>
+        <h1>Cai_OS — Portfolio de Caio Silva</h1>
+        <p>
+          Sistema operacional web interativo inspirado no GNOME, desenvolvido com Angular 22 por
+          Caio Silva, Fullstack Developer. Inclui terminal, explorador de arquivos, navegador,
+          player de música e IA integrada (Gemini).
+        </p>
+        <p>
+          <a href="https://github.com/CaioSSilva">GitHub</a> ·
+          <a href="https://linkedin.com/in/caiossilva">LinkedIn</a> ·
+          <a href="/data/root/home/documents/Resume.pdf">Resume (PDF)</a> ·
+          <a href="/data/root/home/documents/Currículo.pdf">Currículo (PDF)</a>
+        </p>
+        <p>Este portfolio interativo requer JavaScript para funcionar. Por favor, habilite JavaScript no seu navegador.</p>
+        <p>This interactive portfolio requires JavaScript to work. Please enable JavaScript in your browser.</p>
       </div>
     </noscript>
 
