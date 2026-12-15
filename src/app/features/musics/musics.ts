@@ -19,6 +19,9 @@ import { FileSystem } from '../../core/services/file-system';
 import { AudioPlayer } from '../../core/services/audio-player';
 import { LyricsService } from '../../core/services/lyrics';
 import { ScreenService } from '../../core/services/screen';
+import { WINDOW_ANIMATION_DURATION_MS } from '../../core/services/window-constants';
+
+const RESIZE_SETTLE_MS = WINDOW_ANIMATION_DURATION_MS + 70;
 
 @Component({
   selector: 'app-musics',
@@ -54,6 +57,7 @@ export class Musics extends Base {
 
   private isUserScrolling = false;
   private scrollResumeTimer = Subscription.EMPTY;
+  private resizeSettleTimer = Subscription.EMPTY;
 
   constructor() {
     super();
@@ -162,6 +166,13 @@ export class Musics extends Base {
 
   private handleResize(entries: ResizeObserverEntry[]): void {
     const width = entries[0]?.contentRect.width ?? 0;
+    this.resizeSettleTimer.unsubscribe();
+    this.resizeSettleTimer = timer(RESIZE_SETTLE_MS)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.applyNarrowState(width));
+  }
+
+  private applyNarrowState(width: number): void {
     const narrow = width > 0 && width < 680;
     this.isNarrow.set(narrow);
     if (narrow && !this.screen.isMobile()) {
