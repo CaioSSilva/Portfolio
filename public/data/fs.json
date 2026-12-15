@@ -566,13 +566,13 @@
               },
               {
                 "id": "mus8",
-                "name": "Taylor Swift - Mastermind.mp3",
+                "name": "Mastermind - Taylor Swift.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
                 "color": "#0077b6",
                 "size": 7785670,
-                "url": "/data/root/home/musics/Taylor Swift - Mastermind.mp3",
-                "thumb": "/data/root/home/musics/covers/Taylor Swift - Mastermind.jpg"
+                "url": "/data/root/home/musics/Mastermind - Taylor Swift.mp3",
+                "thumb": "/data/root/home/musics/covers/Mastermind - Taylor Swift.jpg"
               },
               {
                 "id": "mus9",
@@ -586,33 +586,33 @@
               },
               {
                 "id": "mus10",
-                "name": "AURORA - Cure For Me.mp3",
+                "name": "Cure For Me - AURORA.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
                 "color": "#0077b6",
                 "size": 8066612,
-                "url": "/data/root/home/musics/AURORA - Cure For Me.mp3",
-                "thumb": "/data/root/home/musics/covers/AURORA - Cure For Me.jpg"
+                "url": "/data/root/home/musics/Cure For Me - AURORA.mp3",
+                "thumb": "/data/root/home/musics/covers/Cure For Me - AURORA.jpg"
               },
               {
                 "id": "mus11",
-                "name": "AURORA - Do You Feel.mp3",
+                "name": "Do You Feel - AURORA.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
                 "color": "#0077b6",
                 "size": 7266220,
-                "url": "/data/root/home/musics/AURORA - Do You Feel.mp3",
-                "thumb": "/data/root/home/musics/covers/AURORA - Do You Feel.jpg"
+                "url": "/data/root/home/musics/Do You Feel - AURORA.mp3",
+                "thumb": "/data/root/home/musics/covers/Do You Feel - AURORA.jpg"
               },
               {
                 "id": "mus12",
-                "name": "AURORA - To Be Alright.mp3",
+                "name": "To Be Alright - AURORA.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
                 "color": "#0077b6",
                 "size": 9806367,
-                "url": "/data/root/home/musics/AURORA - To Be Alright.mp3",
-                "thumb": "/data/root/home/musics/covers/AURORA - To Be Alright.jpg"
+                "url": "/data/root/home/musics/To Be Alright - AURORA.mp3",
+                "thumb": "/data/root/home/musics/covers/To Be Alright - AURORA.jpg"
               }
             ]
           }
