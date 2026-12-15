@@ -54,10 +54,11 @@
     "vitest": "^4.0.18"
   },
   "allowScripts": {
-    "canvas@3.2.3": true,
     "@parcel/watcher@2.6.0": true,
     "esbuild@0.28.2": true,
     "msgpackr-extract@3.0.7": true,
-    "lmdb@3.5.9": true
+    "lmdb@3.5.9": true,
+    "canvas@3.2.5": true,
+    "fsevents@2.3.3": true
   }
 }

@@ -1,5 +1,5 @@
 <div class="relative flex flex-col h-full w-full bg-gnome-bg overflow-hidden select-none">
-  <main class="flex-1 overflow-auto custom-scrollbar relative flex flex-col">
+  <div class="flex-1 min-h-0 relative">
     @if (isLoading() && (isViewingImage() || !availableImages().length)) {
       <div
         class="absolute inset-0 flex items-center justify-center z-30 bg-gnome-bg/50 backdrop-blur-sm"
@@ -9,185 +9,187 @@
         ></div>
       </div>
     }
-    @if (!isViewingImage() && !hasError()) {
-      <div class="h-full flex flex-col animate-fade-in bg-gnome-bg">
-        <div class="flex-1 overflow-y-auto p-8">
-          <header class="mb-8">
-            <p class="text-gnome-text-secondary text-sm">
-              {{ lang.t().imageViewer.selectSubtitle }}
-            </p>
-          </header>
+    <main class="absolute inset-0 overflow-auto custom-scrollbar flex flex-col">
+      @if (!isViewingImage() && !hasError()) {
+        <div class="h-full flex flex-col animate-fade-in bg-gnome-bg">
+          <div class="flex-1 overflow-y-auto p-8">
+            <header class="mb-8">
+              <p class="text-gnome-text-secondary text-sm">
+                {{ lang.t().imageViewer.selectSubtitle }}
+              </p>
+            </header>
 
-          @if (availableImages().length > 0) {
-            <div class="grid grid-cols-2 @sm:grid-cols-3 @md:grid-cols-4 @lg:grid-cols-6 gap-4">
-              @for (img of availableImages(); track img.id) {
-                <div
-                  (click)="selectFile(img)"
-                  (dblclick)="openSelectedImage()"
-                  [class.ring-2]="selectedFile()?.id === img.id"
-                  [class.ring-gnome-blue]="selectedFile()?.id === img.id"
-                  [class.bg-gnome-surface]="selectedFile()?.id === img.id"
-                  class="flex flex-col items-center p-2 rounded-xl hover:bg-gnome-surface/50 transition-all cursor-pointer group"
-                >
+            @if (availableImages().length > 0) {
+              <div class="grid grid-cols-2 @sm:grid-cols-3 @md:grid-cols-4 @lg:grid-cols-6 gap-4">
+                @for (img of availableImages(); track img.id) {
                   <div
-                    class="w-full aspect-square flex items-center justify-center mb-2 overflow-hidden rounded-lg bg-black/20 border border-gnome-border"
+                    (click)="selectFile(img)"
+                    (dblclick)="openSelectedImage()"
+                    [class.ring-2]="selectedFile()?.id === img.id"
+                    [class.ring-gnome-blue]="selectedFile()?.id === img.id"
+                    [class.bg-gnome-surface]="selectedFile()?.id === img.id"
+                    class="flex flex-col items-center p-2 rounded-xl hover:bg-gnome-surface/50 transition-all cursor-pointer group"
                   >
-                    <img
-                      [src]="img.url"
-                      [alt]="img.name"
-                      class="w-full h-full object-cover group-hover:scale-110 transition-transform"
-                    />
+                    <div
+                      class="w-full aspect-square flex items-center justify-center mb-2 overflow-hidden rounded-lg bg-black/20 border border-gnome-border"
+                    >
+                      <img
+                        [src]="img.url"
+                        [alt]="img.name"
+                        class="w-full h-full object-cover group-hover:scale-110 transition-transform"
+                      />
+                    </div>
+                    <span
+                      class="text-gnome-text text-[10px] font-medium text-center line-clamp-1 w-full px-1"
+                    >
+                      {{ img.name }}
+                    </span>
                   </div>
-                  <span
-                    class="text-gnome-text text-[10px] font-medium text-center line-clamp-1 w-full px-1"
-                  >
-                    {{ img.name }}
-                  </span>
-                </div>
-              }
-            </div>
-          } @else if (!isLoading()) {
-            <div class="h-full flex flex-col items-center justify-center opacity-60">
-              <i class="fas fa-images text-5xl mb-4 text-gnome-text-secondary"></i>
-              <p class="text-sm text-gnome-text">{{ lang.t().imageViewer.noPhoto }}</p>
-              <button
-                (click)="goToFiles()"
-                class="mt-4 cursor-pointer text-gnome-blue font-bold text-xs hover:underline cursor-pointer"
-              >
-                {{ lang.t().common.openFiles }}
-              </button>
-            </div>
-          }
-        </div>
+                }
+              </div>
+            } @else if (!isLoading()) {
+              <div class="h-full flex flex-col items-center justify-center opacity-60">
+                <i class="fas fa-images text-5xl mb-4 text-gnome-text-secondary"></i>
+                <p class="text-sm text-gnome-text">{{ lang.t().imageViewer.noPhoto }}</p>
+                <button
+                  (click)="goToFiles()"
+                  class="mt-4 cursor-pointer text-gnome-blue font-bold text-xs hover:underline cursor-pointer"
+                >
+                  {{ lang.t().common.openFiles }}
+                </button>
+              </div>
+            }
+          </div>
 
-        <footer
-          class="h-20 bg-gnome-surface border-t border-gnome-border flex items-center justify-end px-8 shrink-0"
-        >
-          <button
-            [disabled]="!selectedFile()"
-            (click)="openSelectedImage()"
-            [class.opacity-50]="!selectedFile()"
-            class="bg-gnome-blue hover:bg-gnome-blue-dark text-white text-xs font-bold py-3 px-10 rounded-full shadow-lg cursor-pointer transition-all active:scale-95 disabled:cursor-not-allowed"
+          <footer
+            class="h-20 bg-gnome-surface border-t border-gnome-border flex items-center justify-end px-8 shrink-0"
           >
-            {{ lang.t().imageViewer.openButton }}
-          </button>
-        </footer>
-      </div>
-    }
-    @if (isViewingImage() && !hasError()) {
-      <div
-        class="flex-1 flex items-center justify-center p-4 relative overflow-hidden"
-        style="touch-action: none"
-        [class.cursor-grab]="zoom() > 1 && !isDragging()"
-        [class.cursor-grabbing]="isDragging()"
-        (mousedown)="onMouseDown($event)"
-        (touchstart)="onTouchStart($event)"
-        (touchmove)="onTouchMove($event)"
-        (touchend)="onTouchEnd($event)"
-      >
-        <button
-          (click)="closeImageView()"
-          class="absolute top-6 left-6 z-20 w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors"
-          [attr.aria-label]="lang.t().imageViewer.backButton"
-          [title]="lang.t().imageViewer.backButton"
-        >
-          <i class="fas fa-arrow-left"></i>
-        </button>
-        <button
-          (click)="handleChangeImage(-1)"
-          [disabled]="isFirstImage()"
-          [class.opacity-50]="isFirstImage()"
-          [class.cursor-not-allowed]="isFirstImage()"
-          class="absolute left-6 z-20 w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors disabled:hover:bg-transparent"
-          [attr.aria-label]="lang.t().imageViewer.previousButton"
-          [title]="lang.t().imageViewer.previousButton"
-        >
-          <i class="fas fa-chevron-left"></i>
-        </button>
-        <img
-          [src]="safeUrl()!"
-          [alt]="selectedFile()?.name || ''"
-          (load)="isLoading.set(false)"
-          (error)="hasError.set(true); isLoading.set(false)"
-          [style.transform]="
-            'translate(' +
-            position().x +
-            'px, ' +
-            position().y +
-            'px) scale(' +
-            zoom() +
-            ') rotate(' +
-            rotation() +
-            'deg)'
-          "
-          class="max-w-full max-h-full object-contain shadow-2xl pointer-events-none"
-          [class.transition-transform]="!isDragging()"
-          [class.duration-300]="!isDragging()"
-          [class.opacity-0]="isLoading()"
-        />
-        <button
-          (click)="handleChangeImage(1)"
-          [disabled]="isLastImage()"
-          [class.opacity-50]="isLastImage()"
-          [class.cursor-not-allowed]="isLastImage()"
-          class="absolute right-6 z-20 w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors disabled:hover:bg-transparent"
-          [attr.aria-label]="lang.t().imageViewer.nextButton"
-          [title]="lang.t().imageViewer.nextButton"
-        >
-          <i class="fas fa-chevron-right"></i>
-        </button>
-
+            <button
+              [disabled]="!selectedFile()"
+              (click)="openSelectedImage()"
+              [class.opacity-50]="!selectedFile()"
+              class="bg-gnome-blue hover:bg-gnome-blue-dark text-white text-xs font-bold py-3 px-10 rounded-full shadow-lg cursor-pointer transition-all active:scale-95 disabled:cursor-not-allowed"
+            >
+              {{ lang.t().imageViewer.openButton }}
+            </button>
+          </footer>
+        </div>
+      }
+      @if (isViewingImage() && !hasError()) {
         <div
-          class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1.5 bg-gnome-header/90 backdrop-blur-md border border-gnome-border rounded-full shadow-2xl transition-opacity hover:opacity-100 opacity-60 z-20"
+          class="flex-1 flex items-center justify-center p-4 relative overflow-hidden"
+          style="touch-action: none"
+          [class.cursor-grab]="zoom() > 1 && !isDragging()"
+          [class.cursor-grabbing]="isDragging()"
+          (mousedown)="onMouseDown($event)"
+          (touchstart)="onTouchStart($event)"
+          (touchmove)="onTouchMove($event)"
+          (touchend)="onTouchEnd($event)"
         >
           <button
-            (click)="handleZoomOut()"
-            aria-label="Zoom out"
-            class="w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors"
+            (click)="closeImageView()"
+            class="absolute top-6 left-6 z-20 w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors"
+            [attr.aria-label]="lang.t().imageViewer.backButton"
+            [title]="lang.t().imageViewer.backButton"
           >
-            <i class="fas fa-search-minus" aria-hidden="true"></i>
+            <i class="fas fa-arrow-left"></i>
           </button>
           <button
-            (click)="reset()"
-            aria-label="Reset zoom"
-            class="px-3 h-9 cursor-pointer flex items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text text-xs font-medium"
+            (click)="handleChangeImage(-1)"
+            [disabled]="isFirstImage()"
+            [class.opacity-50]="isFirstImage()"
+            [class.cursor-not-allowed]="isFirstImage()"
+            class="absolute left-6 z-20 w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors disabled:hover:bg-transparent"
+            [attr.aria-label]="lang.t().imageViewer.previousButton"
+            [title]="lang.t().imageViewer.previousButton"
           >
-            {{ zoom() * 100 | number: '1.0-0' }}%
+            <i class="fas fa-chevron-left"></i>
           </button>
+          <img
+            [src]="safeUrl()!"
+            [alt]="selectedFile()?.name || ''"
+            (load)="isLoading.set(false)"
+            (error)="hasError.set(true); isLoading.set(false)"
+            [style.transform]="
+              'translate(' +
+              position().x +
+              'px, ' +
+              position().y +
+              'px) scale(' +
+              zoom() +
+              ') rotate(' +
+              rotation() +
+              'deg)'
+            "
+            class="max-w-full max-h-full object-contain shadow-2xl pointer-events-none"
+            [class.transition-transform]="!isDragging()"
+            [class.duration-300]="!isDragging()"
+            [class.opacity-0]="isLoading()"
+          />
           <button
-            (click)="handleZoomIn()"
-            aria-label="Zoom in"
-            class="w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors"
+            (click)="handleChangeImage(1)"
+            [disabled]="isLastImage()"
+            [class.opacity-50]="isLastImage()"
+            [class.cursor-not-allowed]="isLastImage()"
+            class="absolute right-6 z-20 w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors disabled:hover:bg-transparent"
+            [attr.aria-label]="lang.t().imageViewer.nextButton"
+            [title]="lang.t().imageViewer.nextButton"
           >
-            <i class="fas fa-search-plus" aria-hidden="true"></i>
+            <i class="fas fa-chevron-right"></i>
           </button>
-          <div class="w-px h-4 bg-gnome-border mx-1"></div>
-          <button
-            (click)="handleRotate()"
-            aria-label="Rotate"
-            class="w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors"
+
+          <div
+            class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1.5 bg-gnome-header/90 backdrop-blur-md border border-gnome-border rounded-full shadow-2xl transition-opacity hover:opacity-100 opacity-60 z-20"
           >
-            <i class="fas fa-rotate-right" aria-hidden="true"></i>
+            <button
+              (click)="handleZoomOut()"
+              aria-label="Zoom out"
+              class="w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors"
+            >
+              <i class="fas fa-search-minus" aria-hidden="true"></i>
+            </button>
+            <button
+              (click)="reset()"
+              aria-label="Reset zoom"
+              class="px-3 h-9 cursor-pointer flex items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text text-xs font-medium"
+            >
+              {{ zoom() * 100 | number: '1.0-0' }}%
+            </button>
+            <button
+              (click)="handleZoomIn()"
+              aria-label="Zoom in"
+              class="w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors"
+            >
+              <i class="fas fa-search-plus" aria-hidden="true"></i>
+            </button>
+            <div class="w-px h-4 bg-gnome-border mx-1"></div>
+            <button
+              (click)="handleRotate()"
+              aria-label="Rotate"
+              class="w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors"
+            >
+              <i class="fas fa-rotate-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      }
+      @if (hasError()) {
+        <div
+          class="h-full flex flex-col items-center justify-center p-6 text-center animate-fade-in bg-gnome-bg"
+        >
+          <i class="fas fa-exclamation-triangle text-4xl text-gnome-red mb-4"></i>
+          <h2 class="text-gnome-text text-sm font-bold">{{ lang.t().imageViewer.errorTitle }}</h2>
+          <p class="text-gnome-text-secondary text-xs mt-2 max-w-[250px]">
+            {{ lang.t().imageViewer.errorDescription }}
+          </p>
+          <button
+            (click)="closeImageView()"
+            class="text-gnome-blue cursor-pointer mt-6 text-xs font-bold hover:underline"
+          >
+            {{ lang.t().imageViewer.backToList }}
           </button>
         </div>
-      </div>
-    }
-    @if (hasError()) {
-      <div
-        class="h-full flex flex-col items-center justify-center p-6 text-center animate-fade-in bg-gnome-bg"
-      >
-        <i class="fas fa-exclamation-triangle text-4xl text-gnome-red mb-4"></i>
-        <h2 class="text-gnome-text text-sm font-bold">{{ lang.t().imageViewer.errorTitle }}</h2>
-        <p class="text-gnome-text-secondary text-xs mt-2 max-w-[250px]">
-          {{ lang.t().imageViewer.errorDescription }}
-        </p>
-        <button
-          (click)="closeImageView()"
-          class="text-gnome-blue cursor-pointer mt-6 text-xs font-bold hover:underline"
-        >
-          {{ lang.t().imageViewer.backToList }}
-        </button>
-      </div>
-    }
-  </main>
+      }
+    </main>
+  </div>
 </div>
