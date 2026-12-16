@@ -77,7 +77,8 @@ export class ImageViewer extends Base {
   private pinchStartDistance = 0;
   private pinchLastStepDistance = 0;
   private pinchLastStepTime = 0;
-  private lastUrl: string | null | undefined = undefined;
+  private lastData: unknown = undefined;
+  private isScopedToFolder = false;
 
   constructor() {
     super();
@@ -87,15 +88,19 @@ export class ImageViewer extends Base {
       if (!this.fileSystem.isLoaded()) return;
 
       const rawData = this.data();
+      if (rawData === this.lastData) return;
+      this.lastData = rawData;
+
       const url = !rawData ? null : typeof rawData === 'string' ? rawData : (rawData.url ?? null);
 
-      if (url !== this.lastUrl) {
-        this.lastUrl = url;
-        if (url) {
-          this.loadGalleryForUrl(url);
-        } else {
-          this.loadAllImages();
-        }
+      if (url) {
+        this.isScopedToFolder = true;
+        this.loadGalleryForUrl(url);
+      } else if (rawData || !this.isScopedToFolder) {
+        this.isScopedToFolder = false;
+        this.isViewingImage.set(false);
+        this.selectedFile.set(null);
+        this.loadAllImages();
       }
     });
   }

@@ -69,6 +69,7 @@ export const getInstalledApps = (lang: LanguageService): AppRegistry => {
       color: '#4a90e2',
       component: ImageViewer,
       handle: IMAGE_EXTENSIONS,
+      resetOnLaunch: true,
     },
     documents: {
       id: 'documents',
@@ -79,6 +80,7 @@ export const getInstalledApps = (lang: LanguageService): AppRegistry => {
       loadComponent: () =>
         import('../../features/document-viewer/document-viewer').then((m) => m.DocumentViewer),
       handle: DOC_EXTENSIONS,
+      resetOnLaunch: true,
     },
     musics: {
       id: 'musics',

@@ -91,6 +91,25 @@ describe('ProcessManager', () => {
     expect(service.hasActiveProcesses()).toBe(false);
   });
 
+  it('should reset data of an existing process when launched without data and resetOnLaunch is set', () => {
+    const app = { ...mockApp, resetOnLaunch: true };
+    service.open(app, { url: '/a/photo.jpg' });
+    const pid = service.processes()[0].id;
+
+    service.open(app);
+
+    expect(service.processes().length).toBe(1);
+    expect(service.processes()[0].data).toEqual({ id: pid });
+  });
+
+  it('should keep data of an existing process when launched without data by default', () => {
+    service.open(mockApp, { url: '/a/photo.jpg' });
+
+    service.open(mockApp);
+
+    expect(service.processes()[0].data).toEqual({ url: '/a/photo.jpg' });
+  });
+
   it('should toggle minimize on process', () => {
     service.open(mockApp);
     const pid = service.processes()[0].id;

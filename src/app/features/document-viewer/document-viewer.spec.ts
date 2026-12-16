@@ -309,6 +309,41 @@ describe('DocumentViewer', () => {
     expect(component.availableDocs().length).toBe(1);
     expect(component.isViewingDocument()).toBe(true);
   });
+  it('should load all docs again when relaunched without a file', async () => {
+    loaderSpy.loadLibraryForUrl.mockReturnValue([makeDoc('doc1', 'resume.pdf', '/resume.pdf')]);
+    loaderSpy.processFile.mockResolvedValue({
+      fileType: 'pdf',
+      fileName: 'resume.pdf',
+      textContent: '',
+    });
+    component.data.set('/resume.pdf');
+    await fixture.whenStable();
+    expect(component.availableDocs().length).toBe(1);
+
+    component.data.set({ id: 'process-1' });
+    await fixture.whenStable();
+
+    expect(component.availableDocs().length).toBe(2);
+    expect(component.isViewingDocument()).toBe(false);
+    expect(component.selectedFile()).toBeNull();
+  });
+
+  it('should keep the folder scope after closing the viewer', async () => {
+    loaderSpy.loadLibraryForUrl.mockReturnValue([makeDoc('doc1', 'resume.pdf', '/resume.pdf')]);
+    loaderSpy.processFile.mockResolvedValue({
+      fileType: 'pdf',
+      fileName: 'resume.pdf',
+      textContent: '',
+    });
+    component.data.set('/resume.pdf');
+    await fixture.whenStable();
+
+    component.closeDocumentView();
+    await fixture.whenStable();
+
+    expect(component.isViewingDocument()).toBe(false);
+    expect(component.availableDocs().length).toBe(1);
+  });
 
   describe('isNarrow (ResizeObserver)', () => {
     it('should start as false', () => {

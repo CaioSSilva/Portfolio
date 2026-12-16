@@ -74,9 +74,10 @@ export class ProcessManager {
   open(app: AppDefinition, data?: ProcessData): void {
     const existing = untracked(() => this.processes().find((proc) => proc.appId === app.id));
     if (existing) {
-      if (data) {
+      const nextData = data ?? (app.resetOnLaunch ? { id: existing.id } : undefined);
+      if (nextData) {
         this.processes.update((current) =>
-          current.map((proc) => (proc.id === existing.id ? { ...proc, data } : proc)),
+          current.map((proc) => (proc.id === existing.id ? { ...proc, data: nextData } : proc)),
         );
       }
       this.focus(existing.id);

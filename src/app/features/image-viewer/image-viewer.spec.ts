@@ -272,4 +272,28 @@ describe('ImageViewer — gallery loading', () => {
     const ids = component.availableImages().map((f) => f.id);
     expect(ids).not.toContain('img3');
   });
+
+  it('should load all images again when relaunched without a file', async () => {
+    component.data.set('/a/photo1.jpg');
+    await fixture.whenStable();
+    expect(component.availableImages().length).toBe(2);
+
+    component.data.set({ id: 'process-1' });
+    await fixture.whenStable();
+
+    expect(component.availableImages().length).toBe(3);
+    expect(component.isViewingImage()).toBe(false);
+    expect(component.selectedFile()).toBeNull();
+  });
+
+  it('should keep the folder scope after closing the viewer', async () => {
+    component.data.set('/a/photo1.jpg');
+    await fixture.whenStable();
+
+    component.closeImageView();
+    await fixture.whenStable();
+
+    expect(component.isViewingImage()).toBe(false);
+    expect(component.availableImages().map((f) => f.id)).toEqual(['img1', 'img2']);
+  });
 });

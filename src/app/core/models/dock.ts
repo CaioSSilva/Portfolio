@@ -3,6 +3,7 @@ import { Type } from '@angular/core';
 
 export interface AppDefinition extends AppBase {
   data?: ProcessData;
+  resetOnLaunch?: boolean;
   handle?: string[];
   loadComponent?: () => Promise<Type<Base>>;
 }

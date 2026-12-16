@@ -92,7 +92,8 @@ export class DocumentViewer extends Base {
   private pinchStartDistance = 0;
   private pinchLastStepDistance = 0;
   private pinchLastStepTime = 0;
-  private lastUrl: string | null | undefined = undefined;
+  private lastData: unknown = undefined;
+  private isScopedToFolder = false;
 
   constructor() {
     super();
@@ -103,15 +104,17 @@ export class DocumentViewer extends Base {
       if (!this.fileSystem.isLoaded()) return;
 
       const rawData = this.data();
+      if (rawData === this.lastData) return;
+      this.lastData = rawData;
+
       const url = !rawData ? null : typeof rawData === 'string' ? rawData : (rawData.url ?? null);
 
-      if (url !== this.lastUrl) {
-        this.lastUrl = url;
-        if (url) {
-          this.loadLibraryForUrl(url);
-        } else {
-          this.loadAllDocs();
-        }
+      if (url) {
+        this.isScopedToFolder = true;
+        this.loadLibraryForUrl(url);
+      } else if (rawData || !this.isScopedToFolder) {
+        this.isScopedToFolder = false;
+        this.resetToAllDocs();
       }
     });
   }
@@ -133,6 +136,17 @@ export class DocumentViewer extends Base {
   private loadAllDocs(): void {
     const docs = this.loader.loadAllDocs();
     this.availableDocs.set(docs);
+  }
+
+  private resetToAllDocs(): void {
+    this.pdfLayoutSubscription.unsubscribe();
+    this.isViewingDocument.set(false);
+    this.selectedFile.set(null);
+    this.zoom.set(1.0);
+    this.loader.resetState();
+    this.textContent.set('');
+    this.fileType.set('unsupported');
+    this.loadAllDocs();
   }
 
   private loadLibraryForUrl(url: string): void {
