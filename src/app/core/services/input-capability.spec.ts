@@ -123,7 +123,7 @@ describe('InputCapabilityService', () => {
     });
 
     it('falls back safely when matchMedia is unavailable', () => {
-      (window as { matchMedia?: unknown }).matchMedia = undefined;
+      (window as Partial<Window>).matchMedia = undefined;
       setMaxTouchPoints(0);
       const service = createService();
 

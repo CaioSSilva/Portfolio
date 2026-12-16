@@ -94,10 +94,10 @@ describe('Musics', () => {
     expect(audioPlayer.trackList().length).toBe(2);
   });
 
-  it('should compute fileName from player currentTrack', () => {
-    expect(component.fileName()).toBe('---');
+  it('should compute trackTitle from player currentTrack', () => {
+    expect(component.trackTitle()).toBe('---');
     audioPlayer.currentTrack.set(mockFiles[0]);
-    expect(component.fileName()).toBe('song1.mp3');
+    expect(component.trackTitle()).toBe('song1');
   });
 
   it('formatTime should format seconds correctly', () => {
@@ -116,14 +116,18 @@ describe('Musics', () => {
 
   it('onSeekEnd deve chamar player.seek() com immediate=true', () => {
     const seekSpy = vi.spyOn(audioPlayer, 'seek');
-    const event: Partial<Event> = { target: { valueAsNumber: 42 } as Partial<HTMLInputElement> as HTMLInputElement };
+    const event: Partial<Event> = {
+      target: { valueAsNumber: 42 } as Partial<HTMLInputElement> as HTMLInputElement,
+    };
     component.onSeekEnd(event as Event);
     expect(seekSpy).toHaveBeenCalledWith(42, true);
   });
 
   it('should handleVolume delegate to player.setVolume()', () => {
     const volSpy = vi.spyOn(audioPlayer, 'setVolume');
-    const event: Partial<Event> = { target: { valueAsNumber: 0.5 } as Partial<HTMLInputElement> as HTMLInputElement };
+    const event: Partial<Event> = {
+      target: { valueAsNumber: 0.5 } as Partial<HTMLInputElement> as HTMLInputElement,
+    };
     component.handleVolume(event as Event);
     expect(volSpy).toHaveBeenCalledWith(0.5);
   });

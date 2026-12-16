@@ -233,6 +233,7 @@ Files that are **exempt** from this rule (they contain no logic):
 - `core/models/*.ts` — pure interfaces, types, and enums
 - `core/language/en.ts` and `core/language/pt.ts` — plain translation data objects
 - `api/_hermes-docs.ts` — plain string constants
+- `api/_constants.ts` — plain constants
 - `*.routes.ts`, `*.config.ts` — Angular bootstrap configuration
 
 Naming: the spec file must be placed next to its source file and named `<source>.spec.ts`.
@@ -263,8 +264,12 @@ const id = setInterval(() => this.tick(), 1000);
 
 // ✅
 queueMicrotask(() => this.doWork());
-timer(TIMEOUT_MS).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.expire());
-interval(1000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.tick());
+timer(TIMEOUT_MS)
+  .pipe(takeUntilDestroyed(this.destroyRef))
+  .subscribe(() => this.expire());
+interval(1000)
+  .pipe(takeUntilDestroyed(this.destroyRef))
+  .subscribe(() => this.tick());
 afterNextRender(() => this.scrollToBottom(), { injector: this.injector });
 ```
 

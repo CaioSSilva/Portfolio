@@ -26,7 +26,7 @@ export class MusicWidget {
   readonly lang = inject(LanguageService);
 
   readonly widgetThumbError = signal(false);
-  readonly trackMetadata = computed(() => parseTrackMetadata(this.player.currentTrack()));
+  private readonly trackMetadata = computed(() => parseTrackMetadata(this.player.currentTrack()));
   readonly trackTitle = computed(() => this.trackMetadata().title);
   readonly trackArtist = computed(
     () => this.trackMetadata().artist || this.lang.t().audioPlayer.nowPlaying,

@@ -173,6 +173,112 @@ describe('LyricsService', () => {
     expect(service.activeLine()).toBe(1);
   });
 
+  describe('search strategy', () => {
+    const searchedUrls: string[] = [];
+
+    const mockByUrl = (resolver: (url: URL) => LrclibResponse[]): void => {
+      searchedUrls.length = 0;
+      vi.spyOn(globalThis, 'fetch').mockImplementation((input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        searchedUrls.push(url.search);
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(resolver(url)),
+        } as Response);
+      });
+    };
+
+    it('searches by track and artist first', async () => {
+      mockByUrl(() => [{ syncedLyrics: SYNCED }]);
+      player.currentTrack.set(mockTrack('/search1.mp3', 'Cure For Me - AURORA.mp3'));
+      player.duration.set(200);
+      await flush();
+
+      expect(searchedUrls).toHaveLength(1);
+      expect(searchedUrls[0]).toContain('track_name=Cure+For+Me');
+      expect(searchedUrls[0]).toContain('artist_name=AURORA');
+    });
+
+    it('retries with swapped track and artist when no synced lyrics are found', async () => {
+      mockByUrl((url) =>
+        url.searchParams.get('track_name') === 'AURORA' ? [{ syncedLyrics: SYNCED }] : [],
+      );
+      player.currentTrack.set(mockTrack('/search2.mp3', 'AURORA - Cure For Me.mp3'));
+      player.duration.set(200);
+      await flush();
+
+      expect(service.hasLyrics()).toBe(true);
+      expect(service.isPlainOnly()).toBe(false);
+    });
+
+    it('falls back to free text query with duration, then without duration', async () => {
+      mockByUrl(() => []);
+      player.currentTrack.set(mockTrack('/search3.mp3', 'Cure For Me - AURORA.mp3'));
+      player.duration.set(200);
+      await flush();
+
+      expect(searchedUrls).toHaveLength(4);
+      expect(searchedUrls[2]).toContain('q=Cure+For+Me+AURORA');
+      expect(searchedUrls[2]).toContain('duration=200');
+      expect(searchedUrls[3]).not.toContain('duration=');
+    });
+
+    it('uses only the free text query when the name has no separator', async () => {
+      mockByUrl(() => []);
+      player.currentTrack.set(mockTrack('/search4.mp3', 'SoloTrack.mp3'));
+      player.duration.set(200);
+      await flush();
+
+      expect(searchedUrls).toHaveLength(2);
+      expect(searchedUrls[0]).toContain('q=SoloTrack');
+    });
+
+    it('picks the synced candidate with the closest duration', async () => {
+      mockByUrl(() => [
+        { syncedLyrics: '[00:01.00] Short', duration: 100 },
+        { syncedLyrics: '[00:01.00] Closest', duration: 198 },
+        { syncedLyrics: '[00:01.00] Far', duration: 400 },
+      ]);
+      player.currentTrack.set(mockTrack('/search5.mp3'));
+      player.duration.set(200);
+      await flush();
+
+      expect(service.lines()[0].text).toBe('Closest');
+    });
+
+    it('prefers synced over plain candidates', async () => {
+      mockByUrl(() => [{ plainLyrics: PLAIN, duration: 200 }, { syncedLyrics: SYNCED }]);
+      player.currentTrack.set(mockTrack('/search6.mp3'));
+      player.duration.set(200);
+      await flush();
+
+      expect(service.isPlainOnly()).toBe(false);
+      expect(service.lines()).toHaveLength(2);
+    });
+
+    it('treats a request failure as an empty result', async () => {
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('network'));
+      player.currentTrack.set(mockTrack('/search7.mp3'));
+      player.duration.set(200);
+      await flush();
+
+      expect(service.hasLyrics()).toBe(false);
+      expect(service.isLoading()).toBe(false);
+    });
+
+    it('accepts a single object response from the API', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ syncedLyrics: SYNCED }),
+      } as Response);
+      player.currentTrack.set(mockTrack('/search8.mp3'));
+      player.duration.set(200);
+      await flush();
+
+      expect(service.hasLyrics()).toBe(true);
+    });
+  });
+
   it('should filter empty lines from plain lyrics', async () => {
     setupFetch([{ syncedLyrics: null, plainLyrics: 'Line 1\n\nLine 2\n' }]);
     player.currentTrack.set(mockTrack('/song10.mp3'));

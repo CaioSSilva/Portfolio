@@ -140,12 +140,12 @@ export class HermesMediaActionsService {
         AUDIO_EXTENSIONS.includes(this.fileSystem.getFileExtension(fileItem.name)),
       ) ??
       tracks.find((fileItem) => {
-        const normName = this.normalizeText(fileItem.name);
-        const meta = parseTrackMetadata(fileItem);
+        const normalizedName = this.normalizeText(fileItem.name);
+        const metadata = parseTrackMetadata(fileItem);
         return (
-          normName.includes(normalizedQuery) ||
-          this.normalizeText(meta.title).includes(normalizedQuery) ||
-          this.normalizeText(meta.artist).includes(normalizedQuery)
+          normalizedName.includes(normalizedQuery) ||
+          this.normalizeText(metadata.title).includes(normalizedQuery) ||
+          this.normalizeText(metadata.artist).includes(normalizedQuery)
         );
       });
 

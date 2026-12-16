@@ -17,7 +17,7 @@ export class NowPlayingWidget {
   readonly player = inject(AudioPlayer);
   readonly lang = inject(LanguageService);
 
-  readonly trackMetadata = computed(() => parseTrackMetadata(this.player.currentTrack()));
+  private readonly trackMetadata = computed(() => parseTrackMetadata(this.player.currentTrack()));
   readonly displayTitle = computed(() => {
     const meta = this.trackMetadata();
     return meta.artist ? `${meta.title} · ${meta.artist}` : meta.title;

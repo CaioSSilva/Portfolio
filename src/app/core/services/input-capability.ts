@@ -77,10 +77,13 @@ export class InputCapabilityService {
   };
 
   constructor() {
-    if (typeof window !== 'undefined') {
-      this.setupMediaListeners();
-      this.setupActivityListeners();
-    }
+    this.setupListeners();
+  }
+
+  private setupListeners(): void {
+    if (typeof window === 'undefined') return;
+    this.setupMediaListeners();
+    this.setupActivityListeners();
   }
 
   private setupMediaListeners(): void {

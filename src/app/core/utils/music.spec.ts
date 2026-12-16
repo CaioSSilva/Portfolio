@@ -67,7 +67,7 @@ describe('music utils', () => {
   describe('parseLrc', () => {
     it('returns empty array for invalid or empty input', () => {
       expect(parseLrc('')).toEqual([]);
-      expect(parseLrc(null as unknown as string)).toEqual([]);
+      expect(parseLrc(null!)).toEqual([]);
     });
 
     it('parses standard timestamped lines and sorts by time', () => {

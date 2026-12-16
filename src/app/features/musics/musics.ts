@@ -51,8 +51,7 @@ export class Musics extends Base {
   private readonly isSeeking = signal(false);
   private readonly seekPreview = signal(0);
 
-  readonly trackMetadata = computed(() => parseTrackMetadata(this.player.currentTrack()));
-  readonly fileName = computed(() => this.player.currentTrack()?.name || '---');
+  private readonly trackMetadata = computed(() => parseTrackMetadata(this.player.currentTrack()));
   readonly trackTitle = computed(() => this.trackMetadata().title || '---');
   readonly artistName = computed(
     () => this.trackMetadata().artist || this.lang.t().audioPlayer.appSubtitle,

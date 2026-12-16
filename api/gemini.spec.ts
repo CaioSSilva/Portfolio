@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ApiRequest, ApiResponse } from '../src/app/core/models/gemini.js';
+import type { ApiJsonBody, ApiRequest, ApiResponse } from '../src/app/core/models/gemini.js';
 import {
   MAX_FILE_B64_LENGTH,
   MAX_FILE_INDEX_ENTRIES,
@@ -42,7 +42,7 @@ import handler from './gemini.js';
 interface MockResponse extends ApiResponse {
   statusCode: number;
   headers: Record<string, string>;
-  jsonBody: unknown;
+  jsonBody: ApiJsonBody | undefined;
   chunks: string[];
   ended: boolean;
 }
@@ -62,7 +62,7 @@ function createMockRes(): MockResponse {
       res.statusCode = code;
       return res;
     },
-    json(body: unknown) {
+    json(body: ApiJsonBody) {
       res.jsonBody = body;
       res.headersSent = true;
     },

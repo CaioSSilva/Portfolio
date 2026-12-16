@@ -49,11 +49,17 @@ export interface ApiRequest {
   body?: unknown;
 }
 
+export interface ApiJsonBody {
+  error?: string;
+  text?: string;
+  models?: GeminiModel[];
+}
+
 export interface ApiResponse {
   headersSent: boolean;
   setHeader(name: string, value: string): void;
   status(code: number): ApiResponse;
-  json(body: unknown): void;
+  json(body: ApiJsonBody): void;
   write(chunk: string): void;
   end(): void;
 }

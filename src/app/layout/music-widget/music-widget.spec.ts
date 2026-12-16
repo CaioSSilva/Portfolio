@@ -70,6 +70,25 @@ describe('MusicWidget', () => {
     expect(fixture.nativeElement.textContent).toContain('Track 1');
   });
 
+  it('separa título e artista a partir do nome no formato [Música] - [Artista]', () => {
+    audioPlayer.currentTrack.set({ ...mockTrack(), name: 'Cure For Me - AURORA.mp3' });
+    expect(component.trackTitle()).toBe('Cure For Me');
+    expect(component.trackArtist()).toBe('AURORA');
+  });
+
+  it('usa o rótulo "nowPlaying" quando não há artista', () => {
+    audioPlayer.currentTrack.set(mockTrack());
+    expect(component.trackArtist()).toBe(component.lang.t().audioPlayer.nowPlaying);
+  });
+
+  it('prefere a capa do arquivo e deriva a capa pelo caminho quando ausente', () => {
+    audioPlayer.currentTrack.set({ ...mockTrack(), thumb: '/covers/custom.jpg' });
+    expect(component.trackCover()).toBe('/covers/custom.jpg');
+
+    audioPlayer.currentTrack.set(mockTrack());
+    expect(component.trackCover()).toBe('/audio/covers/track1.jpg');
+  });
+
   it('openPlayer chama openApp e fecha o painel', () => {
     notifService.openPanel();
     component.openPlayer();
@@ -97,14 +116,18 @@ describe('MusicWidget', () => {
   });
 
   it('onSeekStart ativa isSeeking e atualiza seekPreview', () => {
-    const event: Partial<Event> = { target: { valueAsNumber: 30 } as Partial<HTMLInputElement> as HTMLInputElement };
+    const event: Partial<Event> = {
+      target: { valueAsNumber: 30 } as Partial<HTMLInputElement> as HTMLInputElement,
+    };
     component.onSeekStart(event as Event);
     expect(component.displayTime()).toBe(30);
   });
 
   it('onSeekEnd desativa isSeeking e chama player.seek', () => {
     const seekSpy = vi.spyOn(audioPlayer, 'seek');
-    const event: Partial<Event> = { target: { valueAsNumber: 45 } as Partial<HTMLInputElement> as HTMLInputElement };
+    const event: Partial<Event> = {
+      target: { valueAsNumber: 45 } as Partial<HTMLInputElement> as HTMLInputElement,
+    };
     component.onSeekStart(event as Event);
     component.onSeekEnd(event as Event);
     expect(seekSpy).toHaveBeenCalledWith(45);
@@ -112,7 +135,9 @@ describe('MusicWidget', () => {
 
   it('displayTime usa seekPreview durante o drag', () => {
     audioPlayer.currentTime.set(10);
-    const event: Partial<Event> = { target: { valueAsNumber: 50 } as Partial<HTMLInputElement> as HTMLInputElement };
+    const event: Partial<Event> = {
+      target: { valueAsNumber: 50 } as Partial<HTMLInputElement> as HTMLInputElement,
+    };
     component.onSeekStart(event as Event);
     expect(component.displayTime()).toBe(50);
   });

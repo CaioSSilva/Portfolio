@@ -157,6 +157,37 @@ describe('HermesMediaActionsService', () => {
     expect(processManagerSpy.openFile).toHaveBeenCalledWith(mockTrack);
   });
 
+  describe('music_play_track metadata fallback', () => {
+    const auroraTrack: FileItem = {
+      id: 'song2',
+      name: 'Cure For Me - AURORA.mp3',
+      type: 'file',
+      icon: 'fas fa-music',
+      url: '/data/music/Cure For Me - AURORA.mp3',
+    };
+
+    beforeEach(() => {
+      fileSystemSpy.searchFiles.mockReturnValue([]);
+      fileSystemSpy.allFiles.mockReturnValue([mockTrack, auroraTrack]);
+    });
+
+    it('matches by artist when direct search finds nothing', async () => {
+      await service.execute({ type: 'music_play_track', payload: { query: 'aurora' } });
+      expect(processManagerSpy.openFile).toHaveBeenCalledWith(auroraTrack);
+    });
+
+    it('matches by title when direct search finds nothing', async () => {
+      await service.execute({ type: 'music_play_track', payload: { query: 'cure for' } });
+      expect(processManagerSpy.openFile).toHaveBeenCalledWith(auroraTrack);
+    });
+
+    it('rejects when no track matches name, title or artist', async () => {
+      await expect(
+        service.execute({ type: 'music_play_track', payload: { query: 'nonexistent' } }),
+      ).rejects.toThrow('No track found for: nonexistent');
+    });
+  });
+
   it('music_play_track plays first track when query is omitted', async () => {
     await service.execute({ type: 'music_play_track', payload: {} });
     expect(audioPlayerSpy.play).toHaveBeenCalledWith(mockTrack, [mockTrack]);

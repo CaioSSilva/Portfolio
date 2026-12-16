@@ -5,6 +5,26 @@ import { parseLrc } from '../utils/music';
 import { AudioPlayer } from './audio-player';
 
 const LRCLIB_SEARCH = 'https://lrclib.net/api/search';
+const TRACK_SEPARATOR = ' - ';
+
+function hasText(value: string | null | undefined): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function hasSyncedCandidate(candidates: LrclibResponse[]): boolean {
+  return candidates.some((candidate) => Boolean(candidate.syncedLyrics));
+}
+
+function pickClosestDuration(entries: LrclibResponse[], targetDuration?: number): LrclibResponse {
+  if (!targetDuration || !isFinite(targetDuration) || targetDuration <= 0) return entries[0];
+  return entries.reduce((best, current) => {
+    if (!best.duration) return current;
+    if (!current.duration) return best;
+    const bestDiff = Math.abs(best.duration - targetDuration);
+    const currentDiff = Math.abs(current.duration - targetDuration);
+    return currentDiff < bestDiff ? current : best;
+  }, entries[0]);
+}
 
 @Injectable({ providedIn: 'root' })
 export class LyricsService {
@@ -93,26 +113,30 @@ export class LyricsService {
   }
 
   private applyLyricsData(data: LrclibResponse | null): void {
-    if (data?.syncedLyrics && data.syncedLyrics.trim().length > 0) {
-      const parsed = parseLrc(data.syncedLyrics);
-      if (parsed.length > 0) {
-        this.lines.set(parsed);
-        this.isPlainOnly.set(false);
-        this.hasLyrics.set(true);
-        return;
-      }
-    }
+    if (this.applySyncedLyrics(data?.syncedLyrics)) return;
+    this.applyPlainLyrics(data?.plainLyrics);
+  }
 
-    if (data?.plainLyrics && data.plainLyrics.trim().length > 0) {
-      this.lines.set(
-        data.plainLyrics
-          .split('\n')
-          .map((text: string) => ({ time: -1, text: text.trim() }))
-          .filter((line: LrcLine) => line.text.length > 0),
-      );
-      this.isPlainOnly.set(true);
-      this.hasLyrics.set(true);
-    }
+  private applySyncedLyrics(synced: string | null | undefined): boolean {
+    if (!hasText(synced)) return false;
+    const parsed = parseLrc(synced);
+    if (parsed.length === 0) return false;
+    this.lines.set(parsed);
+    this.isPlainOnly.set(false);
+    this.hasLyrics.set(true);
+    return true;
+  }
+
+  private applyPlainLyrics(plain: string | null | undefined): void {
+    if (!hasText(plain)) return;
+    this.lines.set(
+      plain
+        .split('\n')
+        .map((text) => ({ time: -1, text: text.trim() }))
+        .filter((line) => line.text.length > 0),
+    );
+    this.isPlainOnly.set(true);
+    this.hasLyrics.set(true);
   }
 
   private async fetchWithFallback(
@@ -121,97 +145,72 @@ export class LyricsService {
     signal?: AbortSignal,
   ): Promise<LrclibResponse | null> {
     const clean = name.replace(/\.[^.]+$/, '').trim();
-    const hasSeparator = clean.includes(' - ');
-
-    const searchLrc = async (paramsObj: Record<string, string>): Promise<LrclibResponse[]> => {
-      const params = new URLSearchParams(paramsObj);
-      const response = await fetch(`${LRCLIB_SEARCH}?${params}`, { signal });
-      if (!response.ok) return [];
-      const data = await response.json();
-      return Array.isArray(data) ? data : data ? [data] : [];
-    };
-
     const candidates: LrclibResponse[] = [];
 
-    if (hasSeparator) {
-      const [part1, part2] = clean.split(' - ').map((s) => s.trim());
-      if (part1 && part2) {
-        try {
-          const direct = await searchLrc({ track_name: part1, artist_name: part2 });
-          if (direct.length > 0) candidates.push(...direct);
-        } catch {}
-
-        if (!candidates.some((c) => c.syncedLyrics)) {
-          try {
-            const swapped = await searchLrc({ track_name: part2, artist_name: part1 });
-            if (swapped.length > 0) candidates.push(...swapped);
-          } catch {}
-        }
-      }
-    }
-
-    if (!candidates.some((c) => c.syncedLyrics)) {
-      const query = clean.replace(' - ', ' ');
-      const searchParams: Record<string, string> = { q: query };
-      if (duration && isFinite(duration) && duration > 0) {
-        searchParams['duration'] = Math.round(duration).toString();
-      }
-      try {
-        const queryResults = await searchLrc(searchParams);
-        if (queryResults.length > 0) candidates.push(...queryResults);
-      } catch {}
-
-      if (!candidates.some((c) => c.syncedLyrics) && searchParams['duration']) {
-        try {
-          const fallbackResults = await searchLrc({ q: query });
-          if (fallbackResults.length > 0) candidates.push(...fallbackResults);
-        } catch {}
-      }
+    await this.collectByTrackAndArtist(clean, candidates, signal);
+    if (!hasSyncedCandidate(candidates)) {
+      await this.collectByQuery(clean, duration, candidates, signal);
     }
 
     if (!candidates.length) return null;
     return this.selectBestCandidate(candidates, duration);
   }
 
+  private async collectByTrackAndArtist(
+    clean: string,
+    candidates: LrclibResponse[],
+    signal?: AbortSignal,
+  ): Promise<void> {
+    if (!clean.includes(TRACK_SEPARATOR)) return;
+    const [first, second] = clean.split(TRACK_SEPARATOR).map((part) => part.trim());
+    if (!first || !second) return;
+
+    candidates.push(...(await this.searchLrc({ track_name: first, artist_name: second }, signal)));
+    if (hasSyncedCandidate(candidates)) return;
+    candidates.push(...(await this.searchLrc({ track_name: second, artist_name: first }, signal)));
+  }
+
+  private async collectByQuery(
+    clean: string,
+    duration: number | undefined,
+    candidates: LrclibResponse[],
+    signal?: AbortSignal,
+  ): Promise<void> {
+    const query = clean.replace(TRACK_SEPARATOR, ' ');
+    const params: Record<string, string> = { q: query };
+    const hasDuration = Boolean(duration && isFinite(duration) && duration > 0);
+    if (hasDuration) params['duration'] = Math.round(duration as number).toString();
+
+    candidates.push(...(await this.searchLrc(params, signal)));
+    if (hasDuration && !hasSyncedCandidate(candidates)) {
+      candidates.push(...(await this.searchLrc({ q: query }, signal)));
+    }
+  }
+
+  private async searchLrc(
+    params: Record<string, string>,
+    signal?: AbortSignal,
+  ): Promise<LrclibResponse[]> {
+    try {
+      const response = await fetch(`${LRCLIB_SEARCH}?${new URLSearchParams(params)}`, { signal });
+      if (!response.ok) return [];
+      const data: LrclibResponse | LrclibResponse[] | null = await response.json();
+      if (Array.isArray(data)) return data;
+      return data ? [data] : [];
+    } catch {
+      return [];
+    }
+  }
+
   private selectBestCandidate(
     results: LrclibResponse[],
     targetDuration?: number,
   ): LrclibResponse | null {
-    if (!results || !results.length) return null;
+    const withSynced = results.filter((entry) => hasText(entry.syncedLyrics));
+    if (withSynced.length > 0) return pickClosestDuration(withSynced, targetDuration);
 
-    const withSynced = results.filter(
-      (r) => typeof r.syncedLyrics === 'string' && r.syncedLyrics.trim().length > 0,
-    );
-
-    if (withSynced.length > 0) {
-      if (targetDuration && isFinite(targetDuration) && targetDuration > 0) {
-        return withSynced.reduce((best, curr) => {
-          if (!best.duration) return curr;
-          if (!curr.duration) return best;
-          const bestDiff = Math.abs(best.duration - targetDuration);
-          const currDiff = Math.abs(curr.duration - targetDuration);
-          return currDiff < bestDiff ? curr : best;
-        }, withSynced[0]);
-      }
-      return withSynced[0];
-    }
-
-    const withPlain = results.filter(
-      (r) => typeof r.plainLyrics === 'string' && r.plainLyrics.trim().length > 0,
-    );
-
-    if (withPlain.length > 0) {
-      if (targetDuration && isFinite(targetDuration) && targetDuration > 0) {
-        return withPlain.reduce((best, curr) => {
-          if (!best.duration) return curr;
-          if (!curr.duration) return best;
-          const bestDiff = Math.abs(best.duration - targetDuration);
-          const currDiff = Math.abs(curr.duration - targetDuration);
-          return currDiff < bestDiff ? curr : best;
-        }, withPlain[0]);
-      }
-      return withPlain[0];
-    }
+    const withPlain = results.filter((entry) => hasText(entry.plainLyrics));
+    if (withPlain.length > 0) return pickClosestDuration(withPlain, targetDuration);
 
     return null;
   }

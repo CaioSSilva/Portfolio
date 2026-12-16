@@ -43,8 +43,8 @@ function isLanguage(value: string): value is Language {
   return SUPPORTED_LANGUAGES.includes(value);
 }
 
-function logError(event: string, error: unknown): void {
-  const message = error instanceof Error ? error.message : String(error);
+function logError(event: string, error: Error | string): void {
+  const message = error instanceof Error ? error.message : error;
   console.error(JSON.stringify({ level: 'error', event, message }));
 }
 
@@ -165,7 +165,7 @@ function isValidFileEntry(entry: GeminiFileEntry): boolean {
   );
 }
 
-function isValidFiles(files: unknown): files is GeminiFileEntry[] {
+function isValidFiles(files: GeminiFileEntry[]): boolean {
   return (
     Array.isArray(files) &&
     files.length <= MAX_FILE_INDEX_ENTRIES &&
@@ -173,40 +173,45 @@ function isValidFiles(files: unknown): files is GeminiFileEntry[] {
   );
 }
 
-function validateBody(body: GeminiRequestBody): string | null {
-  const { prompt, history, fileData, model, language, files } = body;
+function isValidFileData(fileData: GeminiFileData): boolean {
+  return (
+    typeof fileData === 'object' &&
+    typeof fileData.mimeType === 'string' &&
+    typeof fileData.b64 === 'string' &&
+    fileData.b64.length <= MAX_FILE_B64_LENGTH
+  );
+}
 
+function validateText(body: GeminiRequestBody): string | null {
+  const { prompt, history, language } = body;
   if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > MAX_PROMPT_LENGTH) {
     return 'Invalid prompt';
   }
-
   if (history != null && (typeof history !== 'string' || history.length > MAX_HISTORY_LENGTH)) {
     return 'Invalid history';
   }
-
   if (language != null && (typeof language !== 'string' || !isLanguage(language))) {
     return 'Invalid language';
   }
+  return null;
+}
 
-  if (files != null && !isValidFiles(files)) {
-    return 'Invalid files';
-  }
+function validateAttachments(body: GeminiRequestBody): string | null {
+  const { files, fileData } = body;
+  if (files != null && !isValidFiles(files)) return 'Invalid files';
+  if (fileData != null && !isValidFileData(fileData)) return 'Invalid file data';
+  return null;
+}
 
-  if (fileData != null) {
-    const isValidFile =
-      typeof fileData === 'object' &&
-      typeof fileData.mimeType === 'string' &&
-      typeof fileData.b64 === 'string' &&
-      fileData.b64.length <= MAX_FILE_B64_LENGTH;
+function validateBody(body: GeminiRequestBody): string | null {
+  const textError = validateText(body);
+  if (textError) return textError;
 
-    if (!isValidFile) {
-      return 'Invalid file data';
-    }
-  }
+  const attachmentError = validateAttachments(body);
+  if (attachmentError) return attachmentError;
 
-  if (typeof model !== 'string' || !MODEL_PATTERN.test(model)) {
-    return 'Invalid model';
-  }
+  const { model } = body;
+  if (typeof model !== 'string' || !MODEL_PATTERN.test(model)) return 'Invalid model';
 
   return null;
 }
@@ -298,7 +303,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       res.status(200).json({ text });
     }
   } catch (error) {
-    logError('handler_failure', error);
+    logError('handler_failure', error as Error);
     if (!res.headersSent) {
       res.status(500).json({ error: 'Internal server error' });
     } else {
