@@ -14,7 +14,7 @@ export class Settings {
   readonly desktopSize = signal<number>(this.load('desktopSize', 40));
   readonly systemMuted = signal<boolean>(this.load('soundMuted', false));
   readonly autoHideDock = signal<boolean>(this.load('autoHideDock', true));
-  readonly tipsEnabled = signal<boolean>(this.load('tipsEnabled', true));
+  readonly tipsEnabled = signal<boolean>(this.loadTipsEnabled());
   readonly geminiModel = signal<string>(this.load('geminiModel', 'gemini-flash-lite-latest'));
   readonly agentModeEnabled = signal<boolean>(this.load('agentModeEnabled', false));
   readonly agentSpeakReplies = signal<boolean>(this.load('agentSpeakReplies', false));
@@ -34,9 +34,6 @@ export class Settings {
     this.screen.isMobile() ? this.mobileWallpaper() : this.desktopWallpaper(),
   );
 
-  private readonly isFirstVisit = this.checkFirstVisit();
-  private hasPersistedTips = false;
-
   constructor() {
     effect(() => this.save('dockSize', this.dockSize()));
     effect(() => this.save('desktopSize', this.desktopSize()));
@@ -44,7 +41,7 @@ export class Settings {
     effect(() => this.save('mobileWallpaper', this.mobileWallpaper()));
     effect(() => this.save('autoHideDock', this.autoHideDock()));
     effect(() => this.save('soundMuted', this.systemMuted()));
-    effect(() => this.persistTipsEnabled(this.tipsEnabled()));
+    effect(() => this.save('tipsEnabled', this.tipsEnabled()));
     effect(() => this.save('geminiModel', this.geminiModel()));
     effect(() => this.save('agentModeEnabled', this.agentModeEnabled()));
     effect(() => this.save('agentSpeakReplies', this.agentSpeakReplies()));
@@ -117,18 +114,19 @@ export class Settings {
     this.windowSnapMode.set(mode);
   }
 
-  private checkFirstVisit(): boolean {
+  private loadTipsEnabled(): boolean {
     try {
-      return localStorage.getItem('tipsEnabled') === null;
+      const stage = localStorage.getItem('tipsVisitStage');
+      const hasStoredTips = localStorage.getItem('tipsEnabled') !== null;
+      if (stage === null && !hasStoredTips) {
+        localStorage.setItem('tipsVisitStage', 'first');
+        return true;
+      }
+      localStorage.setItem('tipsVisitStage', 'done');
+      return stage === 'first' ? false : this.load('tipsEnabled', true);
     } catch {
-      return false;
+      return true;
     }
-  }
-
-  private persistTipsEnabled(enabled: boolean): void {
-    const shouldDisable = this.isFirstVisit && !this.hasPersistedTips;
-    this.hasPersistedTips = true;
-    this.save('tipsEnabled', shouldDisable ? false : enabled);
   }
 
   private loadSnapEdgeSize(): number {

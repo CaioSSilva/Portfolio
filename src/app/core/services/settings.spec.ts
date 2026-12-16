@@ -66,20 +66,33 @@ describe('Settings', () => {
       return created;
     };
 
-    beforeEach(() => localStorage.removeItem('tipsEnabled'));
-    afterEach(() => localStorage.removeItem('tipsEnabled'));
+    const clearStorage = (): void => {
+      localStorage.removeItem('tipsEnabled');
+      localStorage.removeItem('tipsVisitStage');
+    };
 
-    it('keeps tips on during the first visit and persists them as disabled', () => {
+    beforeEach(clearStorage);
+    afterEach(clearStorage);
+
+    it('keeps tips on and persisted as enabled during the first visit', () => {
       expect(createService().tipsEnabled()).toBe(true);
+      expect(localStorage.getItem('tipsEnabled')).toBe('true');
+    });
+
+    it('starts with tips disabled on the second visit', () => {
+      createService();
+      expect(createService().tipsEnabled()).toBe(false);
       expect(localStorage.getItem('tipsEnabled')).toBe('false');
     });
 
-    it('starts with tips disabled on the next visit', () => {
+    it('respects the stored preference from the third visit onwards', () => {
       createService();
-      expect(createService().tipsEnabled()).toBe(false);
+      createService().toggleSystemTips();
+      TestBed.tick();
+      expect(createService().tipsEnabled()).toBe(true);
     });
 
-    it('respects a stored enabled preference', () => {
+    it('respects a stored preference when there is no visit marker', () => {
       localStorage.setItem('tipsEnabled', 'true');
       expect(createService().tipsEnabled()).toBe(true);
     });
