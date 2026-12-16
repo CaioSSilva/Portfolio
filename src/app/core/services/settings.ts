@@ -34,6 +34,9 @@ export class Settings {
     this.screen.isMobile() ? this.mobileWallpaper() : this.desktopWallpaper(),
   );
 
+  private readonly isFirstVisit = this.checkFirstVisit();
+  private hasPersistedTips = false;
+
   constructor() {
     effect(() => this.save('dockSize', this.dockSize()));
     effect(() => this.save('desktopSize', this.desktopSize()));
@@ -41,7 +44,7 @@ export class Settings {
     effect(() => this.save('mobileWallpaper', this.mobileWallpaper()));
     effect(() => this.save('autoHideDock', this.autoHideDock()));
     effect(() => this.save('soundMuted', this.systemMuted()));
-    effect(() => this.save('tipsEnabled', this.tipsEnabled()));
+    effect(() => this.persistTipsEnabled(this.tipsEnabled()));
     effect(() => this.save('geminiModel', this.geminiModel()));
     effect(() => this.save('agentModeEnabled', this.agentModeEnabled()));
     effect(() => this.save('agentSpeakReplies', this.agentSpeakReplies()));
@@ -112,6 +115,20 @@ export class Settings {
 
   setWindowSnapMode(mode: WindowSnapMode): void {
     this.windowSnapMode.set(mode);
+  }
+
+  private checkFirstVisit(): boolean {
+    try {
+      return localStorage.getItem('tipsEnabled') === null;
+    } catch {
+      return false;
+    }
+  }
+
+  private persistTipsEnabled(enabled: boolean): void {
+    const shouldDisable = this.isFirstVisit && !this.hasPersistedTips;
+    this.hasPersistedTips = true;
+    this.save('tipsEnabled', shouldDisable ? false : enabled);
   }
 
   private loadSnapEdgeSize(): number {

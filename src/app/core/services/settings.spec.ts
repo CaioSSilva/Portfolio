@@ -57,6 +57,34 @@ describe('Settings', () => {
     expect(service.geminiModel()).toBe('gemini-nano');
   });
 
+  describe('tips after first visit', () => {
+    const createService = (): Settings => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [Settings] });
+      const created = TestBed.inject(Settings);
+      TestBed.tick();
+      return created;
+    };
+
+    beforeEach(() => localStorage.removeItem('tipsEnabled'));
+    afterEach(() => localStorage.removeItem('tipsEnabled'));
+
+    it('keeps tips on during the first visit and persists them as disabled', () => {
+      expect(createService().tipsEnabled()).toBe(true);
+      expect(localStorage.getItem('tipsEnabled')).toBe('false');
+    });
+
+    it('starts with tips disabled on the next visit', () => {
+      createService();
+      expect(createService().tipsEnabled()).toBe(false);
+    });
+
+    it('respects a stored enabled preference', () => {
+      localStorage.setItem('tipsEnabled', 'true');
+      expect(createService().tipsEnabled()).toBe(true);
+    });
+  });
+
   describe('persisted snap edge sensitivity', () => {
     const createWithStoredEdgeSize = (stored: string): Settings => {
       localStorage.setItem('snapEdgeSize', stored);
