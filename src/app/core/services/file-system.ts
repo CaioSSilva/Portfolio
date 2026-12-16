@@ -2,6 +2,7 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 import { FileItem } from '../models/file';
+import { QUERY_STOPWORDS, STRUCTURAL_FOLDER_IDS } from '../models/file-search';
 import { LanguageService } from './language';
 import { NotificationService } from './notification';
 
@@ -47,21 +48,32 @@ export class FileSystem {
     this.isLoaded.set(true);
   }
 
-  private processNodeRecursively(node: FileItem): void {
+  private processNodeRecursively(node: FileItem, ancestorTerms: string[] = []): void {
     this.nodeMap.set(node.id, node);
     if (node.url) this.urlMap.set(node.url, node);
-    this.updateSearchIndex(node);
+    this.updateSearchIndex(node, ancestorTerms);
+
+    const childTerms = STRUCTURAL_FOLDER_IDS.has(node.id)
+      ? ancestorTerms
+      : [...ancestorTerms, ...this.tokenize(node.id), ...this.tokenize(node.name)];
+
     node.children?.forEach((child) => {
       this.parentMap.set(child.id, node.id);
-      this.processNodeRecursively(child);
+      this.processNodeRecursively(child, childTerms);
     });
   }
 
-  private updateSearchIndex(node: FileItem): void {
-    const terms = node.name
+  private tokenize(text: string): string[] {
+    return text
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
-      .split(/[\s._-]+/)
+      .split(/[^\p{L}\p{N}]+/u)
       .filter((term) => term.length > 1);
+  }
+
+  private updateSearchIndex(node: FileItem, ancestorTerms: string[]): void {
+    const terms = new Set([...this.tokenize(node.name), ...ancestorTerms]);
 
     terms.forEach((term) => {
       const existing = this.searchIndex.get(term);
@@ -101,10 +113,7 @@ export class FileSystem {
   }
 
   searchFiles(query: string, maxResults = 50): FileItem[] {
-    const terms = query
-      .toLowerCase()
-      .split(/\s+/)
-      .filter((term) => term.length > 1);
+    const terms = this.tokenize(query).filter((term) => !QUERY_STOPWORDS.has(term));
     if (terms.length === 0) return [];
 
     const resultSets = terms.map((term) => this.getMatchesForTerm(term));

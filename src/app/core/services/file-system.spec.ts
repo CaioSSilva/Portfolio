@@ -141,6 +141,138 @@ describe('FileSystem', () => {
     expect(results[0].id).toBe('doc1');
   });
 
+  describe('searchFiles with folders and accents', () => {
+    const tree = {
+      root: {
+        id: 'root',
+        name: 'Cai_OS',
+        type: 'folder',
+        icon: 'folder',
+        children: [
+          {
+            id: 'home',
+            name: 'Início',
+            type: 'folder',
+            icon: 'folder',
+            children: [
+              {
+                id: 'photos',
+                name: 'Fotos',
+                type: 'folder',
+                icon: 'folder',
+                children: [
+                  {
+                    id: 'faisca',
+                    name: 'Faisca',
+                    type: 'folder',
+                    icon: 'folder',
+                    children: [
+                      {
+                        id: 'f1',
+                        name: '20211020_212101.jpg',
+                        type: 'file',
+                        icon: 'image',
+                        url: '/data/f1.jpg',
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 'documents',
+                name: 'Documentos',
+                type: 'folder',
+                icon: 'folder',
+                children: [
+                  {
+                    id: 'cv',
+                    name: 'Currículo.pdf',
+                    type: 'file',
+                    icon: 'file-pdf',
+                    url: '/data/cv.pdf',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    beforeEach(async () => {
+      const loadPromise = service.ensureLoaded();
+      httpMock.expectOne('/data/fs.json').flush(tree);
+      await loadPromise;
+    });
+
+    const ids = (query: string) => service.searchFiles(query).map((file) => file.id);
+
+    it('finds files by the name of their folder', () => {
+      expect(ids('faisca')).toContain('f1');
+      expect(ids('foto faisca')).toContain('f1');
+    });
+
+    it('finds files by the folder id in english and the folder name in portuguese', () => {
+      expect(ids('photos')).toContain('f1');
+      expect(ids('fotos')).toContain('f1');
+    });
+
+    it('ignores filler words in natural language queries', () => {
+      expect(ids('foto do Faisca')).toContain('f1');
+      expect(ids('a photo of the faisca')).toContain('f1');
+    });
+
+    it('ignores accents in both the query and the index', () => {
+      expect(ids('curriculo')).toContain('cv');
+      expect(ids('Currículo')).toContain('cv');
+    });
+
+    it('does not index structural folders such as root and home', () => {
+      expect(ids('inicio')).not.toContain('f1');
+      expect(ids('cai_os')).not.toContain('cv');
+    });
+
+    it('keeps results scoped to the folder named in the query', () => {
+      expect(ids('documentos')).toEqual(['documents', 'cv']);
+    });
+  });
+
+  it('should find a file by its exact name containing underscores, dots and dashes', async () => {
+    const loadPromise = service.ensureLoaded();
+    httpMock.expectOne('/data/fs.json').flush({
+      root: {
+        id: 'root',
+        name: 'root',
+        type: 'folder',
+        icon: 'folder',
+        children: [
+          {
+            id: 'faisca1',
+            name: '20230113_082807_HDR.jpg',
+            type: 'file',
+            icon: 'image',
+            url: '/data/20230113_082807_HDR.jpg',
+          },
+          {
+            id: 'faisca2',
+            name: 'IMG-20211211-WA0074.jpg',
+            type: 'file',
+            icon: 'image',
+            url: '/data/IMG-20211211-WA0074.jpg',
+          },
+        ],
+      },
+    });
+    await loadPromise;
+
+    expect(service.searchFiles('20230113_082807_HDR.jpg').map((file) => file.id)).toEqual([
+      'faisca1',
+    ]);
+    expect(service.searchFiles('IMG-20211211-WA0074.jpg').map((file) => file.id)).toEqual([
+      'faisca2',
+    ]);
+  });
+
   it('should return empty array for short search query', async () => {
     await loadFs();
     expect(service.searchFiles('a')).toEqual([]);
