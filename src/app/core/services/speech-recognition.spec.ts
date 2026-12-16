@@ -50,25 +50,37 @@ describe('SpeechRecognitionService', () => {
   });
 
   it('start calls recognition.start', () => {
-    service.start(() => {}, () => {});
+    service.start(
+      () => {},
+      () => {},
+    );
     expect(mockRecognition.start).toHaveBeenCalled();
   });
 
   it('stop calls recognition.abort', () => {
-    service.start(() => {}, () => {});
+    service.start(
+      () => {},
+      () => {},
+    );
     service.stop();
     expect(mockRecognition.abort).toHaveBeenCalled();
   });
 
   it('onstart handler sets isListening to true', () => {
-    service.start(() => {}, () => {});
+    service.start(
+      () => {},
+      () => {},
+    );
     mockRecognition.onstart?.();
     expect(service.isListening()).toBe(true);
   });
 
   it('handleResult fires onTranscript callback with transcript text', () => {
     const transcripts: string[] = [];
-    service.start((text) => transcripts.push(text), () => {});
+    service.start(
+      (text) => transcripts.push(text),
+      () => {},
+    );
     const alt = { transcript: 'hello hermes', confidence: 0.9 };
     const resultItem = { isFinal: true, length: 1, item: () => alt, 0: alt };
     const resultList = { length: 1, item: () => resultItem, 0: resultItem };
@@ -125,7 +137,8 @@ describe('SpeechRecognitionService', () => {
 
 describe('SpeechRecognitionService — mobile detection via token factory', () => {
   const WINDOWS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120';
-  const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15';
+  const MAC_UA =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15';
 
   const overriddenProps = ['userAgent', 'platform', 'maxTouchPoints', 'userAgentData'];
 

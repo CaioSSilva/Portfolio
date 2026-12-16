@@ -281,24 +281,27 @@ describe('WindowService', () => {
     ['classic', 'left-half', 0, 2],
     ['halves', 'left-half', 0, 2],
     ['thirds', 'left-third', 0, 3],
-  ] as const)('should snap Alt+ArrowLeft to the left zone in %s mode', (mode, layout, x, divisor) => {
-    settings.windowAnimationsEnabled.set(false);
-    settings.setWindowSnapMode(mode);
-    processManager.processes.set([proc]);
-    service.init(el, proc);
-    processManager.focus(proc.id);
+  ] as const)(
+    'should snap Alt+ArrowLeft to the left zone in %s mode',
+    (mode, layout, x, divisor) => {
+      settings.windowAnimationsEnabled.set(false);
+      settings.setWindowSnapMode(mode);
+      processManager.processes.set([proc]);
+      service.init(el, proc);
+      processManager.focus(proc.id);
 
-    const event = new KeyboardEvent('keydown', {
-      key: 'ArrowLeft',
-      altKey: true,
-      cancelable: true,
-    });
-    expect(service.handleWindowShortcut(event)).toBe(true);
-    expect(service.isSnapped()).toBe(true);
-    expect(el.style.transform).toBe(`translate3d(${x}px, ${TOP_BAR_HEIGHT}px, 0)`);
-    expect(el.style.width).toBe(`${screenService.width() / divisor}px`);
-    expect(service['snapLayout']).toBe(layout);
-  });
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowLeft',
+        altKey: true,
+        cancelable: true,
+      });
+      expect(service.handleWindowShortcut(event)).toBe(true);
+      expect(service.isSnapped()).toBe(true);
+      expect(el.style.transform).toBe(`translate3d(${x}px, ${TOP_BAR_HEIGHT}px, 0)`);
+      expect(el.style.width).toBe(`${screenService.width() / divisor}px`);
+      expect(service['snapLayout']).toBe(layout);
+    },
+  );
 
   it.each([
     ['classic', 'bottom-half'],
@@ -364,19 +367,17 @@ describe('WindowService', () => {
   it.each(['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const)(
     'should drag-snap to the %s corner in classic mode',
     (layout) => {
-    settings.windowAnimationsEnabled.set(false);
-    settings.setWindowSnapMode('classic');
-    service.init(el, proc);
-    const x = layout.endsWith('right') ? screenService.width() - 1 : 0;
-    const y = layout.startsWith('bottom')
-      ? screenService.height() - 1
-      : TOP_BAR_HEIGHT + 1;
+      settings.windowAnimationsEnabled.set(false);
+      settings.setWindowSnapMode('classic');
+      service.init(el, proc);
+      const x = layout.endsWith('right') ? screenService.width() - 1 : 0;
+      const y = layout.startsWith('bottom') ? screenService.height() - 1 : TOP_BAR_HEIGHT + 1;
 
-    service['updateSnapGhost'](x, y);
-    service['finalizeDrag']();
+      service['updateSnapGhost'](x, y);
+      service['finalizeDrag']();
 
-    expect(service['snapLayout']).toBe(layout);
-    expect(service.isSnapped()).toBe(true);
+      expect(service['snapLayout']).toBe(layout);
+      expect(service.isSnapped()).toBe(true);
     },
   );
 

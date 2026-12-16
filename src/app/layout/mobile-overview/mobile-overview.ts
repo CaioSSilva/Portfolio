@@ -34,7 +34,9 @@ export class MobileOverview {
   readonly isClosing = signal<boolean>(false);
   readonly focusingId = signal<string | null>(null);
   readonly processes = computed(() =>
-    [...this.processManager.processes()].sort((firstProc, secondProc) => secondProc.zIndex - firstProc.zIndex),
+    [...this.processManager.processes()].sort(
+      (firstProc, secondProc) => secondProc.zIndex - firstProc.zIndex,
+    ),
   );
 
   private backdropTouchStartX = 0;

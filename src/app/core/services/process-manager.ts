@@ -155,9 +155,7 @@ export class ProcessManager {
     const request = this.snapPairRequest();
     if (
       request &&
-      this.processes().some(
-        (proc) => proc.id === request.sourceProcessId && proc.appId === appId,
-      )
+      this.processes().some((proc) => proc.id === request.sourceProcessId && proc.appId === appId)
     ) {
       this.dismissSnapPairing();
     }

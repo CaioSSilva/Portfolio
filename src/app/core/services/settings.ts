@@ -11,9 +11,7 @@ export class Settings {
   readonly systemMuted = signal<boolean>(this.load('soundMuted', false));
   readonly autoHideDock = signal<boolean>(this.load('autoHideDock', true));
   readonly tipsEnabled = signal<boolean>(this.load('tipsEnabled', true));
-  readonly geminiModel = signal<string>(
-    this.load('geminiModel', 'gemini-flash-lite-latest'),
-  );
+  readonly geminiModel = signal<string>(this.load('geminiModel', 'gemini-flash-lite-latest'));
   readonly agentModeEnabled = signal<boolean>(this.load('agentModeEnabled', false));
   readonly agentSpeakReplies = signal<boolean>(this.load('agentSpeakReplies', false));
   readonly windowAnimationsEnabled = signal<boolean>(this.load('windowAnimations', true));

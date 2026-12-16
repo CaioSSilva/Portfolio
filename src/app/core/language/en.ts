@@ -171,15 +171,18 @@ export const en = {
       retryModels: 'Try again',
       currentModel: 'Current model',
       agentMode: 'Agent Mode',
-      agentModeDesc: 'Listen for "Hello Hermes" or "Oi Hermes" at any time to wake up the assistant',
+      agentModeDesc:
+        'Listen for "Hello Hermes" or "Oi Hermes" at any time to wake up the assistant',
       agentSpeakReplies: 'Spoken replies',
       agentSpeakRepliesDesc: 'Hermes will read its responses aloud using the browser speech engine',
       agentUnsupported: 'Your browser does not support the Web Speech API',
       agentInsecureContext: 'Agent Mode requires a secure connection (HTTPS)',
       agentMobileUnsupported: 'Agent Mode is not supported on mobile devices',
-      agentPrivacyNote: 'Agent Mode uses your browser\'s speech recognition. In Chrome, audio is processed by Google\'s servers. Enable only on trusted networks.',
+      agentPrivacyNote:
+        "Agent Mode uses your browser's speech recognition. In Chrome, audio is processed by Google's servers. Enable only on trusted networks.",
       agentWakePhrases: 'Wake phrases',
-      agentPermissionDenied: 'Microphone access was denied. Allow it in your browser settings and try again.',
+      agentPermissionDenied:
+        'Microphone access was denied. Allow it in your browser settings and try again.',
       agentActive: 'Agent mode active',
       agentListening: 'Listening',
       agentAwake: 'Awake',
@@ -215,8 +218,7 @@ export const en = {
       snapEdgeSize: 'Edge sensitivity',
       snapEdgeSizeDesc: 'Distance from the edge that activates snapping',
       snapPairing: 'Pair adjacent windows',
-      snapPairingDesc:
-        'In Classic and Halves layouts, choose a window to fill the opposite side',
+      snapPairingDesc: 'In Classic and Halves layouts, choose a window to fill the opposite side',
       snapPairPickerTitle: 'Choose a window for the other side',
       snapPairPickerDescription: 'Select an open window to complete the snap.',
       snapPairPickerAction: 'Snap into the free space',
@@ -235,7 +237,8 @@ export const en = {
       snapShortcutClassicOnly: 'Available in Classic layout only',
       snapShortcutBottomCorners: 'Snap to the bottom corners',
       snapShortcutBottomCornersClassic: 'Available in Classic layout only',
-      snapShortcutFocusHint: 'Shortcuts apply to the active window and are disabled while a text field is focused.',
+      snapShortcutFocusHint:
+        'Shortcuts apply to the active window and are disabled while a text field is focused.',
     },
 
     sound: {

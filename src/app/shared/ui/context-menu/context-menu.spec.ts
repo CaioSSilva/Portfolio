@@ -158,5 +158,4 @@ describe('ContextMenu', () => {
     expect(animateMenu).toHaveBeenCalledTimes(2);
     expect(menuAnimation.cancel).toHaveBeenCalledOnce();
   });
-
 });

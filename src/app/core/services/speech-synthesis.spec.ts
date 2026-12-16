@@ -46,8 +46,7 @@ describe('SpeechSynthesisService', () => {
     Object.defineProperty(window, 'speechSynthesis', { value: mockSynth, configurable: true });
     service.speak('```js\nconsole.log("hi")\n```', () => {});
     const spokenUtterance = (mockSynth.speak as ReturnType<typeof vi.fn>).mock.calls[0]?.[0] as
-      | SpeechSynthesisUtterance
-      | undefined;
+      SpeechSynthesisUtterance | undefined;
     if (spokenUtterance) {
       expect(spokenUtterance.text).not.toContain('```');
     }

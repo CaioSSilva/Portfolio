@@ -115,11 +115,7 @@ export class Browser extends Base {
     this.isLoading.set(false);
   }
 
-  private setNavigationState(
-    url: string,
-    safeUrl: SafeResourceUrl,
-    addToHistory: boolean,
-  ): void {
+  private setNavigationState(url: string, safeUrl: SafeResourceUrl, addToHistory: boolean): void {
     this.hasError.set(false);
     this.errorType.set(null);
     this.isLoading.set(true);

@@ -199,11 +199,7 @@ export class DocumentViewer extends Base {
   }
 
   private schedulePdfLayoutUpdate(): void {
-    if (
-      this.fileType() !== 'pdf' ||
-      !this.isViewingDocument() ||
-      this.isPdfLayoutReady()
-    ) {
+    if (this.fileType() !== 'pdf' || !this.isViewingDocument() || this.isPdfLayoutReady()) {
       return;
     }
 

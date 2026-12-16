@@ -39,10 +39,7 @@ describe('SnapPairPicker', () => {
     snapPairCandidates.set([process]);
     await TestBed.configureTestingModule({
       imports: [SnapPairPicker],
-      providers: [
-        LanguageService,
-        { provide: ProcessManager, useValue: processManagerMock },
-      ],
+      providers: [LanguageService, { provide: ProcessManager, useValue: processManagerMock }],
     }).compileComponents();
     fixture = TestBed.createComponent(SnapPairPicker);
     fixture.detectChanges();

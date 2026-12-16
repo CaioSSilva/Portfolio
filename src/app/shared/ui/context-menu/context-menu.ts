@@ -85,10 +85,8 @@ export class ContextMenu {
     const margin = 8;
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    const x =
-      pointerX + width <= viewportWidth - margin ? pointerX : pointerX - width;
-    const y =
-      pointerY + height <= viewportHeight - margin ? pointerY : pointerY - height;
+    const x = pointerX + width <= viewportWidth - margin ? pointerX : pointerX - width;
+    const y = pointerY + height <= viewportHeight - margin ? pointerY : pointerY - height;
 
     return {
       x: Math.max(margin, Math.min(x, viewportWidth - width - margin)),

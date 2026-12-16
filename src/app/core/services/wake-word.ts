@@ -47,7 +47,10 @@ export class WakeWordService {
   }
 
   private extractCommand(normalized: string, afterIndex: number): string {
-    return normalized.slice(afterIndex).replace(/^[,\s]+/, '').trim();
+    return normalized
+      .slice(afterIndex)
+      .replace(/^[,\s]+/, '')
+      .trim();
   }
 
   private levenshtein(source: string, target: string): number {

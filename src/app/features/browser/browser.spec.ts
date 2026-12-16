@@ -69,9 +69,7 @@ describe('Browser', () => {
 
     expect(component.errorType()).toBe('invalidUrl');
     expect(component.safeUrl()).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain(
-      component.lang.t().browser.invalidUrlTitle,
-    );
+    expect(fixture.nativeElement.textContent).toContain(component.lang.t().browser.invalidUrlTitle);
     expect(fixture.nativeElement.querySelector('a[rel="noopener noreferrer"]')).toBeNull();
   });
 

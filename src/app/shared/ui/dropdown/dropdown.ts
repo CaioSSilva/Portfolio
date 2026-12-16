@@ -100,9 +100,8 @@ export class Dropdown {
   }
 
   private focusOption(value: string): void {
-    const options = this.host.nativeElement.querySelectorAll<HTMLButtonElement>(
-      '[data-dropdown-option]',
-    );
+    const options =
+      this.host.nativeElement.querySelectorAll<HTMLButtonElement>('[data-dropdown-option]');
     Array.from(options)
       .find((option) => option.dataset['dropdownOption'] === value)
       ?.focus();

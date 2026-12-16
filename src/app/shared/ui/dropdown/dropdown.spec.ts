@@ -69,9 +69,11 @@ describe('Dropdown', () => {
     fixture.detectChanges();
     expect(host.querySelector('[role="listbox"]')).not.toBeNull();
 
-    host.querySelector<HTMLButtonElement>('[data-dropdown-option="classic"]')?.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
-    );
+    host
+      .querySelector<HTMLButtonElement>('[data-dropdown-option="classic"]')
+      ?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
     fixture.detectChanges();
     expect(host.querySelector('[role="listbox"]')).toBeNull();
     expect(document.activeElement).toBe(trigger);

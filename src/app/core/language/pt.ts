@@ -171,15 +171,19 @@ export const pt = {
       retryModels: 'Tentar novamente',
       currentModel: 'Modelo atual',
       agentMode: 'Modo Agente',
-      agentModeDesc: 'Aguarda "Oi Hermes" ou "Hello Hermes" a qualquer momento para ativar o assistente',
+      agentModeDesc:
+        'Aguarda "Oi Hermes" ou "Hello Hermes" a qualquer momento para ativar o assistente',
       agentSpeakReplies: 'Respostas em voz',
-      agentSpeakRepliesDesc: 'O Hermes lerá suas respostas em voz alta usando o motor de fala do navegador',
+      agentSpeakRepliesDesc:
+        'O Hermes lerá suas respostas em voz alta usando o motor de fala do navegador',
       agentUnsupported: 'Seu navegador não suporta a Web Speech API',
       agentInsecureContext: 'O Modo Agente requer uma conexão segura (HTTPS)',
       agentMobileUnsupported: 'O Modo Agente não é suportado em dispositivos móveis',
-      agentPrivacyNote: 'O Modo Agente usa o reconhecimento de fala do navegador. No Chrome, o áudio é processado pelos servidores do Google. Ative apenas em redes confiáveis.',
+      agentPrivacyNote:
+        'O Modo Agente usa o reconhecimento de fala do navegador. No Chrome, o áudio é processado pelos servidores do Google. Ative apenas em redes confiáveis.',
       agentWakePhrases: 'Frases de ativação',
-      agentPermissionDenied: 'O acesso ao microfone foi negado. Permita nas configurações do navegador e tente novamente.',
+      agentPermissionDenied:
+        'O acesso ao microfone foi negado. Permita nas configurações do navegador e tente novamente.',
       agentActive: 'Modo agente ativo',
       agentListening: 'Ouvindo',
       agentAwake: 'Acordado',
@@ -235,7 +239,8 @@ export const pt = {
       snapShortcutClassicOnly: 'Disponível apenas no layout Clássico',
       snapShortcutBottomCorners: 'Encaixar nos cantos inferiores',
       snapShortcutBottomCornersClassic: 'Disponível apenas no layout Clássico',
-      snapShortcutFocusHint: 'Os atalhos se aplicam à janela ativa e não funcionam enquanto um campo de texto está em foco.',
+      snapShortcutFocusHint:
+        'Os atalhos se aplicam à janela ativa e não funcionam enquanto um campo de texto está em foco.',
     },
 
     sound: {
@@ -336,7 +341,8 @@ export const pt = {
   browser: {
     connectionFailed: 'Não foi possível exibir a página',
     invalidUrlTitle: 'Endereço inválido',
-    invalidUrlMessage: 'Confira o endereço informado. Use uma URL válida, como https://exemplo.com.',
+    invalidUrlMessage:
+      'Confira o endereço informado. Use uma URL válida, como https://exemplo.com.',
     loadTimeoutTitle: 'A página demorou para responder',
     loadTimeoutMessage:
       'Não foi possível confirmar o carregamento. Verifique o endereço e sua conexão; o site também pode bloquear a incorporação (X-Frame-Options/CSP).',

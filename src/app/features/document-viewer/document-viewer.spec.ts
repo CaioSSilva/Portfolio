@@ -379,7 +379,11 @@ describe('DocumentViewer', () => {
       inputSpy.hasTouchScreen.mockReturnValue(true);
       component.zoom.set(1.0);
       const event: Partial<TouchEvent> = {
-        touches: { 0: { clientX: 10, clientY: 20 } as Touch, length: 1, item: () => null } as Partial<TouchList> as TouchList,
+        touches: {
+          0: { clientX: 10, clientY: 20 } as Touch,
+          length: 1,
+          item: () => null,
+        } as Partial<TouchList> as TouchList,
       };
       component.onTouchStart(event as TouchEvent);
       expect(component.zoom()).toBe(1.0);
@@ -390,7 +394,11 @@ describe('DocumentViewer', () => {
     const makeSwipeEnd = (dx: number, _target: EventTarget): TouchEvent =>
       ({
         touches: { length: 0, item: () => null } as Partial<TouchList> as TouchList,
-        changedTouches: { 0: { clientX: 100 + dx, clientY: 50 } as Touch, length: 1, item: () => null } as Partial<TouchList> as TouchList,
+        changedTouches: {
+          0: { clientX: 100 + dx, clientY: 50 } as Touch,
+          length: 1,
+          item: () => null,
+        } as Partial<TouchList> as TouchList,
       }) as Partial<TouchEvent> as TouchEvent;
 
     const makeSwipeStart = (target: EventTarget): TouchEvent =>

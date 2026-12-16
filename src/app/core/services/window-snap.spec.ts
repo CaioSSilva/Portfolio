@@ -58,9 +58,11 @@ describe('WindowSnapService', () => {
       type: 'layout',
       layout: 'bottom-half',
     });
-    expect(service.resolveShortcut(restoreShortcut, 'classic', false, true, 'bottom-half')).toEqual({
-      type: 'restore',
-    });
+    expect(service.resolveShortcut(restoreShortcut, 'classic', false, true, 'bottom-half')).toEqual(
+      {
+        type: 'restore',
+      },
+    );
   });
 
   it('keeps lower-corner shortcuts exclusive to classic mode', () => {

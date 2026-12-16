@@ -228,8 +228,9 @@ describe('HermesChatService', () => {
     it('truncates text longer than 120 characters', () => {
       const long = 'a'.repeat(130);
       service.notifyAgentReply(long);
-      const call = (notificationsSpy.show as ReturnType<typeof vi.fn>).mock
-        .calls[0][0] as { message: string };
+      const call = (notificationsSpy.show as ReturnType<typeof vi.fn>).mock.calls[0][0] as {
+        message: string;
+      };
       expect(call.message.length).toBeLessThanOrEqual(122);
       expect(call.message.endsWith('…')).toBe(true);
     });
@@ -237,8 +238,9 @@ describe('HermesChatService', () => {
     it('does not truncate text of exactly 120 characters', () => {
       const exact = 'b'.repeat(120);
       service.notifyAgentReply(exact);
-      const call = (notificationsSpy.show as ReturnType<typeof vi.fn>).mock
-        .calls[0][0] as { message: string };
+      const call = (notificationsSpy.show as ReturnType<typeof vi.fn>).mock.calls[0][0] as {
+        message: string;
+      };
       expect(call.message).toBe(exact);
     });
   });

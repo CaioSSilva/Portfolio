@@ -19,7 +19,10 @@ describe('FilesGrid', () => {
     isTouchActive = signal(false);
     await TestBed.configureTestingModule({
       imports: [FilesGrid],
-      providers: [LanguageService, { provide: InputCapabilityService, useValue: { isTouchActive } }],
+      providers: [
+        LanguageService,
+        { provide: InputCapabilityService, useValue: { isTouchActive } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FilesGrid);

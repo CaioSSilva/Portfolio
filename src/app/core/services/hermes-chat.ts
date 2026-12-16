@@ -65,7 +65,8 @@ export class HermesChatService {
     const translations = this.lang.t();
     const formatted = recentMessages
       .map(
-        (msg) => `${msg.role === 'user' ? translations.hermes.roleUser : translations.hermes.roleAssistant}: ${msg.text}`,
+        (msg) =>
+          `${msg.role === 'user' ? translations.hermes.roleUser : translations.hermes.roleAssistant}: ${msg.text}`,
       )
       .join('\n');
     const header = this.lang.currentLang() === 'pt' ? 'Histórico recente:\n' : 'Recent history:\n';

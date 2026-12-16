@@ -82,9 +82,9 @@ export class Apps {
   private getAppElementAtPosition(x: number, y: number): HTMLElement | null {
     return (
       document
-      .elementsFromPoint(x, y)
-      .map((element) => element.closest<HTMLElement>('[data-context-menu-app-id]'))
-      .find((element) => element !== null) ?? null
+        .elementsFromPoint(x, y)
+        .map((element) => element.closest<HTMLElement>('[data-context-menu-app-id]'))
+        .find((element) => element !== null) ?? null
     );
   }
 

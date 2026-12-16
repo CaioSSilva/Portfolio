@@ -33,9 +33,7 @@ export interface WindowSnapEdges {
   center: boolean;
 }
 
-export type WindowSnapShortcut =
-  | { type: 'layout'; layout: WindowSnapLayout }
-  | { type: 'restore' };
+export type WindowSnapShortcut = { type: 'layout'; layout: WindowSnapLayout } | { type: 'restore' };
 
 export interface pinnedDesktopItem {
   id: string;

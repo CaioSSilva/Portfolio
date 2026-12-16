@@ -92,9 +92,7 @@ export class App {
   }
 
   private canPlayMouseSound(): boolean {
-    return (
-      this.systemReady() && !this.screen.isMobile() && !this.inputCapability.isTouchActive()
-    );
+    return this.systemReady() && !this.screen.isMobile() && !this.inputCapability.isTouchActive();
   }
 
   private handleSystemReady(): void {

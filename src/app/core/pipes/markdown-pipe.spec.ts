@@ -104,7 +104,9 @@ describe('MarkdownPipe', () => {
   });
 
   it('should render HTTPS Markdown images', () => {
-    const result = pipe.transform('![Version](https://img.shields.io/badge/version-3.3.0-blue)').toString();
+    const result = pipe
+      .transform('![Version](https://img.shields.io/badge/version-3.3.0-blue)')
+      .toString();
     expect(result).toContain(
       '<img src="https://img.shields.io/badge/version-3.3.0-blue" alt="Version">',
     );

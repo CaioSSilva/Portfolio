@@ -133,11 +133,7 @@ export class AgentModeService {
   }
 
   private handleRecognitionError(error: string): void {
-    if (
-      error === 'not-allowed' ||
-      error === 'service-not-allowed' ||
-      error === 'max-restarts'
-    ) {
+    if (error === 'not-allowed' || error === 'service-not-allowed' || error === 'max-restarts') {
       this.settings.disableAgentMode();
     }
     this.state.set('off');

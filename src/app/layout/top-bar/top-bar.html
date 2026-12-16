@@ -99,8 +99,16 @@
         [attr.aria-label]="lang.t().settings.hermes.agentActive"
         class="flex items-center justify-center w-7 h-7 rounded-full transition-colors outline-none border-none cursor-pointer active:scale-90"
         [class.bg-gnome-blue/20]="agentMode.state() === 'listening'"
-        [class.bg-gnome-blue]="agentMode.state() === 'awake' || agentMode.state() === 'processing' || agentMode.state() === 'speaking'"
-        [class.text-white]="agentMode.state() === 'awake' || agentMode.state() === 'processing' || agentMode.state() === 'speaking'"
+        [class.bg-gnome-blue]="
+          agentMode.state() === 'awake' ||
+          agentMode.state() === 'processing' ||
+          agentMode.state() === 'speaking'
+        "
+        [class.text-white]="
+          agentMode.state() === 'awake' ||
+          agentMode.state() === 'processing' ||
+          agentMode.state() === 'speaking'
+        "
         [class.text-gnome-blue]="agentMode.state() === 'listening'"
         [class.animate-pulse]="agentMode.state() === 'awake'"
       >

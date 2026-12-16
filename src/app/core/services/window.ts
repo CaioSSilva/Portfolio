@@ -179,8 +179,7 @@ export class WindowService {
     this.unregisterSnapHandler = this.processManager.registerWindowSnapHandler(
       processId,
       (layout) => this.snapToLayout(layout, false),
-      () =>
-        this.process.isMinimized || (!this.isMaximized() && !this.isSnapped()),
+      () => this.process.isMinimized || (!this.isMaximized() && !this.isSnapped()),
       () => this.prepareRestoreAnimation(),
     );
     this.destroyRef.onDestroy(() => this.unregisterSnapHandler?.());
@@ -269,10 +268,7 @@ export class WindowService {
     this.updateTransform();
   }
 
-  private onDragStop(
-    event: MouseEvent | PointerEvent,
-    parent: HTMLElement,
-  ): void {
+  private onDragStop(event: MouseEvent | PointerEvent, parent: HTMLElement): void {
     this.applyDragPosition(event.clientX, event.clientY, parent);
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
@@ -309,12 +305,7 @@ export class WindowService {
 
   startResize(event: PointerEvent | MouseEvent): void {
     this.assertInitialized();
-    if (
-      this.screen.isMobile() ||
-      this.isMaximized() ||
-      this.isSnapped() ||
-      event.button !== 0
-    )
+    if (this.screen.isMobile() || this.isMaximized() || this.isSnapped() || event.button !== 0)
       return;
 
     event.preventDefault();
@@ -355,11 +346,7 @@ export class WindowService {
     document.addEventListener('pointercancel', onStop);
   }
 
-  private registerMouseResizeListeners(
-    startX: number,
-    startY: number,
-    startRect: Rect,
-  ): void {
+  private registerMouseResizeListeners(startX: number, startY: number, startRect: Rect): void {
     const onMove = (event: MouseEvent) => this.onResizeMove(event, startX, startY, startRect);
     const onStop = (event: MouseEvent) => {
       document.removeEventListener('mousemove', onMove);
@@ -434,11 +421,7 @@ export class WindowService {
     const restoreSnap = this.snapRectBeforeMaximize;
     this.rect = {
       ...(restoreSnap && this.snapLayout
-        ? this.windowSnap.getSnapRect(
-            this.snapLayout,
-            this.screen.width(),
-            this.screen.height(),
-          )
+        ? this.windowSnap.getSnapRect(this.snapLayout, this.screen.width(), this.screen.height())
         : (restoreSnap ?? this.normalRect)),
     };
     this.snapRectBeforeMaximize = null;
@@ -503,7 +486,8 @@ export class WindowService {
   }
 
   private prepareRestoreAnimation(): void {
-    if (!this.windowEl || this.screen.isMobile() || !this.settings.windowAnimationsEnabled()) return;
+    if (!this.windowEl || this.screen.isMobile() || !this.settings.windowAnimationsEnabled())
+      return;
     this.setIconStartStyles(this.resolveIconRect());
     this.isRestoreAnimationPrepared = true;
   }
@@ -569,8 +553,7 @@ export class WindowService {
       this.processManager.activeProcessId() !== this.process.id ||
       event.metaKey ||
       (target instanceof HTMLElement &&
-        (target.isContentEditable ||
-          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)))
+        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)))
     );
   }
 
@@ -737,10 +720,7 @@ export class WindowService {
     this.mouseOffset = { x: event.clientX - newRect.left, y: event.clientY - newRect.top };
   }
 
-  private constrainAndPositionWindow(
-    vw = window.innerWidth,
-    vh = window.innerHeight,
-  ): void {
+  private constrainAndPositionWindow(vw = window.innerWidth, vh = window.innerHeight): void {
     this.clampRectToViewport(vw, vh);
 
     this.rect.x = Math.min(Math.max(0, this.rect.x), vw - this.rect.width);

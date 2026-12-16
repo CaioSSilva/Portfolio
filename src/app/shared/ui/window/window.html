@@ -14,7 +14,11 @@
   [ngClass]="{
     'fixed top-0 left-0': windowService.isMaximized() || windowService.screen.isMobile(),
     absolute: !windowService.isMaximized() && !windowService.screen.isMobile(),
-    'pointer-events-none': process().isMinimized || !windowService.isVisible() || windowService.isClosing() || windowService.isAnimatingMinimize(),
+    'pointer-events-none':
+      process().isMinimized ||
+      !windowService.isVisible() ||
+      windowService.isClosing() ||
+      windowService.isAnimatingMinimize(),
     'hidden invisible': process().isMinimized && !windowService.isAnimatingMinimize(),
   }"
   [style.z-index]="process().zIndex"

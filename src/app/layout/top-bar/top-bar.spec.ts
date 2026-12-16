@@ -64,7 +64,9 @@ describe('TopBar', () => {
 
   it('handlePowerOff emits true via onShutdown output', () => {
     let emitted: boolean | undefined;
-    outputToObservable(component.onShutdown).subscribe((shutdownValue) => (emitted = shutdownValue));
+    outputToObservable(component.onShutdown).subscribe(
+      (shutdownValue) => (emitted = shutdownValue),
+    );
     component.handlePowerOff();
     expect(emitted).toBe(true);
   });

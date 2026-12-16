@@ -58,16 +58,14 @@ export class AboutProject extends Base {
     installed: ReturnType<typeof this.apps.appsRegistry>,
     aboutTexts: ReturnType<typeof this.lang.t>['aboutProj']['apps'],
   ): AboutAppEntry[] {
-    return APP_DISPLAY_ORDER
-      .map((item) => ({
-        config: installed[item.id as keyof typeof installed],
-        info: aboutTexts[item.textKey as keyof typeof aboutTexts],
-      }))
-      .filter(
-        (
-          app,
-        ): app is { config: NonNullable<typeof app.config>; info: NonNullable<typeof app.info> } =>
-          Boolean(app.config),
-      );
+    return APP_DISPLAY_ORDER.map((item) => ({
+      config: installed[item.id as keyof typeof installed],
+      info: aboutTexts[item.textKey as keyof typeof aboutTexts],
+    })).filter(
+      (
+        app,
+      ): app is { config: NonNullable<typeof app.config>; info: NonNullable<typeof app.info> } =>
+        Boolean(app.config),
+    );
   }
 }

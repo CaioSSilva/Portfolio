@@ -13,38 +13,43 @@ import {
 } from '../models/agent-mode';
 
 function isMobileDevice(): boolean {
-  const nav = navigator as NavigatorWithUserAgentData;
-  if (nav.userAgentData?.mobile) return true;
-  if (/Android|iPhone|iPad|iPod/i.test(nav.userAgent)) return true;
-  return nav.platform === 'MacIntel' && nav.maxTouchPoints > 1;
+  const browserNavigator = navigator as NavigatorWithUserAgentData;
+  if (browserNavigator.userAgentData?.mobile) return true;
+  if (/Android|iPhone|iPad|iPod/i.test(browserNavigator.userAgent)) return true;
+  return browserNavigator.platform === 'MacIntel' && browserNavigator.maxTouchPoints > 1;
 }
 
 function resolveUnsupportedReason(): AgentUnsupportedReason {
   if (typeof window === 'undefined') return 'browser';
-  if (location.protocol !== 'https:' && location.hostname !== 'localhost') return 'insecure-context';
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost')
+    return 'insecure-context';
   if (isMobileDevice()) return 'mobile';
   const win = window as SpeechRecognitionWindow;
   const hasApi = !!(win.SpeechRecognition ?? win.webkitSpeechRecognition);
   return hasApi ? null : 'browser';
 }
 
-export const SPEECH_RECOGNITION_UNSUPPORTED_REASON =
-  new InjectionToken<AgentUnsupportedReason>('SPEECH_RECOGNITION_UNSUPPORTED_REASON', {
+export const SPEECH_RECOGNITION_UNSUPPORTED_REASON = new InjectionToken<AgentUnsupportedReason>(
+  'SPEECH_RECOGNITION_UNSUPPORTED_REASON',
+  {
     providedIn: 'root',
     factory: () => resolveUnsupportedReason(),
-  });
-
-export const SPEECH_RECOGNITION_FACTORY = new InjectionToken<
-  (() => SpeechRecognitionLike) | null
->('SPEECH_RECOGNITION_FACTORY', {
-  providedIn: 'root',
-  factory: () => {
-    if (resolveUnsupportedReason() !== null) return null;
-    const win = window as SpeechRecognitionWindow;
-    const Constructor = (win.SpeechRecognition ?? win.webkitSpeechRecognition) as SpeechRecognitionConstructor;
-    return () => new Constructor();
   },
-});
+);
+
+export const SPEECH_RECOGNITION_FACTORY = new InjectionToken<(() => SpeechRecognitionLike) | null>(
+  'SPEECH_RECOGNITION_FACTORY',
+  {
+    providedIn: 'root',
+    factory: () => {
+      if (resolveUnsupportedReason() !== null) return null;
+      const win = window as SpeechRecognitionWindow;
+      const Constructor = (win.SpeechRecognition ??
+        win.webkitSpeechRecognition) as SpeechRecognitionConstructor;
+      return () => new Constructor();
+    },
+  },
+);
 
 const MAX_RESTARTS = 5;
 const BASE_BACKOFF_MS = 1000;

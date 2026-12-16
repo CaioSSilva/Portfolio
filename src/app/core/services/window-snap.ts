@@ -161,10 +161,7 @@ export class WindowSnapService {
     );
   }
 
-  private getSideShortcut(
-    event: KeyboardEvent,
-    mode: WindowSnapMode,
-  ): WindowSnapLayout | null {
+  private getSideShortcut(event: KeyboardEvent, mode: WindowSnapMode): WindowSnapLayout | null {
     if (mode === 'classic' && event.shiftKey) {
       if (event.key === 'ArrowLeft') return 'top-left';
       if (event.key === 'ArrowRight') return 'top-right';
