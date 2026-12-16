@@ -18,7 +18,8 @@ export class Gemini {
   private readonly settings = inject(Settings);
   private readonly fileSystem = inject(FileSystem);
 
-  private buildFileEntries(): GeminiFileEntry[] {
+  private async buildFileEntries(): Promise<GeminiFileEntry[]> {
+    await this.fileSystem.ensureLoaded();
     if (!this.fileSystem.isLoaded()) return [];
     const entries: GeminiFileEntry[] = [];
     for (const node of this.fileSystem.allFiles()) {
@@ -27,19 +28,19 @@ export class Gemini {
     return entries;
   }
 
-  private buildPayload(
+  private async buildPayload(
     prompt: string,
     history: string,
     fileData: GeminiFileData | undefined,
     stream: boolean,
-  ): GeminiGeneratePayload {
+  ): Promise<GeminiGeneratePayload> {
     return {
       prompt,
       history,
       fileData,
       model: this.settings.geminiModel(),
       language: this.langService.currentLang(),
-      files: this.buildFileEntries(),
+      files: await this.buildFileEntries(),
       stream,
     };
   }
@@ -59,7 +60,7 @@ export class Gemini {
     const response = await fetch(environment.geminiApiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(this.buildPayload(prompt, history, fileData, false)),
+      body: JSON.stringify(await this.buildPayload(prompt, history, fileData, false)),
     });
 
     if (!response.ok) {
@@ -79,7 +80,7 @@ export class Gemini {
     const response = await fetch(environment.geminiApiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(this.buildPayload(prompt, history, fileData, true)),
+      body: JSON.stringify(await this.buildPayload(prompt, history, fileData, true)),
     });
 
     if (!response.ok || !response.body) {

@@ -17,6 +17,11 @@ import { LanguageService } from '../../core/services/language';
 import { ScreenService } from '../../core/services/screen';
 import { SystemInfoService } from '../../core/services/system-info';
 import { APP_VERSION } from '../../core/version';
+import {
+  ANIMATED_WALLPAPERS,
+  DESKTOP_WALLPAPERS,
+  MOBILE_WALLPAPERS,
+} from '../../core/models/wallpapers';
 import { AgentModeService } from '../../core/services/agent-mode';
 
 @Component({
@@ -84,24 +89,9 @@ export class SettingsComponent extends Base {
     return items;
   });
 
-  readonly wallpapers = [
-    '/wallpapers/desktop/default.webp',
-    '/wallpapers/desktop/nebula.webp',
-    '/wallpapers/desktop/sunset.webp',
-  ];
-
-  readonly wallpapersAnimated = [
-    '/videos/wallpapers/desktop/landscape.mp4',
-    '/videos/wallpapers/desktop/superman.mp4',
-    '/videos/wallpapers/desktop/su-future.mp4',
-    '/videos/wallpapers/desktop/tokyo.mp4',
-  ];
-
-  readonly wallpapersMobile = [
-    '/wallpapers/mobile/default.webp',
-    '/wallpapers/mobile/nebula.webp',
-    '/wallpapers/mobile/sunset.webp',
-  ];
+  readonly wallpapers = DESKTOP_WALLPAPERS.map((wallpaper) => wallpaper.path);
+  readonly wallpapersAnimated = ANIMATED_WALLPAPERS.map((wallpaper) => wallpaper.path);
+  readonly wallpapersMobile = MOBILE_WALLPAPERS;
 
   readonly version = APP_VERSION;
   readonly systemInfo = this.systemInfoService.info;

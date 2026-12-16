@@ -27,6 +27,7 @@ describe('Gemini', () => {
   let fileSystemSpy: {
     isLoaded: ReturnType<typeof signal<boolean>>;
     allFiles: ReturnType<typeof vi.fn>;
+    ensureLoaded: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
@@ -40,6 +41,7 @@ describe('Gemini', () => {
     fileSystemSpy = {
       isLoaded: signal(false),
       allFiles: vi.fn().mockReturnValue([] as FileItem[]),
+      ensureLoaded: vi.fn().mockResolvedValue(undefined),
     };
 
     TestBed.configureTestingModule({
@@ -197,7 +199,22 @@ describe('Gemini', () => {
       expect(sentBody.language).toBe(lang);
     });
 
-    it('does not call allFiles when filesystem is not loaded', async () => {
+    it('loads the filesystem before building the index', async () => {
+      fileSystemSpy.ensureLoaded.mockImplementation(async () => {
+        fileSystemSpy.isLoaded.set(true);
+        fileSystemSpy.allFiles.mockReturnValue([
+          { id: 'doc1', name: 'Resume.pdf', type: 'file', icon: '', url: '/data/Resume.pdf' },
+        ]);
+      });
+
+      await service.generateResponse('test', '');
+
+      expect(fileSystemSpy.ensureLoaded).toHaveBeenCalled();
+      const sentBody = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+      expect(sentBody.files).toEqual([{ name: 'Resume.pdf', url: '/data/Resume.pdf' }]);
+    });
+
+    it('does not call allFiles when filesystem fails to load', async () => {
       fileSystemSpy.isLoaded.set(false);
       await service.generateResponse('test', '');
 
