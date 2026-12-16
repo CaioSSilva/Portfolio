@@ -84,7 +84,7 @@ export const en = {
         tag: 'Workspace',
         title: 'Snaps',
         description:
-          'Intelligent window management. By dragging an application to the edges or corners of the screen, the system automatically suggests and adjusts resizing, allowing you to organize your workflow into perfect 50% or 25% screen fractions.',
+          'Intelligent window management. By dragging an application to the edges or corners of the screen, the system automatically suggests and adjusts resizing, allowing you to organize your workflow into perfect 50%, 33% or 25% screen fractions, depending on the layout you choose.',
       },
       appSwitcher: {
         tag: 'Multitasking',

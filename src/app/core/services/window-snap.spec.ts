@@ -91,6 +91,78 @@ describe('WindowSnapService', () => {
     expect(service.resolveShortcut(event, 'classic', false, false, null)).toBeNull();
   });
 
+  it.each(['classic', 'halves', 'thirds'] as const)(
+    'does not treat Alt+Shift+ArrowDown as a snap shortcut in %s mode',
+    (mode) => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        altKey: true,
+        shiftKey: true,
+      });
+
+      expect(service.resolveShortcut(event, mode, false, false, null)).toBeNull();
+    },
+  );
+
+  it.each([
+    ['ArrowLeft', 'top-left'],
+    ['ArrowRight', 'top-right'],
+  ] as const)('maps Alt+Shift+%s to the upper corner in classic mode', (key, layout) => {
+    const event = new KeyboardEvent('keydown', { key, altKey: true, shiftKey: true });
+
+    expect(service.resolveShortcut(event, 'classic', false, false, null)).toEqual({
+      type: 'layout',
+      layout,
+    });
+  });
+
+  it.each([
+    ['ArrowLeft', 'halves'],
+    ['ArrowRight', 'halves'],
+    ['ArrowLeft', 'thirds'],
+    ['ArrowRight', 'thirds'],
+  ] as const)('ignores Alt+Shift+%s outside classic mode (%s)', (key, mode) => {
+    const event = new KeyboardEvent('keydown', { key, altKey: true, shiftKey: true });
+
+    expect(service.resolveShortcut(event, mode, false, false, null)).toBeNull();
+  });
+
+  it.each([
+    ['classic', ['top-left', 'top-right', 'bottom-left', 'bottom-right']],
+    ['halves', ['maximize', 'maximize', 'left-half', 'right-half']],
+    ['thirds', ['left-third', 'right-third', 'left-third', 'right-third']],
+  ] as const)('resolves drag zones for the corners in %s mode', (mode, expected) => {
+    settings.setWindowSnapMode(mode);
+
+    const corners = [
+      service.calculateSnap(0, 33, 1200, 800)?.layout,
+      service.calculateSnap(1199, 33, 1200, 800)?.layout,
+      service.calculateSnap(0, 799, 1200, 800)?.layout,
+      service.calculateSnap(1199, 799, 1200, 800)?.layout,
+    ];
+
+    expect(corners).toEqual([...expected]);
+  });
+
+  it.each([
+    ['classic', 'bottom-half'],
+    ['halves', 'bottom-half'],
+    ['thirds', 'center-third'],
+  ] as const)('resolves the bottom-center drag zone in %s mode', (mode, layout) => {
+    settings.setWindowSnapMode(mode);
+
+    expect(service.calculateSnap(600, 799, 1200, 800)?.layout).toBe(layout);
+  });
+
+  it.each(['classic', 'halves', 'thirds'] as const)(
+    'maximizes from the top-center drag zone in %s mode',
+    (mode) => {
+      settings.setWindowSnapMode(mode);
+
+      expect(service.calculateSnap(600, 33, 1200, 800)?.layout).toBe('maximize');
+    },
+  );
+
   it('accepts all supported snap layouts when calculating their rectangles', () => {
     const layouts: WindowSnapLayout[] = [
       'maximize',

@@ -162,13 +162,19 @@ export class WindowSnapService {
   }
 
   private getSideShortcut(event: KeyboardEvent, mode: WindowSnapMode): WindowSnapLayout | null {
-    if (mode === 'classic' && event.shiftKey) {
-      if (event.key === 'ArrowLeft') return 'top-left';
-      if (event.key === 'ArrowRight') return 'top-right';
-      return null;
-    }
+    if (event.shiftKey) return this.getUpperCornerShortcut(event, mode);
     if (event.key === 'ArrowLeft') return mode === 'thirds' ? 'left-third' : 'left-half';
     if (event.key === 'ArrowRight') return mode === 'thirds' ? 'right-third' : 'right-half';
+    return null;
+  }
+
+  private getUpperCornerShortcut(
+    event: KeyboardEvent,
+    mode: WindowSnapMode,
+  ): WindowSnapLayout | null {
+    if (mode !== 'classic') return null;
+    if (event.key === 'ArrowLeft') return 'top-left';
+    if (event.key === 'ArrowRight') return 'top-right';
     return null;
   }
 
@@ -179,7 +185,7 @@ export class WindowSnapService {
     isSnapped: boolean,
     currentLayout: WindowSnapLayout | null,
   ): WindowSnapShortcut | null {
-    if (event.key === 'ArrowUp' && event.shiftKey) return null;
+    if (event.shiftKey) return null;
     if (event.key === 'ArrowUp') {
       return isMaximized ? { type: 'restore' } : { type: 'layout', layout: 'maximize' };
     }

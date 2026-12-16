@@ -57,6 +57,30 @@ describe('Settings', () => {
     expect(service.geminiModel()).toBe('gemini-nano');
   });
 
+  describe('persisted snap edge sensitivity', () => {
+    const createWithStoredEdgeSize = (stored: string): Settings => {
+      localStorage.setItem('snapEdgeSize', stored);
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [Settings] });
+      return TestBed.inject(Settings);
+    };
+
+    afterEach(() => localStorage.removeItem('snapEdgeSize'));
+
+    it('restores a valid stored value', () => {
+      expect(createWithStoredEdgeSize('48').snapEdgeSize()).toBe(48);
+    });
+
+    it('falls back to the default when the stored value is not a number', () => {
+      expect(createWithStoredEdgeSize('abc').snapEdgeSize()).toBe(32);
+    });
+
+    it('constrains out-of-range stored values to the allowed range', () => {
+      expect(createWithStoredEdgeSize('500').snapEdgeSize()).toBe(64);
+      expect(createWithStoredEdgeSize('-10').snapEdgeSize()).toBe(16);
+    });
+  });
+
   it('should configure snap mode and constrain edge sensitivity', () => {
     service.setWindowSnapMode('thirds');
     service.setSnapEdgeSize(60);

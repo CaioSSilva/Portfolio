@@ -237,6 +237,34 @@ describe('WindowService', () => {
     expect(el.style.width).toBe(`${screenService.width() / 3}px`);
   });
 
+  it.each(['classic', 'halves'] as const)(
+    'should drag-snap to the left half in %s mode',
+    (mode) => {
+      settings.windowAnimationsEnabled.set(false);
+      settings.setWindowSnapMode(mode);
+      service.init(el, proc);
+
+      service['updateSnapGhost'](0, 300);
+      service['finalizeDrag']();
+
+      expect(service['snapLayout']).toBe('left-half');
+      expect(el.style.width).toBe(`${screenService.width() / 2}px`);
+    },
+  );
+
+  it('should not offer window pairing when snapping to a third', () => {
+    settings.windowAnimationsEnabled.set(false);
+    settings.setWindowSnapMode('thirds');
+    settings.snapPairingEnabled.set(true);
+    processManager.processes.set([proc, makeProcess({ id: 'p2', zIndex: 2 })]);
+    processManager.registerWindowSnapHandler('p2', vi.fn());
+    service.init(el, proc);
+
+    service.snapToLayout('left-third');
+
+    expect(processManager.snapPairRequest()).toBeNull();
+  });
+
   it('should offer eligible windows for the opposite half when pairing is enabled', () => {
     settings.windowAnimationsEnabled.set(false);
     settings.snapPairingEnabled.set(true);

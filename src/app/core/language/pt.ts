@@ -84,7 +84,7 @@ export const pt = {
         tag: 'Workspace',
         title: 'Snaps',
         description:
-          'Gerenciamento inteligente de janelas. Ao arrastar uma aplicação para as bordas ou cantos da tela, o sistema sugere e ajusta automaticamente o redimensionamento, permitindo organizar seu fluxo de trabalho em frações perfeitas de 50% ou 25% da tela.',
+          'Gerenciamento inteligente de janelas. Ao arrastar uma aplicação para as bordas ou cantos da tela, o sistema sugere e ajusta automaticamente o redimensionamento, permitindo organizar seu fluxo de trabalho em frações perfeitas de 50%, 33% ou 25% da tela, conforme o layout escolhido.',
       },
       appSwitcher: {
         tag: 'Multitasking',

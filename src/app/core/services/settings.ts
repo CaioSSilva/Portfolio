@@ -2,6 +2,10 @@ import { Injectable, inject, signal, computed, effect } from '@angular/core';
 import { ScreenService } from './screen';
 import { WindowSnapMode } from '../models/desktop';
 
+const SNAP_EDGE_MIN = 16;
+const SNAP_EDGE_MAX = 64;
+const SNAP_EDGE_DEFAULT = 32;
+
 @Injectable({ providedIn: 'root' })
 export class Settings {
   private readonly screen = inject(ScreenService);
@@ -15,7 +19,7 @@ export class Settings {
   readonly agentModeEnabled = signal<boolean>(this.load('agentModeEnabled', false));
   readonly agentSpeakReplies = signal<boolean>(this.load('agentSpeakReplies', false));
   readonly windowAnimationsEnabled = signal<boolean>(this.load('windowAnimations', true));
-  readonly snapEdgeSize = signal<number>(this.load('snapEdgeSize', 32));
+  readonly snapEdgeSize = signal<number>(this.loadSnapEdgeSize());
   readonly windowSnapMode = signal<WindowSnapMode>(this.loadSnapMode());
   readonly snapPairingEnabled = signal<boolean>(this.load('snapPairingEnabled', false));
 
@@ -103,11 +107,17 @@ export class Settings {
   }
 
   setSnapEdgeSize(size: number): void {
-    this.snapEdgeSize.set(Math.min(64, Math.max(16, size)));
+    this.snapEdgeSize.set(Math.min(SNAP_EDGE_MAX, Math.max(SNAP_EDGE_MIN, size)));
   }
 
   setWindowSnapMode(mode: WindowSnapMode): void {
     this.windowSnapMode.set(mode);
+  }
+
+  private loadSnapEdgeSize(): number {
+    const size = this.load('snapEdgeSize', SNAP_EDGE_DEFAULT);
+    if (!Number.isFinite(size)) return SNAP_EDGE_DEFAULT;
+    return Math.min(SNAP_EDGE_MAX, Math.max(SNAP_EDGE_MIN, size));
   }
 
   private loadSnapMode(): WindowSnapMode {
