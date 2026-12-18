@@ -122,8 +122,14 @@ export class FileSystem {
 
   private getMatchesForTerm(term: string): Set<FileItem> {
     const matches = new Set<FileItem>();
+    const exact = this.searchIndex.get(term);
+    if (exact) {
+      exact.forEach((file) => matches.add(file));
+    }
     for (const [indexTerm, files] of this.searchIndex.entries()) {
-      if (indexTerm.includes(term)) files.forEach((file) => matches.add(file));
+      if (indexTerm !== term && indexTerm.includes(term)) {
+        files.forEach((file) => matches.add(file));
+      }
     }
     return matches;
   }

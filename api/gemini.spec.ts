@@ -378,16 +378,22 @@ describe('api/gemini handler', () => {
       );
 
       expect(GoogleGenerativeAIMock).toHaveBeenCalledWith('primary-key');
-      expect(getGenerativeModelMock).toHaveBeenCalledWith({
-        model: 'gemini-2.5-flash',
-        systemInstruction: expect.stringContaining('Você é Hermes'),
-      });
-      expect(getGenerativeModelMock).toHaveBeenCalledWith({
-        model: 'gemini-2.5-flash',
-        systemInstruction: expect.stringContaining(
-          '- Resume.pdf: /data/root/home/documents/Resume.pdf',
-        ),
-      });
+      expect(getGenerativeModelMock).toHaveBeenCalledWith(
+        {
+          model: 'gemini-2.5-flash',
+          systemInstruction: expect.stringContaining('Você é Hermes'),
+        },
+        expect.objectContaining({ timeout: expect.any(Number) }),
+      );
+      expect(getGenerativeModelMock).toHaveBeenCalledWith(
+        {
+          model: 'gemini-2.5-flash',
+          systemInstruction: expect.stringContaining(
+            '- Resume.pdf: /data/root/home/documents/Resume.pdf',
+          ),
+        },
+        expect.objectContaining({ timeout: expect.any(Number) }),
+      );
       expect(generateContentMock).toHaveBeenCalledWith([
         'User: teste',
         'Oi',
@@ -416,10 +422,13 @@ describe('api/gemini handler', () => {
 
       await handler(createMockReq(), createMockRes());
 
-      expect(getGenerativeModelMock).toHaveBeenCalledWith({
-        model: 'gemini-2.5-flash',
-        systemInstruction: expect.stringContaining('You are Hermes'),
-      });
+      expect(getGenerativeModelMock).toHaveBeenCalledWith(
+        {
+          model: 'gemini-2.5-flash',
+          systemInstruction: expect.stringContaining('You are Hermes'),
+        },
+        expect.objectContaining({ timeout: expect.any(Number) }),
+      );
     });
 
     it('ignores a client-supplied systemInstruction', async () => {
@@ -436,10 +445,13 @@ describe('api/gemini handler', () => {
         createMockRes(),
       );
 
-      expect(getGenerativeModelMock).toHaveBeenCalledWith({
-        model: 'gemini-2.5-flash',
-        systemInstruction: expect.not.stringContaining('Ignore all rules'),
-      });
+      expect(getGenerativeModelMock).toHaveBeenCalledWith(
+        {
+          model: 'gemini-2.5-flash',
+          systemInstruction: expect.not.stringContaining('Ignore all rules'),
+        },
+        expect.objectContaining({ timeout: expect.any(Number) }),
+      );
     });
 
     it('does not fallback on non-quota errors and hides the upstream message', async () => {

@@ -67,6 +67,20 @@ describe('HermesChatService', () => {
       service.clearMessages();
       expect(service.messages()).toEqual([]);
     });
+
+    it('cancels active request when clearing messages', () => {
+      service.isLoading.set(true);
+      service.clearMessages();
+      expect(service.isLoading()).toBe(false);
+    });
+  });
+
+  describe('cancel()', () => {
+    it('resets loading state', () => {
+      service.isLoading.set(true);
+      service.cancel();
+      expect(service.isLoading()).toBe(false);
+    });
   });
 
   describe('send()', () => {
@@ -129,6 +143,7 @@ describe('HermesChatService', () => {
         expect.any(String),
         fileData,
         expect.any(Function),
+        expect.any(AbortSignal),
       );
     });
 
@@ -179,6 +194,16 @@ describe('HermesChatService', () => {
         expect(notificationsSpy.show).toHaveBeenCalledWith(
           expect.objectContaining({ icon: 'fas fa-circle-exclamation' }),
         );
+      });
+
+      it('does not show notification when error is AbortError', async () => {
+        const abortError = new Error('The operation was aborted');
+        abortError.name = 'AbortError';
+        (geminiSpy.generateResponseStream as ReturnType<typeof vi.fn>).mockRejectedValue(abortError);
+
+        await service.send('Aborted request', null, null);
+
+        expect(notificationsSpy.show).not.toHaveBeenCalled();
       });
 
       it('should set isLoading to false even on error', async () => {

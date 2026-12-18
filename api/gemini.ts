@@ -12,6 +12,7 @@ import {
   ALLOWED_ORIGINS,
   FILE_NAME_PATTERN,
   FILE_URL_PATTERN,
+  GENERATE_TIMEOUT_MS,
   LIST_MODELS_TIMEOUT_MS,
   MAX_FILE_B64_LENGTH,
   MAX_FILE_INDEX_ENTRIES,
@@ -119,7 +120,10 @@ async function generateOnce(
   parts: Array<string | Part>,
 ): Promise<string> {
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: modelName, systemInstruction });
+  const model = genAI.getGenerativeModel(
+    { model: modelName, systemInstruction },
+    { timeout: GENERATE_TIMEOUT_MS },
+  );
   const result = await model.generateContent(parts);
   return result.response.text();
 }
@@ -132,7 +136,10 @@ async function streamOnce(
   res: ApiResponse,
 ): Promise<void> {
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: modelName, systemInstruction });
+  const model = genAI.getGenerativeModel(
+    { model: modelName, systemInstruction },
+    { timeout: GENERATE_TIMEOUT_MS },
+  );
   const result = await model.generateContentStream(parts);
 
   for await (const chunk of result.stream) {

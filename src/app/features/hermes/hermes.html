@@ -2,6 +2,8 @@
   <div
     #scrollFrame
     class="flex-1 overflow-y-auto mb-3 @sm:mb-4 pr-1 @sm:pr-4 space-y-3 @sm:space-y-4 custom-scrollbar"
+    aria-live="polite"
+    aria-atomic="false"
   >
     @if (chat.messages().length === 0) {
       <div class="flex flex-col items-center justify-center h-full text-center opacity-80 px-4">

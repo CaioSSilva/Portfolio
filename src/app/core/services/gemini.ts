@@ -45,8 +45,10 @@ export class Gemini {
     };
   }
 
-  async listModels(): Promise<GeminiModel[]> {
-    const response = await fetch(environment.geminiApiUrl);
+  async listModels(signal?: AbortSignal): Promise<GeminiModel[]> {
+    const response = signal
+      ? await fetch(environment.geminiApiUrl, { signal })
+      : await fetch(environment.geminiApiUrl);
     if (!response.ok) throw new Error(`Failed to list models: ${response.status}`);
     const data = (await response.json()) as { models?: GeminiModel[] };
     return data.models ?? [];
@@ -56,11 +58,13 @@ export class Gemini {
     prompt: string,
     history: string,
     fileData?: GeminiFileData,
+    signal?: AbortSignal,
   ): Promise<string> {
     const response = await fetch(environment.geminiApiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(await this.buildPayload(prompt, history, fileData, false)),
+      signal,
     });
 
     if (!response.ok) {
@@ -76,11 +80,13 @@ export class Gemini {
     history: string,
     fileData: GeminiFileData | undefined,
     onChunk: (chunkText: string) => void,
+    signal?: AbortSignal,
   ): Promise<string> {
     const response = await fetch(environment.geminiApiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(await this.buildPayload(prompt, history, fileData, true)),
+      signal,
     });
 
     if (!response.ok || !response.body) {

@@ -173,6 +173,22 @@ describe('Gemini', () => {
         service.generateResponseStream('Stream test', '', undefined, () => {}),
       ).rejects.toThrow('Failed to stream response: 502');
     });
+
+    it('passes abort signal to fetch', async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        body: createTextStream(['ok']),
+      });
+
+      const controller = new AbortController();
+      await service.generateResponseStream('Stream test', '', undefined, () => {}, controller.signal);
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        environment.geminiApiUrl,
+        expect.objectContaining({ signal: controller.signal }),
+      );
+    });
   });
 
   describe('language and file index payload', () => {

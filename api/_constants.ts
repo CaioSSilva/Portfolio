@@ -17,3 +17,4 @@ export const RATE_LIMIT_MAX_REQUESTS = 30;
 export const RATE_LIMIT_MAX_TRACKED = 5000;
 
 export const LIST_MODELS_TIMEOUT_MS = 10_000;
+export const GENERATE_TIMEOUT_MS = 50_000;

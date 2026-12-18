@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { Gemini } from './gemini';
 import { HermesActionService } from './hermes-action';
 import { NotificationService } from './notification';
@@ -13,25 +13,43 @@ export class HermesChatService {
   private readonly actionService = inject(HermesActionService);
   private readonly notifications = inject(NotificationService);
   private readonly lang = inject(LanguageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly messages = signal<Message[]>([]);
   readonly isLoading = signal(false);
+
+  private abortController: AbortController | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.cancel());
+  }
+
+  cancel(): void {
+    if (this.abortController) {
+      this.abortController.abort();
+      this.abortController = null;
+    }
+    this.isLoading.set(false);
+  }
 
   async send(
     text: string,
     fileData: { mimeType: string; b64: string } | null,
     previewUrl: string | null,
   ): Promise<void> {
+    this.cancel();
+    this.abortController = new AbortController();
+    const currentSignal = this.abortController.signal;
     const history = this.buildHistory();
     this.appendUserMessage(text, previewUrl ?? undefined);
     this.isLoading.set(true);
     const modelIndex = this.appendModelPlaceholder();
     try {
-      await this.handleStreamResponse(text, history, fileData, modelIndex);
+      await this.handleStreamResponse(text, history, fileData, modelIndex, currentSignal);
     } catch (error) {
-      this.handleSendError(error as Error, modelIndex);
+      this.resolveSendCatch(error as Error, modelIndex, currentSignal);
     } finally {
-      this.isLoading.set(false);
+      this.finalizeSendState(currentSignal);
     }
   }
 
@@ -46,6 +64,7 @@ export class HermesChatService {
   }
 
   clearMessages(): void {
+    this.cancel();
     this.messages.set([]);
   }
 
@@ -119,17 +138,34 @@ export class HermesChatService {
     });
   }
 
+  private resolveSendCatch(error: Error, modelIndex: number, currentSignal: AbortSignal): void {
+    if (error.name !== 'AbortError' && !currentSignal.aborted) {
+      this.handleSendError(error, modelIndex);
+    } else {
+      this.removeMessageAt(modelIndex);
+    }
+  }
+
+  private finalizeSendState(currentSignal: AbortSignal): void {
+    if (this.abortController?.signal === currentSignal) {
+      this.abortController = null;
+      this.isLoading.set(false);
+    }
+  }
+
   private async handleStreamResponse(
     text: string,
     history: string,
     fileData: { mimeType: string; b64: string } | null,
     modelIndex: number,
+    signal?: AbortSignal,
   ): Promise<void> {
     const rawResponse = await this.gemini.generateResponseStream(
       text,
       history,
       fileData ?? undefined,
       (streamedText) => this.handleStreamChunk(modelIndex, streamedText),
+      signal,
     );
     const { cleanText, actions } = this.actionService.parseActions(rawResponse);
     this.updateModelMessage(modelIndex, cleanText);
