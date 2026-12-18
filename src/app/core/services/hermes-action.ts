@@ -7,6 +7,7 @@ import { HermesInfoActionsService } from './hermes-info-actions';
 import {
   HermesAction,
   HermesActionType,
+  JsonValue,
   SetLanguagePayload,
   ParseActionResult,
 } from '../models/hermes-action';
@@ -98,33 +99,38 @@ export class HermesActionService {
     }
   }
 
-  private tryParseAction(rawJson: string): HermesAction | null {
+  private parseJsonLenient(rawJson: string): Record<string, JsonValue> | null {
     const sanitized = rawJson.trim().replace(/,\s*([}\]])/g, '$1');
     try {
-      const parsed = JSON.parse(sanitized) as Record<string, unknown>;
-      if (!parsed || typeof parsed['type'] !== 'string') return null;
-
-      const type = parsed['type'].trim().toLowerCase() as HermesActionType;
-      const existingPayload = parsed['payload'];
-
-      if (existingPayload && typeof existingPayload === 'object') {
-        return { type, payload: existingPayload as HermesAction['payload'] };
-      }
-
-      const rest: Record<string, unknown> = {};
-      for (const [key, value] of Object.entries(parsed)) {
-        if (key !== 'type' && key !== 'payload') {
-          rest[key] = value;
-        }
-      }
-
-      return {
-        type,
-        payload: Object.keys(rest).length > 0 ? (rest as HermesAction['payload']) : undefined,
-      };
+      return JSON.parse(sanitized) as Record<string, JsonValue>;
     } catch {
-      return null;
+      try {
+        return JSON.parse(sanitized.replace(/'/g, '"')) as Record<string, JsonValue>;
+      } catch {
+        return null;
+      }
     }
+  }
+
+  private tryParseAction(rawJson: string): HermesAction | null {
+    const parsed = this.parseJsonLenient(rawJson);
+    if (!parsed || typeof parsed['type'] !== 'string') return null;
+
+    const type = parsed['type'].trim().toLowerCase() as HermesActionType;
+    const existingPayload = parsed['payload'];
+
+    if (existingPayload && typeof existingPayload === 'object') {
+      return { type, payload: existingPayload as HermesAction['payload'] };
+    }
+
+    const rest: Record<string, JsonValue> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (key !== 'type' && key !== 'payload') {
+        rest[key] = value;
+      }
+    }
+
+    return { type, payload: Object.keys(rest).length > 0 ? rest : undefined };
   }
 
   private async dispatchAction(action: HermesAction): Promise<void> {

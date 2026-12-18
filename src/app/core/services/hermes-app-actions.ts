@@ -20,6 +20,8 @@ import { lastValueFrom } from 'rxjs';
 import { HermesChatService } from './hermes-chat';
 import { IMAGE_EXTENSIONS, DOC_EXTENSIONS, FileItem } from '../models/file';
 import { AppDefinition } from '../models/dock';
+import { APP_ALIASES } from '../models/app-aliases';
+import { normalizeText } from '../utils/text';
 
 @Injectable({ providedIn: 'root' })
 export class HermesAppActionsService {
@@ -83,7 +85,11 @@ export class HermesAppActionsService {
   private resolveApp(appQuery: string | undefined): AppDefinition | undefined {
     const normalized = appQuery?.trim().toLowerCase();
     if (!normalized) return undefined;
-    return this.appRegistry.getAppById(normalized) ?? this.appRegistry.searchApps(normalized)[0];
+    const direct =
+      this.appRegistry.getAppById(normalized) ?? this.appRegistry.searchApps(normalized)[0];
+    if (direct) return direct;
+    const aliasId = APP_ALIASES[normalizeText(normalized)];
+    return aliasId ? this.appRegistry.getAppById(aliasId) : undefined;
   }
 
   private openApp(action: HermesAction): void {

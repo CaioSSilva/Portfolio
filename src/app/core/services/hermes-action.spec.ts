@@ -100,6 +100,26 @@ describe('HermesActionService', () => {
       expect(result.actions).toEqual([{ type: 'open_app', payload: { app: 'musics' } }]);
     });
 
+    it('should accept single-quoted JSON inside the action tag', () => {
+      const input =
+        "Abrindo.\n<!--caios:action {'type': 'open_app', 'payload': {'app': 'terminal'}} -->";
+      const result = service.parseActions(input);
+
+      expect(result.cleanText).toBe('Abrindo.');
+      expect(result.actions).toEqual([{ type: 'open_app', payload: { app: 'terminal' } }]);
+    });
+
+    it('should extract multiple actions in order', () => {
+      const input =
+        'Feito. <!--caios:action {"type": "close_all_apps", "payload": {}} --> <!--caios:action {"type": "open_app", "payload": {"app": "firefox"}} -->';
+      const result = service.parseActions(input);
+
+      expect(result.actions).toEqual([
+        { type: 'close_all_apps', payload: {} },
+        { type: 'open_app', payload: { app: 'firefox' } },
+      ]);
+    });
+
     it('should strip incomplete action tags during streaming', () => {
       const input = 'Iniciando música...\n<!--caios:action {"type": "music_play';
       const result = service.parseActions(input);

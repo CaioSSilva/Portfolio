@@ -116,6 +116,28 @@ describe('HermesAppActionsService', () => {
       expect(processManagerSpy.open).toHaveBeenCalledWith(mockApp, undefined);
     });
 
+    it('resolves a synonym alias to the app id', async () => {
+      const mockApp = { id: 'firefox', title: 'Firefox', data: undefined };
+      appRegistrySpy.getAppById.mockImplementation((id: string) =>
+        id === 'firefox' ? mockApp : undefined,
+      );
+
+      await service.execute({ type: 'open_app', payload: { app: 'Navegador' } });
+
+      expect(processManagerSpy.open).toHaveBeenCalledWith(mockApp, undefined);
+    });
+
+    it('resolves an accented synonym alias to the app id', async () => {
+      const mockApp = { id: 'documents', title: 'Documentos', data: undefined };
+      appRegistrySpy.getAppById.mockImplementation((id: string) =>
+        id === 'documents' ? mockApp : undefined,
+      );
+
+      await service.execute({ type: 'open_app', payload: { app: 'currículo' } });
+
+      expect(processManagerSpy.open).toHaveBeenCalledWith(mockApp, undefined);
+    });
+
     it('rejects when app payload is missing', async () => {
       await expect(service.execute({ type: 'open_app', payload: {} })).rejects.toThrow(
         'App not found: undefined',

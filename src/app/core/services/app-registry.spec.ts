@@ -56,6 +56,11 @@ describe('AppRegistry', () => {
     expect(results.some((a) => a.id === 'terminal')).toBe(true);
   });
 
+  it('should searchApps ignoring accents and case', () => {
+    const accented = service.searchApps('TÉRMINAL');
+    expect(accented.some((app) => app.id === 'terminal')).toBe(true);
+  });
+
   it('should searchApps returning empty array for no match', () => {
     const results = service.searchApps('zzznomatch999');
     expect(results).toEqual([]);

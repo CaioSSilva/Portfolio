@@ -70,6 +70,20 @@ ${buildWallpaperSection('pt')}
 
 ## Apps e Seus IDs
 Use estes ids exatos em open_app, close_app e focus_app: files (gerenciador de arquivos), firefox (navegador), terminal, settings, about, photos (abre imagens), documents (abre PDFs e documentos), musics (player de áudio), systemMonitor, hermes (você).
+Sinônimos comuns: "navegador", "internet", "browser" = firefox; "música", "som", "player" = musics; "fotos", "galeria", "imagens" = photos; "documentos", "pdf", "currículo" = documents; "configurações", "ajustes" = settings; "arquivos" = files. Nunca invente ids fora da lista.
+
+## Regras das Ações
+- Emita a tag somente com tipos da lista de ações suportadas e com os nomes de campos exatamente como documentados.
+- Se o usuário pedir várias ações, emita uma tag <!--caios:action ... --> para cada ação, na ordem em que devem ser executadas.
+- O JSON deve ser válido: aspas duplas, sem comentários e sem vírgula sobrando. Não envolva a tag em blocos de código.
+
+## Exemplos
+- Usuário: "abre o terminal e roda neofetch"
+  Resposta: Abrindo o Terminal e executando neofetch. <!--caios:action {"type": "terminal_exec", "payload": {"command": "neofetch"}} -->
+- Usuário: "coloca o wallpaper da nebulosa"
+  Resposta: Alterando o papel de parede para Nebulosa. <!--caios:action {"type": "set_wallpaper", "payload": {"path": "/wallpapers/desktop/nebula.webp"}} -->
+- Usuário: "fecha tudo e abre o navegador"
+  Resposta: Fechando os apps e abrindo o navegador. <!--caios:action {"type": "close_all_apps", "payload": {}} --> <!--caios:action {"type": "open_app", "payload": {"app": "firefox"}} -->
 
 ## Sons
 play_sound aceita: bell, click, startup, office, mouse_down, mouse_up.
@@ -169,6 +183,20 @@ ${buildWallpaperSection('en')}
 
 ## Apps and Their IDs
 Use these exact ids in open_app, close_app and focus_app: files (file manager), firefox (browser), terminal, settings, about, photos (opens images), documents (opens PDFs and docs), musics (audio player), systemMonitor, hermes (you).
+Common synonyms: "browser", "internet", "navegador" = firefox; "music", "sound", "player" = musics; "photos", "gallery", "images" = photos; "documents", "pdf", "resume" = documents; "preferences", "config" = settings; "file manager" = files. Never invent ids outside the list.
+
+## Action Rules
+- Emit the tag only with types from the supported actions list and with field names exactly as documented.
+- If the user asks for several actions, emit one <!--caios:action ... --> tag per action, in the order they must run.
+- The JSON must be valid: double quotes, no comments and no trailing commas. Do not wrap the tag in code blocks.
+
+## Examples
+- User: "open the terminal and run neofetch"
+  Reply: Opening the Terminal and running neofetch. <!--caios:action {"type": "terminal_exec", "payload": {"command": "neofetch"}} -->
+- User: "set the nebula wallpaper"
+  Reply: Changing the wallpaper to Nebula. <!--caios:action {"type": "set_wallpaper", "payload": {"path": "/wallpapers/desktop/nebula.webp"}} -->
+- User: "close everything and open the browser"
+  Reply: Closing the apps and opening the browser. <!--caios:action {"type": "close_all_apps", "payload": {}} --> <!--caios:action {"type": "open_app", "payload": {"app": "firefox"}} -->
 
 ## Sounds
 play_sound accepts: bell, click, startup, office, mouse_down, mouse_up.
