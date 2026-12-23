@@ -134,17 +134,6 @@ describe('Musics', () => {
     expect(startSpy).toHaveBeenCalled();
   });
 
-  it('should clear the spectrum canvas when playback is paused', async () => {
-    const spectrum = fixture.debugElement.injector.get(SpectrumVisualizer);
-    const clearSpy = vi.spyOn(spectrum, 'clear').mockImplementation(() => undefined);
-    audioPlayer.currentTrack.set(mockFiles[0]);
-    fixture.detectChanges();
-    audioPlayer.analyser.set({} as Partial<AnalyserNode> as AnalyserNode);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(clearSpy).toHaveBeenCalled();
-  });
-
   it('onSeekEnd deve chamar player.seek() com immediate=true', () => {
     const seekSpy = vi.spyOn(audioPlayer, 'seek');
     const event: Partial<Event> = {

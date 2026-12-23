@@ -44,9 +44,4 @@ describe('SpectrumVisualizer', () => {
     service.stop();
     expect(cancelAnimationFrame).toHaveBeenLastCalledWith(7);
   });
-
-  it('should clear the canvas on clear', () => {
-    service.clear(canvas);
-    expect(context.clearRect).toHaveBeenCalledWith(0, 0, 100, 40);
-  });
 });

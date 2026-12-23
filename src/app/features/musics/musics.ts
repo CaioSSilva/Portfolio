@@ -173,7 +173,6 @@ export class Musics extends Base {
     this.spectrum.stop();
     if (!canvas || !analyser) return;
     if (isPlaying) this.spectrum.start(canvas, analyser);
-    else this.spectrum.clear(canvas);
   }
 
   private handleLyricsScrollEffect(): void {

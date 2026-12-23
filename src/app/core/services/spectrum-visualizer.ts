@@ -26,10 +26,6 @@ export class SpectrumVisualizer {
     cancelAnimationFrame(this.frame);
   }
 
-  clear(canvas: HTMLCanvasElement): void {
-    canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
-  }
-
   private drawBars(
     canvas: HTMLCanvasElement,
     context: CanvasRenderingContext2D,
