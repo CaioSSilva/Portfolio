@@ -1,12 +1,12 @@
 <div
-  class="fixed top-12 left-1/2 -translate-x-1/2 z-[50000] flex flex-col gap-2.5 pointer-events-none px-4 w-full max-w-md max-h-[40vh] overflow-hidden"
+  class="fixed top-12 left-1/2 -translate-x-1/2 z-[50000] flex flex-col gap-2.5 pointer-events-none px-4 w-full max-w-md max-h-[85vh] overflow-hidden"
 >
   @if (!notifications.isPanelOpen()) {
     @for (n of notifications.activeNotifications().slice(-4); track n.id) {
       <div
         (click)="n.action?.()"
         [style.cursor]="n.action ? 'pointer' : 'default'"
-        class="flex items-center gap-4 p-4 w-full bg-gnome-bg/95 backdrop-blur-xl border border-gnome-border/40 rounded-2xl shadow-2xl animate-in slide-in-from-top-4 pointer-events-auto"
+        class="flex items-center gap-4 p-4 w-full bg-gnome-bg/95 backdrop-blur-xl border border-gnome-border/40 rounded-2xl shadow-2xl shrink-0 animate-in slide-in-from-top-4 pointer-events-auto"
       >
         <div
           class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
@@ -15,8 +15,8 @@
           <i [class]="n.icon" class="gnome-text text-base"></i>
         </div>
         <div class="flex-1 min-w-0">
-          <div class="text-[13px] font-bold text-gnome-text truncate">{{ n.title }}</div>
-          <div class="text-[12px] text-gnome-text-secondary leading-tight truncate">
+          <div class="text-[13px] font-bold text-gnome-text wrap-break-word">{{ n.title }}</div>
+          <div class="text-[12px] text-gnome-text-secondary leading-tight wrap-break-word">
             {{ n.message }}
           </div>
         </div>
@@ -96,13 +96,15 @@
               <i [class]="n.icon" class="gnome-text text-base"></i>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="flex justify-between items-baseline mb-0.5">
-                <span class="text-[13px] font-bold text-gnome-text truncate">{{ n.title }}</span>
+              <div class="flex justify-between items-baseline mb-0.5 gap-2">
+                <span class="text-[13px] font-bold text-gnome-text wrap-break-word min-w-0">{{
+                  n.title
+                }}</span>
                 <span class="text-[11px] text-gnome-text-secondary font-mono shrink-0 ml-2">
                   {{ formatTimestamp(n.timestamp) }}
                 </span>
               </div>
-              <p class="text-[12px] text-gnome-text-secondary leading-snug line-clamp-2">
+              <p class="text-[12px] text-gnome-text-secondary leading-snug wrap-break-word">
                 {{ n.message }}
               </p>
             </div>
@@ -165,13 +167,15 @@
               <i [class]="n.icon" class="gnome-text text-base"></i>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="flex justify-between items-baseline mb-0.5">
-                <span class="text-[13px] font-bold text-gnome-text truncate">{{ n.title }}</span>
+              <div class="flex justify-between items-baseline mb-0.5 gap-2">
+                <span class="text-[13px] font-bold text-gnome-text wrap-break-word min-w-0">{{
+                  n.title
+                }}</span>
                 <span class="text-[11px] text-gnome-text-secondary font-medium shrink-0 ml-2">
                   {{ formatTimestamp(n.timestamp) }}
                 </span>
               </div>
-              <p class="text-[12px] text-gnome-text-secondary leading-snug line-clamp-2">
+              <p class="text-[12px] text-gnome-text-secondary leading-snug wrap-break-word">
                 {{ n.message }}
               </p>
             </div>
