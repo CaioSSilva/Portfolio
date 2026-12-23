@@ -194,6 +194,23 @@ describe('ImageViewer', () => {
     component.handleChangeImage(1);
     expect(component.selectedFile()?.id).toBe('img2');
   });
+  it('should reset zoom, rotation and filter when the selected image changes', () => {
+    const t1 = makeImage('img1', '/img1.jpg');
+    const t2 = makeImage('img2', '/img2.jpg');
+    component.availableImages.set([t1, t2]);
+    component.selectFile(t1);
+    fixture.detectChanges();
+    component.handleZoomIn();
+    component.handleRotate();
+    component.setFilter('sepia');
+
+    component.handleChangeImage(1);
+    fixture.detectChanges();
+
+    expect(component.zoom()).toBe(1);
+    expect(component.rotation()).toBe(0);
+    expect(component.filter()).toBe('none');
+  });
 
   it('should handleChangeImage do nothing when list is empty', () => {
     expect(() => component.handleChangeImage(1)).not.toThrow();
@@ -230,6 +247,39 @@ describe('ImageViewer', () => {
       expect(component.isSlideshow()).toBe(false);
       vi.advanceTimersByTime(SLIDESHOW_INTERVAL_MS);
       expect(component.selectedFile()?.id).toBe('img2');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('should reset and block zoom and filter while slideshow is running', () => {
+    vi.useFakeTimers();
+    try {
+      const t1 = makeImage('img1', '/img1.jpg');
+      const t2 = makeImage('img2', '/img2.jpg');
+      component.availableImages.set([t1, t2]);
+      component.selectFile(t1);
+      component.handleZoomIn();
+      component.setFilter('sepia');
+      component.handleRotate();
+      component.isInfoVisible.set(true);
+
+      component.toggleSlideshow();
+      expect(component.zoom()).toBe(1);
+      expect(component.filter()).toBe('none');
+      expect(component.rotation()).toBe(0);
+      expect(component.isInfoVisible()).toBe(false);
+
+      component.handleZoomIn();
+      component.setFilter('invert');
+      component.handleRotate();
+      expect(component.zoom()).toBe(1);
+      expect(component.filter()).toBe('none');
+      expect(component.rotation()).toBe(0);
+
+      component.toggleSlideshow();
+      component.handleZoomIn();
+      expect(component.zoom()).toBeGreaterThan(1);
     } finally {
       vi.useRealTimers();
     }

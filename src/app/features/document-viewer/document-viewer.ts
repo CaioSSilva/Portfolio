@@ -6,6 +6,7 @@ import {
   effect,
   afterNextRender,
   HostListener,
+  untracked,
   ChangeDetectionStrategy,
   DestroyRef,
   ElementRef,
@@ -79,6 +80,8 @@ export class DocumentViewer extends Base {
     return null;
   });
 
+  private readonly selectedFileId = computed(() => this.selectedFile()?.id);
+
   private readonly currentDocIndex = computed(() => {
     const docs = this.availableDocs();
     const currentFile = this.selectedFile();
@@ -114,6 +117,13 @@ export class DocumentViewer extends Base {
     this.initResizeObserver();
     this.destroyRef.onDestroy(() => this.documentSearch.clear());
     effect(() => this.handleSearchEffect());
+    effect(() => {
+      this.selectedFileId();
+      untracked(() => {
+        this.resetZoom();
+        this.isDarkReading.set(false);
+      });
+    });
     effect(() => {
       this.fileSystem.ensureLoaded();
       if (!this.fileSystem.isLoaded()) return;

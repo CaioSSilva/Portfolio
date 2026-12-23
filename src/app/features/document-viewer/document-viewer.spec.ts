@@ -322,6 +322,19 @@ describe('DocumentViewer', () => {
     component.handleChangeDocument(1);
     expect(component.selectedFile()?.id).toBe('doc2');
   });
+  it('should reset zoom and dark reading when the selected document changes', () => {
+    component.availableDocs.set(mockDocs);
+    component.selectFile(mockDocs[0]);
+    fixture.detectChanges();
+    component.changeZoom(0.5);
+    component.toggleDarkReading();
+
+    component.handleChangeDocument(1);
+    fixture.detectChanges();
+
+    expect(component.zoom()).toBe(1);
+    expect(component.isDarkReading()).toBe(false);
+  });
 
   it('should handleChangeDocument do nothing when no docs', () => {
     expect(() => component.handleChangeDocument(1)).not.toThrow();

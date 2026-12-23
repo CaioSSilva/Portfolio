@@ -5,6 +5,7 @@ import {
   inject,
   effect,
   computed,
+  untracked,
   viewChild,
   ElementRef,
   ChangeDetectionStrategy,
@@ -76,6 +77,8 @@ export class ImageViewer extends Base {
     return null;
   });
 
+  private readonly selectedFileId = computed(() => this.selectedFile()?.id);
+
   private readonly currentImageIndex = computed(() => {
     const images = this.availableImages();
     const currentFile = this.selectedFile();
@@ -111,6 +114,14 @@ export class ImageViewer extends Base {
 
   constructor() {
     super();
+
+    effect(() => {
+      this.selectedFileId();
+      untracked(() => {
+        this.reset();
+        this.filter.set('none');
+      });
+    });
 
     effect(() => {
       this.fileSystem.ensureLoaded();
@@ -218,6 +229,7 @@ export class ImageViewer extends Base {
   }
 
   private updateZoom(delta: number): void {
+    if (this.isSlideshow()) return;
     this.zoom.update((zoom) => {
       const next = Math.min(Math.max(zoom + delta, 0.5), 5);
       if (next <= 1) this.position.set({ x: 0, y: 0 });
@@ -226,6 +238,7 @@ export class ImageViewer extends Base {
   }
 
   handleRotate(): void {
+    if (this.isSlideshow()) return;
     this.rotation.update((rot) => (rot + 90) % 360);
   }
 
@@ -241,10 +254,14 @@ export class ImageViewer extends Base {
       return;
     }
     if (this.availableImages().length < 2) return;
+    this.reset();
+    this.filter.set('none');
+    this.isInfoVisible.set(false);
     this.slideshow.start(() => this.handleChangeImage(1), SLIDESHOW_INTERVAL_MS);
   }
 
   setFilter(filter: ImageFilter): void {
+    if (this.isSlideshow()) return;
     this.filter.set(filter);
   }
 
