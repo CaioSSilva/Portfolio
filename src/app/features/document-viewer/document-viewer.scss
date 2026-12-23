@@ -15,11 +15,14 @@
 }
 
 .reading-dark {
+  background: #000000;
+}
+
+.reading-dark .reading-content {
   --color-gnome-text: #2e3436;
   --color-gnome-text-secondary: #5e5c64;
   --color-gnome-surface: #f6f5f4;
   --color-gnome-border: #deddda;
-  background: #ffffff;
   color: #2e3436;
   filter: invert(1) hue-rotate(180deg);
 }

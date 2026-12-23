@@ -292,7 +292,7 @@
                 [fit-to-page]="false"
                 (after-load-complete)="onPdfLoadSuccess()"
                 (error)="onPdfLoadError()"
-                class="mx-auto block shadow-2xl flex-1 w-full"
+                class="reading-content mx-auto block shadow-2xl flex-1 w-full"
               ></pdf-viewer>
             }
 
@@ -335,12 +335,12 @@
             }
           } @else if (fileType() === 'markdown') {
             <div
-              class="max-w-4xl mx-auto w-full prose-gnome select-text px-2 pb-8"
+              class="reading-content max-w-4xl mx-auto w-full prose-gnome select-text px-2 pb-8"
               [innerHTML]="textContent() | markdown"
               (click)="onMarkdownClick($event)"
             ></div>
           } @else if (fileType() === 'text') {
-            <div class="max-w-4xl mx-auto w-full">
+            <div class="reading-content max-w-4xl mx-auto w-full">
               <pre
                 class="bg-gnome-surface/30 border border-gnome-border/50 rounded-xl p-8 text-gnome-text font-mono text-sm leading-relaxed whitespace-pre-wrap select-text"
                 >{{ textContent() }}</pre>
