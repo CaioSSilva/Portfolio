@@ -392,7 +392,7 @@ export const pt = {
       none: 'Original',
       grayscale: 'P&B',
       sepia: 'Sépia',
-      contrast: 'Alto Contraste',
+      contrast: 'Contraste',
       invert: 'Inverter',
     },
   },

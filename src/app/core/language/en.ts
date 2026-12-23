@@ -387,7 +387,7 @@ export const en = {
       none: 'Original',
       grayscale: 'B&W',
       sepia: 'Sepia',
-      contrast: 'High Contrast',
+      contrast: 'Contrast',
       invert: 'Invert',
     },
   },
