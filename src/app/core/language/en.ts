@@ -78,7 +78,6 @@ export const en = {
     docDescription: 'Want to know how the project works under the hood? Read the README!',
     codeDescription: 'Want to analyze the source code? Download the .zip file.',
     resumeDescription: 'Want to know about the creator? Read here!',
-    aboutSO: 'Want to know more about the operational system of the portfolio? Check below!',
     featureList: {
       snaps: {
         tag: 'Workspace',
@@ -98,12 +97,16 @@ export const en = {
         title: 'Notifications',
         description:
           'Stay informed without losing focus. The central notification system organizes app alerts and kernel events in a dedicated center, offering immediate visual feedback and a history of recent interactions.',
+        mobileDescription:
+          'Pull the top bar down to open the notification center, just like on your phone. App alerts and system events are gathered there, along with a history of recent interactions.',
       },
       contextMenu: {
         tag: 'Efficiency',
         title: 'Context Menus',
         description:
           'Quick actions at your fingertips. Access essential application controls like pinning to dock, opening new instances, or closing processes directly through a streamlined right-click interface designed for speed.',
+        mobileDescription:
+          'Quick actions with a long press. Hold your finger on an app in the apps grid to open it, add it to or remove it from the desktop, and close the running process.',
       },
 
       desktopIcons: {
@@ -111,6 +114,8 @@ export const en = {
         title: 'Desktop Icons',
         description:
           'Transform your workspace into a command center. Interact with applications through a context-aware interface, allowing you to manage active processes, toggle dock shortcuts, and trigger system actions without leaving your desktop.',
+        mobileDescription:
+          'Keep your favorite apps on the home screen. Pin an app with a long press in the apps grid, then open it later with a single tap, straight from the desktop.',
       },
       dockDrag: {
         tag: 'Interface',

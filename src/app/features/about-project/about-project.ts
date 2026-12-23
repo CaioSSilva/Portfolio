@@ -10,6 +10,7 @@ import {
 } from '../../core/models/about-project';
 import { Apps } from '../../core/services/apps';
 import { LanguageService } from '../../core/services/language';
+import { ScreenService } from '../../core/services/screen';
 import { FileSystem } from '../../core/services/file-system';
 import { ProcessManager } from '../../core/services/process-manager';
 
@@ -31,6 +32,7 @@ export class AboutProject extends Base {
   private readonly processManager = inject(ProcessManager);
   readonly fileSystem = inject(FileSystem);
   readonly lang = inject(LanguageService);
+  readonly screen = inject(ScreenService);
 
   readonly resumeName = computed(() => RESUME_LABELS[this.lang.currentLang()]);
 

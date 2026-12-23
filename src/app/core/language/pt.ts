@@ -78,7 +78,6 @@ export const pt = {
     docDescription: 'Quer saber como o projeto funciona por baixo do capô? Leia o README!',
     codeDescription: 'Quer analisar o código fonte? Baixe o .zip',
     resumeDescription: 'Quer saber sobre o criador? Leia aqui!',
-    aboutSO: 'Quer saber mais sobre o sistema operacional do portfolio? Confira abaixo!',
     featureList: {
       snaps: {
         tag: 'Workspace',
@@ -98,12 +97,16 @@ export const pt = {
         title: 'Notificações',
         description:
           'Mantenha-se informado sem perder o foco. O sistema central de notificações organiza alertas de aplicativos e eventos do kernel em um centro dedicado, oferecendo feedback visual imediato e histórico de interações recentes.',
+        mobileDescription:
+          'Arraste a barra superior para baixo para abrir o centro de notificações, como no seu celular. Alertas de aplicativos e eventos do sistema ficam reunidos ali, com histórico das interações recentes.',
       },
       contextMenu: {
         tag: 'Eficiência',
         title: 'Menu de Contexto',
         description:
           'Ações rápidas ao seu alcance. Acesse controles essenciais de aplicativos, como fixar na barra de tarefas, abrir novas instâncias ou encerrar processos diretamente através de uma interface de clique direito otimizada para agilidade.',
+        mobileDescription:
+          'Ações rápidas com um toque longo. Mantenha o dedo sobre um aplicativo na grade de apps para abri-lo, adicioná-lo ou removê-lo da área de trabalho e encerrar o processo.',
       },
 
       desktopIcons: {
@@ -111,6 +114,8 @@ export const pt = {
         title: 'Ícones da Área de Trabalho',
         description:
           'Transforme sua área de trabalho em um centro de comando. Interaja com aplicativos por meio de uma interface sensível ao contexto, permitindo gerenciar processos ativos, fixar atalhos e executar ações do sistema sem sair do desktop.',
+        mobileDescription:
+          'Deixe seus aplicativos favoritos na tela inicial. Fixe um app pelo toque longo na grade de apps e abra-o depois com um único toque, direto da área de trabalho.',
       },
       dockDrag: {
         tag: 'Interface',
