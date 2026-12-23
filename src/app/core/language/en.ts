@@ -313,6 +313,13 @@ export const en = {
     errorDescription: 'Could not open the selected document.',
     noDocumentTitle: 'No document open',
     noDocumentDescription: 'Select a file from the list or use the file manager.',
+    search: 'Search in document',
+    searchPlaceholder: 'Find in document...',
+    previousMatch: 'Previous match',
+    nextMatch: 'Next match',
+    closeSearch: 'Close search',
+    noMatches: 'No matches',
+    darkReading: 'Toggle dark reading mode',
   },
 
   files: {
@@ -368,6 +375,21 @@ export const en = {
     backButton: 'Back to Gallery',
     previousButton: 'Previous (← Arrow Key)',
     nextButton: 'Next (→ Arrow Key)',
+    slideshow: 'Start slideshow',
+    stopSlideshow: 'Stop slideshow',
+    info: 'Image information',
+    infoName: 'Name',
+    infoFormat: 'Format',
+    infoDimensions: 'Dimensions',
+    infoSize: 'Size',
+    infoPosition: 'Position',
+    filters: {
+      none: 'Original',
+      grayscale: 'B&W',
+      sepia: 'Sepia',
+      contrast: 'High Contrast',
+      invert: 'Invert',
+    },
   },
 
   shutdown: {

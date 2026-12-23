@@ -16,13 +16,27 @@ import { LanguageService } from '../../core/services/language';
 import { FileSystem } from '../../core/services/file-system';
 import { NotificationService } from '../../core/services/notification';
 import { ProcessManager } from '../../core/services/process-manager';
+import { Slideshow } from '../../core/services/slideshow';
 import { FileItem, IMAGE_EXTENSIONS } from '../../core/models/file';
+
+export type ImageFilter = 'none' | 'grayscale' | 'sepia' | 'contrast' | 'invert';
+
+export const IMAGE_FILTER_CSS: Record<ImageFilter, string> = {
+  none: 'none',
+  grayscale: 'grayscale(1)',
+  sepia: 'sepia(1)',
+  contrast: 'contrast(1.6)',
+  invert: 'invert(1)',
+};
+
+export const SLIDESHOW_INTERVAL_MS = 3000;
 
 @Component({
   selector: 'app-image-viewer',
   standalone: true,
   imports: [DecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [Slideshow],
   templateUrl: './image-viewer.html',
 })
 export class ImageViewer extends Base {
@@ -30,6 +44,7 @@ export class ImageViewer extends Base {
   private readonly fileSystem = inject(FileSystem);
   private readonly notifications = inject(NotificationService);
   private readonly processManager = inject(ProcessManager);
+  private readonly slideshow = inject(Slideshow);
   readonly lang = inject(LanguageService);
 
   readonly availableImages = signal<FileItem[]>([]);
@@ -42,6 +57,12 @@ export class ImageViewer extends Base {
   readonly rotation = signal(0);
   readonly position = signal({ x: 0, y: 0 });
   readonly isDragging = signal(false);
+
+  readonly filters = Object.keys(IMAGE_FILTER_CSS) as ImageFilter[];
+  readonly filter = signal<ImageFilter>('none');
+  readonly isSlideshow = this.slideshow.isRunning;
+  readonly isInfoVisible = signal(false);
+  readonly naturalSize = signal<{ width: number; height: number } | null>(null);
 
   readonly selImage = viewChild<ElementRef<HTMLImageElement>>('selImage');
 
@@ -61,6 +82,14 @@ export class ImageViewer extends Base {
     if (!currentFile || images.length === 0) return -1;
     return images.findIndex((img) => img.id === currentFile.id);
   });
+
+  readonly filterCss = computed(() => IMAGE_FILTER_CSS[this.filter()]);
+
+  readonly imagePosition = computed(() => this.currentImageIndex() + 1);
+
+  readonly imageFormat = computed(
+    () => this.selectedFile()?.name.split('.').pop()?.toUpperCase() ?? '',
+  );
 
   readonly isFirstImage = computed(() => this.currentImageIndex() <= 0);
 
@@ -167,6 +196,9 @@ export class ImageViewer extends Base {
   }
 
   closeImageView(): void {
+    this.slideshow.stop();
+    this.filter.set('none');
+    this.isInfoVisible.set(false);
     this.isViewingImage.set(false);
     this.data.set(null);
     this.reset();
@@ -201,6 +233,25 @@ export class ImageViewer extends Base {
     this.zoom.set(1);
     this.rotation.set(0);
     this.position.set({ x: 0, y: 0 });
+  }
+
+  toggleSlideshow(): void {
+    if (this.isSlideshow()) {
+      this.slideshow.stop();
+      return;
+    }
+    if (this.availableImages().length < 2) return;
+    this.slideshow.start(() => this.handleChangeImage(1), SLIDESHOW_INTERVAL_MS);
+  }
+
+  setFilter(filter: ImageFilter): void {
+    this.filter.set(filter);
+  }
+
+  onImageLoad(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    this.naturalSize.set({ width: image.naturalWidth, height: image.naturalHeight });
+    this.isLoading.set(false);
   }
 
   onMouseDown(event: MouseEvent): void {

@@ -2,6 +2,8 @@ import { FileItem } from './file';
 
 export type DiscSpinState = 'playing' | 'seeking-forward' | 'seeking-backward' | 'paused';
 
+export type RepeatMode = 'off' | 'all' | 'one';
+
 export interface LrcLine {
   time: number;
   text: string;

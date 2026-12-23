@@ -21,7 +21,7 @@ describe('SystemInfoService', () => {
   });
 
   it('should have os set to CaiOS string', () => {
-    expect(service.info.os).toBe('Cai_OS 3.3.0 (Gnome-like Web Desktop)');
+    expect(service.info.os).toBe('Cai_OS 3.4.0');
   });
 
   it('should have kernel set to Linux string', () => {

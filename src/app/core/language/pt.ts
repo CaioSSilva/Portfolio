@@ -317,6 +317,13 @@ export const pt = {
     errorDescription: 'Não foi possível abrir o documento selecionado.',
     noDocumentTitle: 'Nenhum documento aberto',
     noDocumentDescription: 'Selecione um arquivo na lista ou use o gerenciador de arquivos.',
+    search: 'Pesquisar no documento',
+    searchPlaceholder: 'Buscar no documento...',
+    previousMatch: 'Resultado anterior',
+    nextMatch: 'Próximo resultado',
+    closeSearch: 'Fechar busca',
+    noMatches: 'Nenhum resultado',
+    darkReading: 'Alternar modo de leitura escuro',
   },
 
   files: {
@@ -373,6 +380,21 @@ export const pt = {
     backButton: 'Voltar para galeria',
     previousButton: 'Anterior (← Seta)',
     nextButton: 'Próxima (→ Seta)',
+    slideshow: 'Iniciar apresentação',
+    stopSlideshow: 'Parar apresentação',
+    info: 'Informações da imagem',
+    infoName: 'Nome',
+    infoFormat: 'Formato',
+    infoDimensions: 'Dimensões',
+    infoSize: 'Tamanho',
+    infoPosition: 'Posição',
+    filters: {
+      none: 'Original',
+      grayscale: 'P&B',
+      sepia: 'Sépia',
+      contrast: 'Alto Contraste',
+      invert: 'Inverter',
+    },
   },
 
   shutdown: {

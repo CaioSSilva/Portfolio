@@ -1,7 +1,9 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { Subscription, take, timer } from 'rxjs';
 import { FileItem } from '../models/file';
-import { DiscSpinState } from '../models/music';
+import { DiscSpinState, RepeatMode } from '../models/music';
+
+const REPEAT_CYCLE: Record<RepeatMode, RepeatMode> = { off: 'all', all: 'one', one: 'off' };
 
 @Injectable({ providedIn: 'root' })
 export class AudioPlayer {
@@ -18,8 +20,12 @@ export class AudioPlayer {
   readonly volume = signal(1);
   readonly isMuted = signal(false);
   readonly discSpinState = signal<DiscSpinState>('paused');
+  readonly isShuffleEnabled = signal(false);
+  readonly repeatMode = signal<RepeatMode>('off');
+  readonly analyser = signal<AnalyserNode | null>(null);
 
   private readonly audio = this.createAudioElement();
+  private audioContext: AudioContext | null = null;
   private lastVolume = 1;
   private lastSeekTime = 0;
   private seekResetTimer = Subscription.EMPTY;
@@ -41,6 +47,7 @@ export class AudioPlayer {
     const sanitizedUrl = encodeURI(track.url).replace(/#/g, '%23');
     this.audio.src = sanitizedUrl;
     this.audio.load();
+    this.ensureAnalyser();
     try {
       await this.audio.play();
     } catch {
@@ -54,8 +61,17 @@ export class AudioPlayer {
     if (this.isPlaying()) {
       this.audio.pause();
     } else {
+      this.audioContext?.resume().catch(() => {});
       this.audio.play().catch(() => {});
     }
+  }
+
+  toggleShuffle(): void {
+    this.isShuffleEnabled.update((enabled) => !enabled);
+  }
+
+  cycleRepeat(): void {
+    this.repeatMode.update((mode) => REPEAT_CYCLE[mode]);
   }
 
   stop(): void {
@@ -67,7 +83,15 @@ export class AudioPlayer {
     const list = this.trackList();
     const currentUrl = this.currentTrack()?.url;
     const trackIndex = list.findIndex((track) => track.url === currentUrl);
-    if (trackIndex !== -1 && trackIndex < list.length - 1) this.play(list[trackIndex + 1]);
+    if (trackIndex === -1) return;
+    if (this.isShuffleEnabled() && list.length > 1) {
+      const offset = 1 + Math.floor(Math.random() * (list.length - 1));
+      this.play(list[(trackIndex + offset) % list.length]);
+    } else if (trackIndex < list.length - 1) {
+      this.play(list[trackIndex + 1]);
+    } else if (this.repeatMode() === 'all') {
+      this.play(list[0]);
+    }
   }
 
   prevTrack(): void {
@@ -136,7 +160,39 @@ export class AudioPlayer {
       this.isPlaying.set(false);
       if (this.seekResetTimer.closed) this.discSpinState.set('paused');
     };
-    audioElement.onended = () => this.nextTrack();
+    audioElement.onended = () => this.handleTrackEnded(audioElement);
+  }
+
+  private handleTrackEnded(audioElement: HTMLAudioElement): void {
+    if (this.repeatMode() === 'one') {
+      audioElement.currentTime = 0;
+      audioElement.play().catch(() => {});
+      return;
+    }
+    this.nextTrack();
+  }
+
+  private ensureAnalyser(): void {
+    if (this.audioContext) {
+      this.audioContext.resume().catch(() => {});
+      return;
+    }
+    if (typeof AudioContext === 'undefined') return;
+    try {
+      this.connectAnalyser(new AudioContext());
+    } catch {
+      this.audioContext = null;
+    }
+  }
+
+  private connectAnalyser(context: AudioContext): void {
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.8;
+    context.createMediaElementSource(this.audio).connect(analyser);
+    analyser.connect(context.destination);
+    this.audioContext = context;
+    this.analyser.set(analyser);
   }
 
   private setupLoadListeners(audioElement: HTMLAudioElement): void {

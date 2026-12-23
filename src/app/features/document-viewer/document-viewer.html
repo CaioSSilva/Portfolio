@@ -52,6 +52,28 @@
             </button>
           </div>
         }
+        @if (isSearchable()) {
+          <button
+            (click)="isSearchOpen() ? closeSearch() : openSearch()"
+            [attr.aria-label]="lang.t().documents.search"
+            [attr.aria-pressed]="isSearchOpen()"
+            [title]="lang.t().documents.search"
+            [class.text-gnome-blue]="isSearchOpen()"
+            class="w-8 h-8 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-bg text-gnome-text transition-colors"
+          >
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          </button>
+        }
+        <button
+          (click)="toggleDarkReading()"
+          [attr.aria-label]="lang.t().documents.darkReading"
+          [attr.aria-pressed]="isDarkReading()"
+          [title]="lang.t().documents.darkReading"
+          [class.text-gnome-blue]="isDarkReading()"
+          class="w-8 h-8 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-bg text-gnome-text transition-colors"
+        >
+          <i class="fas fa-moon" aria-hidden="true"></i>
+        </button>
         <div class="flex items-center gap-1">
           <button
             (click)="handleChangeDocument(-1)"
@@ -91,6 +113,62 @@
         </button>
       </div>
     </header>
+    @if (isSearchOpen() && isSearchable()) {
+      <div
+        class="h-10 bg-gnome-surface border-b border-gnome-border flex items-center gap-2 px-3 shrink-0 z-20"
+      >
+        <i
+          class="fas fa-magnifying-glass text-[11px] text-gnome-text-secondary"
+          aria-hidden="true"
+        ></i>
+        <input
+          #searchInput
+          type="text"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          (keydown.enter)="navigateMatch(1)"
+          (keydown.shift.enter)="navigateMatch(-1)"
+          [placeholder]="lang.t().documents.searchPlaceholder"
+          [attr.aria-label]="lang.t().documents.search"
+          class="flex-1 min-w-0 bg-transparent outline-none text-xs text-gnome-text select-text"
+        />
+        <span class="text-[10px] font-mono text-gnome-text-secondary shrink-0">
+          @if (searchQuery() === '') {
+            &nbsp;
+          } @else if (matchCount() === 0) {
+            {{ lang.t().documents.noMatches }}
+          } @else {
+            {{ activeMatch() + 1 }} / {{ matchCount() }}
+          }
+        </span>
+        <button
+          (click)="navigateMatch(-1)"
+          [disabled]="activeMatch() <= 0"
+          [attr.aria-label]="lang.t().documents.previousMatch"
+          [title]="lang.t().documents.previousMatch"
+          class="w-7 h-7 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-bg text-gnome-text disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <i class="fas fa-chevron-up text-[10px]" aria-hidden="true"></i>
+        </button>
+        <button
+          (click)="navigateMatch(1)"
+          [disabled]="activeMatch() >= matchCount() - 1"
+          [attr.aria-label]="lang.t().documents.nextMatch"
+          [title]="lang.t().documents.nextMatch"
+          class="w-7 h-7 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-bg text-gnome-text disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <i class="fas fa-chevron-down text-[10px]" aria-hidden="true"></i>
+        </button>
+        <button
+          (click)="closeSearch()"
+          [attr.aria-label]="lang.t().documents.closeSearch"
+          [title]="lang.t().documents.closeSearch"
+          class="w-7 h-7 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-bg text-gnome-text"
+        >
+          <i class="fas fa-xmark text-[11px]" aria-hidden="true"></i>
+        </button>
+      </div>
+    }
   }
 
   <div class="flex-1 min-h-0 relative">
@@ -106,6 +184,7 @@
     <main
       #scrollContainer
       class="absolute inset-0 overflow-auto bg-zinc-800/40 custom-scrollbar flex flex-col"
+      [class.reading-dark]="isDarkReading() && isViewingDocument()"
     >
       @if (!isViewingDocument() && !loader.hasError()) {
         <div class="h-full flex flex-col animate-fade-in bg-gnome-bg">

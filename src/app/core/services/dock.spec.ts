@@ -148,6 +148,25 @@ describe('DockService', () => {
     expect(processManager.processes()[0].isMinimized).toBe(false);
   });
 
+  it('should keep the process data unchanged when restoring a minimized process', () => {
+    processManager.open(mockApp, { url: '/a/photo.jpg' });
+    const pid = processManager.processes()[0].id;
+    const dataBefore = processManager.processes()[0].data;
+    processManager.toggleMinimize(pid);
+
+    const dockItem: DockItem = {
+      ...mockApp,
+      pinned: false,
+      isOpen: true,
+      isActive: false,
+      count: 1,
+      pids: [pid],
+    };
+
+    service.handleAppClick(dockItem);
+    expect(processManager.processes()[0].data).toBe(dataBefore);
+  });
+
   it('should cycle to next instance when multiple pids are open', () => {
     const app2 = { ...mockApp, id: 'test-app-2' };
     processManager.open(mockApp);

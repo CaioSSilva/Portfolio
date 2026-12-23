@@ -183,7 +183,7 @@
             }
           </div>
 
-          <div class="text-center mb-6 @min-[680px]:mb-8 w-full max-w-md">
+          <div class="text-center mb-4 w-full max-w-md">
             <h1 class="text-base @min-[680px]:text-lg font-bold truncate px-4">
               {{ trackTitle() }}
             </h1>
@@ -191,6 +191,13 @@
               {{ artistName() }}
             </p>
           </div>
+          <canvas
+            #spectrum
+            width="256"
+            height="48"
+            aria-hidden="true"
+            class="w-full max-w-md h-12 mb-4 @min-[680px]:mb-6"
+          ></canvas>
           <div class="w-full max-w-md space-y-4 @min-[680px]:space-y-6 px-2 @min-[680px]:px-0">
             <div class="mb-2">
               <input
@@ -213,7 +220,18 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-center gap-6 @min-[680px]:gap-8">
+            <div class="flex items-center justify-center gap-5 @min-[680px]:gap-7">
+              <button
+                (click)="player.toggleShuffle()"
+                [attr.aria-label]="player.isShuffleEnabled() ? 'Shuffle on' : 'Shuffle off'"
+                [attr.aria-pressed]="player.isShuffleEnabled()"
+                class="cursor-pointer active:scale-90 transition-all"
+                [class.text-gnome-blue]="player.isShuffleEnabled()"
+                [class.opacity-100]="player.isShuffleEnabled()"
+                [class.opacity-40]="!player.isShuffleEnabled()"
+              >
+                <i class="fas fa-shuffle"></i>
+              </button>
               <button
                 (click)="player.prevTrack()"
                 aria-label="Previous track"
@@ -238,6 +256,20 @@
                 class="opacity-60 hover:opacity-100 cursor-pointer active:scale-90 transition-transform"
               >
                 <i class="fas fa-forward-step text-xl"></i>
+              </button>
+              <button
+                (click)="player.cycleRepeat()"
+                [attr.aria-label]="'Repeat ' + player.repeatMode()"
+                [attr.aria-pressed]="player.repeatMode() !== 'off'"
+                class="relative cursor-pointer active:scale-90 transition-all"
+                [class.text-gnome-blue]="player.repeatMode() !== 'off'"
+                [class.opacity-100]="player.repeatMode() !== 'off'"
+                [class.opacity-40]="player.repeatMode() === 'off'"
+              >
+                <i class="fas fa-repeat"></i>
+                @if (player.repeatMode() === 'one') {
+                  <span class="absolute -top-2 -right-2 text-[9px] font-bold">1</span>
+                }
               </button>
             </div>
 

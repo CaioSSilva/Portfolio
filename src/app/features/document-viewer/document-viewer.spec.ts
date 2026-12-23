@@ -177,6 +177,45 @@ describe('DocumentViewer', () => {
     expect(component.fileType()).toBe('text');
   });
 
+  it('should count and navigate search matches in a text document', async () => {
+    loaderSpy.processFile.mockResolvedValue({
+      fileType: 'text',
+      fileName: 'notes.txt',
+      textContent: 'Foo bar foo baz FOO',
+    });
+    component.selectFile(mockDocs[1]);
+    component.openSelectedDocument();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    component.openSearch();
+    component.searchQuery.set('foo');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.matchCount()).toBe(3);
+    expect(component.activeMatch()).toBe(0);
+    component.navigateMatch(1);
+    expect(component.activeMatch()).toBe(1);
+    component.navigateMatch(1);
+    expect(component.activeMatch()).toBe(2);
+    component.navigateMatch(1);
+    expect(component.activeMatch()).toBe(2);
+    component.navigateMatch(-5);
+    expect(component.activeMatch()).toBe(2);
+
+    component.closeSearch();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(component.matchCount()).toBe(0);
+  });
+
+  it('should toggleDarkReading flip the reading mode', () => {
+    expect(component.isDarkReading()).toBe(false);
+    component.toggleDarkReading();
+    expect(component.isDarkReading()).toBe(true);
+  });
+
   it('should closeDocumentView reset state', () => {
     component.selectFile(mockDocs[0]);
     component.openSelectedDocument();

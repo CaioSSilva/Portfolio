@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { ImageViewer } from './image-viewer';
+import { ImageViewer, SLIDESHOW_INTERVAL_MS } from './image-viewer';
 import { LanguageService } from '../../core/services/language';
 import { Apps } from '../../core/services/apps';
 import { FileSystem } from '../../core/services/file-system';
@@ -197,6 +197,42 @@ describe('ImageViewer', () => {
 
   it('should handleChangeImage do nothing when list is empty', () => {
     expect(() => component.handleChangeImage(1)).not.toThrow();
+  });
+
+  it('should setFilter update filterCss and closeImageView clear it', () => {
+    expect(component.filterCss()).toBe('none');
+    component.setFilter('sepia');
+    expect(component.filterCss()).toBe('sepia(1)');
+    component.closeImageView();
+    expect(component.filter()).toBe('none');
+  });
+
+  it('should not start slideshow with fewer than two images', () => {
+    component.availableImages.set([makeImage('img1', '/img1.jpg')]);
+    component.toggleSlideshow();
+    expect(component.isSlideshow()).toBe(false);
+  });
+
+  it('should advance images on slideshow timer and stop on toggle', () => {
+    vi.useFakeTimers();
+    try {
+      const t1 = makeImage('img1', '/img1.jpg');
+      const t2 = makeImage('img2', '/img2.jpg');
+      component.availableImages.set([t1, t2]);
+      component.selectFile(t1);
+      component.toggleSlideshow();
+      expect(component.isSlideshow()).toBe(true);
+
+      vi.advanceTimersByTime(SLIDESHOW_INTERVAL_MS);
+      expect(component.selectedFile()?.id).toBe('img2');
+
+      component.toggleSlideshow();
+      expect(component.isSlideshow()).toBe(false);
+      vi.advanceTimersByTime(SLIDESHOW_INTERVAL_MS);
+      expect(component.selectedFile()?.id).toBe('img2');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

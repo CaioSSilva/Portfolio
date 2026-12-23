@@ -4,10 +4,12 @@ import {
   computed,
   inject,
   effect,
+  afterNextRender,
   HostListener,
   ChangeDetectionStrategy,
   DestroyRef,
   ElementRef,
+  Injector,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -22,6 +24,7 @@ import { ProcessManager } from '../../core/services/process-manager';
 import { MarkdownPipe } from '../../core/pipes/markdown-pipe';
 import { FileItem } from '../../core/models/file';
 import { DocumentLoaderService } from '../../core/services/document-loader';
+import { DocumentSearch } from '../../core/services/document-search';
 import { DocFileType } from '../../core/models/document';
 import { WINDOW_ANIMATION_DURATION_MS } from '../../core/services/window-constants';
 
@@ -41,6 +44,8 @@ export class DocumentViewer extends Base {
   private readonly inputCapability = inject(InputCapabilityService);
   private readonly processManager = inject(ProcessManager);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly documentSearch = inject(DocumentSearch);
   readonly lang = inject(LanguageService);
   readonly fileSystem = inject(FileSystem);
   readonly loader = inject(DocumentLoaderService);
@@ -55,6 +60,14 @@ export class DocumentViewer extends Base {
   readonly isNarrow = signal(false);
   readonly isPinchZoomed = signal(false);
   readonly isPdfLayoutReady = signal(false);
+  readonly isSearchOpen = signal(false);
+  readonly searchQuery = signal('');
+  readonly matchCount = signal(0);
+  readonly activeMatch = signal(0);
+  readonly isDarkReading = signal(false);
+  readonly isSearchable = computed(
+    () => this.fileType() === 'markdown' || this.fileType() === 'text',
+  );
   readonly safePath = computed(() => {
     const selectedFile = this.selectedFile();
     const isViewing = this.isViewingDocument();
@@ -83,6 +96,7 @@ export class DocumentViewer extends Base {
   });
 
   private readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   private resizeObserver: ResizeObserver | null = null;
   private pdfLayoutSubscription = Subscription.EMPTY;
   private pdfLayoutReadyAt = 0;
@@ -98,7 +112,8 @@ export class DocumentViewer extends Base {
   constructor() {
     super();
     this.initResizeObserver();
-
+    this.destroyRef.onDestroy(() => this.documentSearch.clear());
+    effect(() => this.handleSearchEffect());
     effect(() => {
       this.fileSystem.ensureLoaded();
       if (!this.fileSystem.isLoaded()) return;
@@ -244,6 +259,59 @@ export class DocumentViewer extends Base {
     this.loader.isLoading.set(false);
   }
 
+  openSearch(): void {
+    if (!this.isSearchable()) return;
+    this.isSearchOpen.set(true);
+    afterNextRender(() => this.searchInput()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  closeSearch(): void {
+    this.isSearchOpen.set(false);
+    this.searchQuery.set('');
+  }
+
+  toggleDarkReading(): void {
+    this.isDarkReading.update((enabled) => !enabled);
+  }
+
+  onSearchInput(event: Event): void {
+    this.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  navigateMatch(delta: number): void {
+    const next = this.activeMatch() + delta;
+    if (next < 0 || next >= this.matchCount()) return;
+    this.activeMatch.set(next);
+    this.highlightActiveMatch();
+  }
+
+  private handleSearchEffect(): void {
+    this.searchQuery();
+    this.textContent();
+    this.isSearchOpen();
+    this.isSearchable();
+    afterNextRender(() => this.runSearch(), { injector: this.injector });
+  }
+
+  private runSearch(): void {
+    const query = this.searchQuery().toLowerCase();
+    const container = this.scrollContainer()?.nativeElement;
+    const canSearch = this.isSearchOpen() && this.isSearchable() && query !== '';
+    this.activeMatch.set(0);
+    if (!canSearch || !container) {
+      this.documentSearch.clear();
+      this.matchCount.set(0);
+      return;
+    }
+    this.matchCount.set(this.documentSearch.find(container, query));
+    this.highlightActiveMatch();
+  }
+
+  private highlightActiveMatch(): void {
+    const container = this.scrollContainer()?.nativeElement;
+    if (container) this.documentSearch.highlight(this.activeMatch(), container);
+  }
+
   changeZoom(delta: number): void {
     this.zoom.update((zoom) => Math.min(Math.max(0.3, zoom + delta), 3.0));
   }
@@ -383,6 +451,9 @@ export class DocumentViewer extends Base {
     if (!this.selectedFile() || !this.isViewingDocument()) return;
     if (!this.processManager.isActiveComponent(DocumentViewer)) return;
 
+    if (this.handleSearchKey(event)) return;
+    if ((event.target as HTMLElement | null)?.tagName === 'INPUT') return;
+
     if (event.key === 'ArrowLeft' && !this.isFirstDoc()) {
       event.preventDefault();
       this.handleChangeDocument(-1);
@@ -390,5 +461,19 @@ export class DocumentViewer extends Base {
       event.preventDefault();
       this.handleChangeDocument(1);
     }
+  }
+
+  private handleSearchKey(event: KeyboardEvent): boolean {
+    const isFindShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f';
+    if (isFindShortcut && this.isSearchable()) {
+      event.preventDefault();
+      this.openSearch();
+      return true;
+    }
+    if (event.key === 'Escape' && this.isSearchOpen()) {
+      this.closeSearch();
+      return true;
+    }
+    return false;
   }
 }

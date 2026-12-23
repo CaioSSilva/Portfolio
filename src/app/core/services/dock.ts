@@ -92,16 +92,15 @@ export class DockService {
     });
   }
 
-  handleAppClick(item: DockItem, event?: MouseEvent): void {
+  handleAppClick(item: DockItem): void {
     this.appsService.closeGrid();
     if (!item.isOpen) {
       this.appLauncher.launch(item);
       return;
     }
 
-    const source = this.calculateClickSource(event);
     if (item.pids.length > 1) {
-      this.cycleInstances(item, source);
+      this.cycleInstances(item);
       return;
     }
 
@@ -109,13 +108,13 @@ export class DockService {
     if (!process) return;
 
     if (process.isMinimized) {
-      this.restoreProcess(process, source);
+      this.processManager.toggleMinimize(process.id);
     } else {
       this.focusOrMinimize(process, item);
     }
   }
 
-  private cycleInstances(item: DockItem, source: { x: number; y: number }): void {
+  private cycleInstances(item: DockItem): void {
     const activeId = this.processManager.activeProcessId();
     const currentIndex = item.pids.indexOf(activeId ?? '');
     const nextIndex = (currentIndex + 1) % item.pids.length;
@@ -123,7 +122,7 @@ export class DockService {
     if (!next) return;
 
     if (next.isMinimized) {
-      this.restoreProcess(next, source);
+      this.processManager.toggleMinimize(next.id);
     } else {
       this.processManager.focus(next.id);
     }
@@ -136,13 +135,6 @@ export class DockService {
     } else {
       this.processManager.focus(process.id);
     }
-  }
-
-  private restoreProcess(process: Process, source: { x: number; y: number }): void {
-    if (process.data) {
-      process.data = { ...process.data, source };
-    }
-    this.processManager.toggleMinimize(process.id);
   }
 
   pinApp(id: string, index?: number): void {
@@ -158,14 +150,6 @@ export class DockService {
 
   unpinApp(id: string): void {
     this.pinnedAppIds.update((ids) => ids.filter((appId) => appId !== id));
-  }
-
-  private calculateClickSource(event?: MouseEvent): { x: number; y: number } {
-    const target = (event?.target as HTMLElement)?.closest('button');
-    if (!target) return { x: window.innerWidth / 2, y: window.innerHeight };
-
-    const rect = target.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
   }
 
   private createDockItem(appDef: AppDefinition, pinned: boolean): DockItem {

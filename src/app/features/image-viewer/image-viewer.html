@@ -108,7 +108,7 @@
           <img
             [src]="safeUrl()!"
             [alt]="selectedFile()?.name || ''"
-            (load)="isLoading.set(false)"
+            (load)="onImageLoad($event)"
             (error)="hasError.set(true); isLoading.set(false)"
             [style.transform]="
               'translate(' +
@@ -121,6 +121,7 @@
               rotation() +
               'deg)'
             "
+            [style.filter]="filterCss()"
             class="max-w-full max-h-full object-contain shadow-2xl pointer-events-none"
             [class.transition-transform]="!isDragging()"
             [class.duration-300]="!isDragging()"
@@ -138,6 +139,41 @@
             <i class="fas fa-chevron-right"></i>
           </button>
 
+          @if (isInfoVisible()) {
+            <dl
+              class="absolute top-6 right-6 z-20 w-56 p-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11px] text-gnome-text bg-gnome-header/90 backdrop-blur-md border border-gnome-border rounded-xl shadow-2xl"
+            >
+              <dt class="text-gnome-text-secondary">{{ lang.t().imageViewer.infoName }}</dt>
+              <dd class="truncate" [title]="selectedFile()?.name">{{ selectedFile()?.name }}</dd>
+              <dt class="text-gnome-text-secondary">{{ lang.t().imageViewer.infoFormat }}</dt>
+              <dd>{{ imageFormat() }}</dd>
+              @if (naturalSize(); as size) {
+                <dt class="text-gnome-text-secondary">{{ lang.t().imageViewer.infoDimensions }}</dt>
+                <dd>{{ size.width }} × {{ size.height }} px</dd>
+              }
+              @if (selectedFile()?.size; as bytes) {
+                <dt class="text-gnome-text-secondary">{{ lang.t().imageViewer.infoSize }}</dt>
+                <dd>{{ bytes / 1024 | number: '1.0-1' }} KB</dd>
+              }
+              <dt class="text-gnome-text-secondary">{{ lang.t().imageViewer.infoPosition }}</dt>
+              <dd>{{ imagePosition() }} / {{ availableImages().length }}</dd>
+            </dl>
+          }
+          <div
+            class="absolute bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1 bg-gnome-header/90 backdrop-blur-md border border-gnome-border rounded-full shadow-2xl transition-opacity hover:opacity-100 opacity-60 z-20"
+          >
+            @for (preset of filters; track preset) {
+              <button
+                (click)="setFilter(preset)"
+                [attr.aria-pressed]="filter() === preset"
+                [class.bg-gnome-blue]="filter() === preset"
+                [class.text-white]="filter() === preset"
+                class="px-3 h-7 cursor-pointer rounded-full text-[10px] font-medium text-gnome-text hover:bg-gnome-surface transition-colors"
+              >
+                {{ lang.t().imageViewer.filters[preset] }}
+              </button>
+            }
+          </div>
           <div
             class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1.5 bg-gnome-header/90 backdrop-blur-md border border-gnome-border rounded-full shadow-2xl transition-opacity hover:opacity-100 opacity-60 z-20"
           >
@@ -169,6 +205,36 @@
               class="w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors"
             >
               <i class="fas fa-rotate-right" aria-hidden="true"></i>
+            </button>
+            <div class="w-px h-4 bg-gnome-border mx-1"></div>
+            <button
+              (click)="toggleSlideshow()"
+              [disabled]="availableImages().length < 2"
+              [attr.aria-label]="
+                isSlideshow() ? lang.t().imageViewer.stopSlideshow : lang.t().imageViewer.slideshow
+              "
+              [title]="
+                isSlideshow() ? lang.t().imageViewer.stopSlideshow : lang.t().imageViewer.slideshow
+              "
+              [class.text-gnome-blue]="isSlideshow()"
+              class="w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i
+                class="fas"
+                [class.fa-play]="!isSlideshow()"
+                [class.fa-pause]="isSlideshow()"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              (click)="isInfoVisible.set(!isInfoVisible())"
+              [attr.aria-label]="lang.t().imageViewer.info"
+              [attr.aria-pressed]="isInfoVisible()"
+              [title]="lang.t().imageViewer.info"
+              [class.text-gnome-blue]="isInfoVisible()"
+              class="w-9 h-9 flex cursor-pointer items-center justify-center rounded-full hover:bg-gnome-surface text-gnome-text transition-colors"
+            >
+              <i class="fas fa-circle-info" aria-hidden="true"></i>
             </button>
           </div>
         </div>

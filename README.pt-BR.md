@@ -2,19 +2,29 @@
 
 [🇧🇷 Português (Brasil)](https://github.com/CaioSSilva/Portfolio/blob/main/README.pt-BR.md) | [🇺🇸 English](https://github.com/CaioSSilva/Portfolio/blob/main/README.md)
 
-![Versão](https://img.shields.io/badge/version-3.3.0-blue)
+![Versão](https://img.shields.io/badge/version-3.4.0-blue)
 ![Angular](https://img.shields.io/badge/Angular-22-red)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)
 ![Vitest](https://img.shields.io/badge/tests-Vitest-brightgreen)
 ![Deploy](https://img.shields.io/badge/deploy-Vercel-black)
 
-**Versão:** 3.3.0 · **Plataforma:** Web (Angular 22) · **Autor:** Caio Souza Silva
+**Versão:** 3.4.0 · **Plataforma:** Web (Angular 22) · **Autor:** Caio Souza Silva
 
 ---
 
 > **Demonstração:** [https://caiossilva.com](https://caiossilva.com)
 
-## Destaques da versão 3.3.0
+## Destaques da versão 3.4.0
+
+- **Player de música**: modo aleatório, modos de repetição (desligado / todas / uma) e visualizador de espectro de áudio em tempo real com o `AnalyserNode` da Web Audio API
+- **Fotos**: apresentação de slides com temporizador de 3 segundos, filtros CSS prontos (Original, P&B, Sépia, Alto Contraste, Inverter) e painel de informações da imagem (nome, formato, dimensões, tamanho, posição)
+- **Documentos**: busca de texto em arquivos Markdown e texto simples com destaque das ocorrências (CSS Custom Highlight API), contador, navegação próxima/anterior e `Ctrl` / `Cmd` + `F`; modo de leitura escuro invertido para todos os tipos de documento, inclusive PDF
+- **Correção no dock**: restaurar um app minimizado pelo dock não reinicia mais o estado dele (uma foto ou documento aberto continua aberto)
+- **Novos serviços**: `DocumentSearch`, `Slideshow` e `SpectrumVisualizer` mantêm os visualizadores enxutos, seguindo as diretrizes do projeto
+- **Testes**: 1023 testes aprovados em 76 arquivos (`ng test`)
+
+<details>
+<summary>Versão anterior — 3.3.0</summary>
 
 - **Snap de janelas configurável**: layouts Clássico, Metades ou Terços, sensibilidade das bordas ajustável, pré-visualização ao arrastar e recálculo responsivo
 - **Seleção de janela adjacente no estilo Pop!_OS**: escolha uma janela aberta para preencher a metade oposta; janelas minimizadas podem ser selecionadas e restauradas
@@ -22,6 +32,8 @@
 - **Controles de snap exclusivos para desktop**: configurações e atalhos ficam ocultos no mobile, onde as janelas permanecem em tela cheia
 - **Controles de interface compartilhados**: dropdown acessível e seletor dedicado de janela adjacente
 - **Testes**: 861 testes aprovados em 69 arquivos (`ng test`)
+
+</details>
 
 ---
 
@@ -112,6 +124,7 @@ Após o boot, o aplicativo **Sobre o projeto** abre automaticamente com informa�
 │  │  │  AgentMode  SpeechRecognition  WakeWord    │  │   │
 │  │  │  SpeechSynthesis  AudioPlayer  Lyrics Sound│  │   │
 │  │  │  TerminalCommands  Autocomplete  History   │  │   │
+│  │  │  DocumentSearch  Slideshow  Spectrum       │  │   │
 │  │  └────────────────────────────────────────────┘  │   │
 │  └──────────────────────────────────────────────────┘   │
 │                                                         │
@@ -175,13 +188,13 @@ Painel de configurações com seções: Aparência (tema, papel de parede), Desk
 Página de apresentação do projeto com galeria dos aplicativos, funcionalidades do sistema e download do currículo.
 
 **Fotos (`photos`)**
-Galeria de imagens com visualizador. Suporte a zoom (scroll / pinch), rotação, pan, navegação por teclado (← →), swipe horizontal no mobile.
+Galeria de imagens com visualizador. Suporte a zoom (scroll / pinch), rotação, pan, navegação por teclado (← →), swipe horizontal no mobile, apresentação de slides com temporizador, filtros CSS (P&B, sépia, alto contraste, inverter) e painel de informações da imagem.
 
 **Documentos (`documents`)**
-Visualizador de PDF, Markdown e texto simples. Suporte a zoom, scroll para âncoras em Markdown, navegação por teclado e swipe horizontal no mobile. Lazy-loaded para separar o bundle do `ng2-pdf-viewer`.
+Visualizador de PDF, Markdown e texto simples. Suporte a zoom, scroll para âncoras em Markdown, navegação por teclado, swipe horizontal no mobile, busca de texto com destaque das ocorrências (Markdown e texto, `Ctrl` / `Cmd` + `F`) e modo de leitura escuro. Lazy-loaded para separar o bundle do `ng2-pdf-viewer`.
 
 **Músicas (`musics`)**
-Player de música com biblioteca, controles de reprodução, seek, volume, mudo e letras sincronizadas (LRC) via LRCLIB. A letra ativa rola automaticamente.
+Player de música com biblioteca, controles de reprodução, modo aleatório, repetição (desligado / todas / uma), visualizador de espectro em tempo real, seek, volume, mudo e letras sincronizadas (LRC) via LRCLIB. A letra ativa rola automaticamente.
 
 **Monitor do sistema (`systemMonitor`)**
 Gráficos de CPU e RAM (simulados), estatísticas de rede (real ou simulado), lista de processos ativos com opção de encerrar.
@@ -623,13 +636,16 @@ interface LoadedDoc {
 | `SpeechRecognitionService` | Wrapper da Web Speech API com reinício automático e backoff |
 | `SpeechSynthesisService` | Wrapper de TTS do navegador com remoção de Markdown |
 | `WakeWordService` | Detecção de palavra-chave com correspondência fuzzy (Levenshtein ≤ 1) |
-| `AudioPlayer` | Wrapper do `<audio>` HTML com seek, playlist e estado |
+| `AudioPlayer` | Wrapper do `<audio>` HTML com seek, playlist, estado, modo aleatório, repetição e `AnalyserNode` da Web Audio API |
 | `LyricsService` | Busca de letras no LRCLIB, parse LRC, linha ativa |
 | `TerminalCommands` | Implementação dos comandos do terminal |
 | `TerminalAutocomplete` | Sugestões localizadas de comandos e caminhos para o terminal |
 | `TerminalHistoryService` | Navegação no histórico de comandos por terminal (provider no componente) |
 | `DesktopIconsService` | Atalhos fixados no desktop, persistência em `localStorage` |
 | `DocumentLoaderService` | Carregamento e detecção de tipo de documentos |
+| `DocumentSearch` | Busca de texto no DocumentViewer, destaque via CSS Custom Highlight API e rolagem até a ocorrência ativa |
+| `Slideshow` | Temporizador da apresentação de slides do ImageViewer (provider no componente) |
+| `SpectrumVisualizer` | Desenha as barras de frequência do `AnalyserNode` em um canvas (provider no componente do Musics) |
 | `SystemInfoService` | Coleta de informações de hardware e ambiente do navegador |
 | `SystemTips` | Agendamento de dicas periódicas |
 
@@ -705,7 +721,7 @@ public/
 | `npm test` | Executa `ng test` pelo unit-test builder do Angular |
 | `npm run watch` | Build incremental de desenvolvimento |
 
-**Última validação:** 861 testes passaram em 69 arquivos de teste.
+**Última validação:** 1023 testes passaram em 76 arquivos de teste.
 
 ### Instalação e execução local
 
@@ -790,13 +806,13 @@ Este projeto é público e toda colaboração é bem-vinda. Fique à vontade par
 
 | Métrica | Valor |
 |---|---|
-| Versão | 3.3.0 |
+| Versão | 3.4.0 |
 | Angular | 22.2.1 |
 | TypeScript | 6.0.3 |
 | Aplicativos | 10 |
 | Componentes de layout | 9 |
 | Componentes de UI compartilhados | 4 |
-| Serviços core | 32 |
+| Serviços core | 35 |
 | Idiomas | 2 (PT, EN) |
 | Plataformas | Desktop, mobile |
 | Testes | Vitest via Angular CLI |

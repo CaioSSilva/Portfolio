@@ -51,7 +51,7 @@
       }
 
       <button
-        (click)="onItemClick(item, $event)"
+        (click)="onItemClick(item)"
         (contextmenu)="apps.onRightClickApp($event, item.id, 'dock')"
         (touchstart)="onItemTouchStart($event, item.id)"
         (touchmove)="onItemTouchMove($event)"

@@ -7,6 +7,7 @@ import {
   computed,
   effect,
   untracked,
+  viewChild,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
@@ -20,6 +21,7 @@ import { FileSystem } from '../../core/services/file-system';
 import { AudioPlayer } from '../../core/services/audio-player';
 import { LyricsService } from '../../core/services/lyrics';
 import { ScreenService } from '../../core/services/screen';
+import { SpectrumVisualizer } from '../../core/services/spectrum-visualizer';
 import { WINDOW_ANIMATION_DURATION_MS } from '../../core/services/window-constants';
 
 const RESIZE_SETTLE_MS = WINDOW_ANIMATION_DURATION_MS + 70;
@@ -31,12 +33,14 @@ const RESIZE_SETTLE_MS = WINDOW_ANIMATION_DURATION_MS + 70;
   templateUrl: './musics.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './musics.scss',
+  providers: [SpectrumVisualizer],
 })
 export class Musics extends Base {
   private readonly fileSystem = inject(FileSystem);
   private readonly hostEl = inject(ElementRef<HTMLElement>);
   private readonly screen = inject(ScreenService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly spectrum = inject(SpectrumVisualizer);
   readonly lang = inject(LanguageService);
   readonly player = inject(AudioPlayer);
   readonly lyrics = inject(LyricsService);
@@ -63,6 +67,8 @@ export class Musics extends Base {
     this.isSeeking() ? this.seekPreview() : this.player.currentTime(),
   );
 
+  private readonly spectrumCanvas = viewChild<ElementRef<HTMLCanvasElement>>('spectrum');
+
   private isUserScrolling = false;
   private scrollResumeTimer = Subscription.EMPTY;
   private resizeSettleTimer = Subscription.EMPTY;
@@ -77,6 +83,7 @@ export class Musics extends Base {
       this.thumbError.set(false);
     });
     effect(() => this.handleLyricsScrollEffect());
+    effect(() => this.handleSpectrumEffect());
   }
 
   seekToLine(time: number, lineIndex: number): void {
@@ -159,6 +166,16 @@ export class Musics extends Base {
     }
   }
 
+  private handleSpectrumEffect(): void {
+    const canvas = this.spectrumCanvas()?.nativeElement;
+    const analyser = this.player.analyser();
+    const isPlaying = this.player.isPlaying();
+    this.spectrum.stop();
+    if (!canvas || !analyser) return;
+    if (isPlaying) this.spectrum.start(canvas, analyser);
+    else this.spectrum.clear(canvas);
+  }
+
   private handleLyricsScrollEffect(): void {
     const activeLineIndex = this.lyrics.activeLine();
     if (activeLineIndex < 0 || !this.showLyrics() || this.isUserScrolling) return;
@@ -221,6 +238,7 @@ export class Musics extends Base {
   }
 
   private stopOnDestroy(): void {
+    this.spectrum.stop();
     this.scrollResumeTimer.unsubscribe();
     this.player.stop();
   }

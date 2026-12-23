@@ -71,6 +71,36 @@ describe('AudioPlayer', () => {
     expect(service.currentTrack()?.id).toBe('t2');
   });
 
+  it('should wrap to first track on nextTrack() when repeat is all', async () => {
+    const t1 = mockTrack('t1', '/audio/t1.mp3');
+    const t2 = mockTrack('t2', '/audio/t2.mp3');
+    await service.play(t2, [t1, t2]);
+    service.cycleRepeat();
+    expect(service.repeatMode()).toBe('all');
+    service.nextTrack();
+    expect(service.currentTrack()?.id).toBe('t1');
+  });
+
+  it('should cycle repeat mode off -> all -> one -> off', () => {
+    service.cycleRepeat();
+    service.cycleRepeat();
+    expect(service.repeatMode()).toBe('one');
+    service.cycleRepeat();
+    expect(service.repeatMode()).toBe('off');
+  });
+
+  it('should pick a different track on nextTrack() when shuffle is on', async () => {
+    const tracks = ['t1', 't2', 't3'].map((id) => mockTrack(id, `/audio/${id}.mp3`));
+    await service.play(tracks[0], tracks);
+    service.toggleShuffle();
+    expect(service.isShuffleEnabled()).toBe(true);
+    for (let i = 0; i < 10; i++) {
+      const before = service.currentTrack()?.id;
+      service.nextTrack();
+      expect(service.currentTrack()?.id).not.toBe(before);
+    }
+  });
+
   it('should go to prev track on prevTrack()', async () => {
     const t1 = mockTrack('t1', '/audio/t1.mp3');
     const t2 = mockTrack('t2', '/audio/t2.mp3');
@@ -141,5 +171,74 @@ describe('AudioPlayer', () => {
     service.stop();
     expect(service.duration()).toBe(0);
     expect(service.currentTime()).toBe(0);
+  });
+});
+
+describe('AudioPlayer — playback events and analyser', () => {
+  let audio: HTMLAudioElement;
+  let playSpy: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    audio = document.createElement('audio');
+    playSpy = vi.fn().mockResolvedValue(undefined);
+    audio.play = playSpy as typeof audio.play;
+    vi.stubGlobal(
+      'Audio',
+      vi.fn(function () {
+        return audio;
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('should restart the current track when it ends with repeat one', async () => {
+    const service = TestBed.inject(AudioPlayer);
+    const t1 = mockTrack('t1', '/audio/t1.mp3');
+    const t2 = mockTrack('t2', '/audio/t2.mp3');
+    await service.play(t1, [t1, t2]);
+    service.cycleRepeat();
+    service.cycleRepeat();
+    playSpy.mockClear();
+    audio.onended?.(new Event('ended'));
+    expect(service.currentTrack()?.id).toBe('t1');
+    expect(playSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should advance to the next track when it ends with repeat off', async () => {
+    const service = TestBed.inject(AudioPlayer);
+    const t1 = mockTrack('t1', '/audio/t1.mp3');
+    const t2 = mockTrack('t2', '/audio/t2.mp3');
+    await service.play(t1, [t1, t2]);
+    audio.onended?.(new Event('ended'));
+    expect(service.currentTrack()?.id).toBe('t2');
+  });
+
+  it('should expose an analyser connected to the audio element after play()', async () => {
+    const analyserNode: Partial<AnalyserNode> = { connect: vi.fn() };
+    const context: Partial<AudioContext> = {
+      createAnalyser: vi.fn().mockReturnValue(analyserNode),
+      createMediaElementSource: vi.fn().mockReturnValue({ connect: vi.fn() }),
+      resume: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.stubGlobal(
+      'AudioContext',
+      vi.fn(function () {
+        return context;
+      }),
+    );
+    const service = TestBed.inject(AudioPlayer);
+    await service.play(mockTrack('t1', '/audio/t1.mp3'));
+    expect(service.analyser()).toBe(analyserNode);
+    expect(context.createMediaElementSource).toHaveBeenCalledWith(audio);
+  });
+
+  it('should keep playing without an analyser when AudioContext is unavailable', async () => {
+    vi.stubGlobal('AudioContext', undefined);
+    const service = TestBed.inject(AudioPlayer);
+    await service.play(mockTrack('t1', '/audio/t1.mp3'));
+    expect(service.analyser()).toBeNull();
   });
 });

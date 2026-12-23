@@ -45,6 +45,16 @@
   --color-gnome-border: var(--color-gnome-border);
 }
 
+::highlight(doc-search) {
+  background-color: #fde047;
+  color: #000000;
+}
+
+::highlight(doc-search-active) {
+  background-color: #fb923c;
+  color: #000000;
+}
+
 html,
 body {
   height: 100%;

@@ -9,6 +9,7 @@ import { Sound } from '../../core/services/sound';
 import { AudioPlayer } from '../../core/services/audio-player';
 import { FileItem } from '../../core/models/file';
 import { ScreenService } from '../../core/services/screen';
+import { SpectrumVisualizer } from '../../core/services/spectrum-visualizer';
 
 describe('Musics', () => {
   let component: Musics;
@@ -112,6 +113,36 @@ describe('Musics', () => {
     const stopSpy = vi.spyOn(audioPlayer, 'stop');
     fixture.destroy();
     expect(stopSpy).toHaveBeenCalled();
+  });
+
+  it('should stop the spectrum visualizer when the component is destroyed', () => {
+    const spectrum = fixture.debugElement.injector.get(SpectrumVisualizer);
+    const stopSpy = vi.spyOn(spectrum, 'stop');
+    fixture.destroy();
+    expect(stopSpy).toHaveBeenCalled();
+  });
+
+  it('should start the spectrum visualizer while playing with an analyser', async () => {
+    const spectrum = fixture.debugElement.injector.get(SpectrumVisualizer);
+    const startSpy = vi.spyOn(spectrum, 'start').mockImplementation(() => undefined);
+    audioPlayer.currentTrack.set(mockFiles[0]);
+    fixture.detectChanges();
+    audioPlayer.analyser.set({} as Partial<AnalyserNode> as AnalyserNode);
+    audioPlayer.isPlaying.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(startSpy).toHaveBeenCalled();
+  });
+
+  it('should clear the spectrum canvas when playback is paused', async () => {
+    const spectrum = fixture.debugElement.injector.get(SpectrumVisualizer);
+    const clearSpy = vi.spyOn(spectrum, 'clear').mockImplementation(() => undefined);
+    audioPlayer.currentTrack.set(mockFiles[0]);
+    fixture.detectChanges();
+    audioPlayer.analyser.set({} as Partial<AnalyserNode> as AnalyserNode);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(clearSpy).toHaveBeenCalled();
   });
 
   it('onSeekEnd deve chamar player.seek() com immediate=true', () => {

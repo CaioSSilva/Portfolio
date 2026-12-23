@@ -66,12 +66,12 @@ export class Dock {
     this.longPressTimer.unsubscribe();
   }
 
-  onItemClick(item: DockItem, event: MouseEvent): void {
+  onItemClick(item: DockItem): void {
     if (this.contextMenu.isOpen()) {
       this.contextMenu.close();
       return;
     }
-    this.dock.handleAppClick(item, event);
+    this.dock.handleAppClick(item);
   }
 
   onDragOver(event: DragEvent): void {

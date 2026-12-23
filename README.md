@@ -2,7 +2,7 @@
 
 [🇺🇸 English](https://github.com/CaioSSilva/Portfolio/blob/main/README.md) | [🇧🇷 Português (Brasil)](https://github.com/CaioSSilva/Portfolio/blob/main/README.pt-BR.md)
 
-![Version](https://img.shields.io/badge/version-3.3.0-blue)
+![Version](https://img.shields.io/badge/version-3.4.0-blue)
 ![Angular](https://img.shields.io/badge/Angular-22-red)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)
 ![Vitest](https://img.shields.io/badge/tests-Vitest-brightgreen)
@@ -35,7 +35,17 @@ Cai_OS is not a traditional portfolio page — it is a fully functional simulate
 
 ---
 
-## What's New — v3.3.0
+## What's New — v3.4.0
+
+- **Music player**: shuffle, repeat modes (off / all / one) and a real-time audio spectrum visualizer built on the Web Audio API `AnalyserNode`
+- **Photos**: slideshow with a 3-second timer, CSS filter presets (Original, B&W, Sepia, High Contrast, Invert) and an image information panel (name, format, dimensions, size, position)
+- **Documents**: in-document text search for Markdown and plain-text files with match highlighting (CSS Custom Highlight API), match counter, next/previous navigation and `Ctrl` / `Cmd` + `F`; inverted dark reading mode for every document type, including PDF
+- **Dock fix**: restoring a minimized app from the dock no longer resets its state (an open photo or document stays open)
+- **New services**: `DocumentSearch`, `Slideshow` and `SpectrumVisualizer` keep the viewers thin, following the project guidelines
+- **Test suite**: 1023 passing tests across 76 files (`ng test`)
+
+<details>
+<summary>Previous release — v3.3.0</summary>
 
 - **Configurable window snapping**: Classic, Halves, or Thirds layouts, adjustable edge sensitivity, drag previews, and responsive snap recalculation
 - **Pop!_OS-style adjacent-window selection**: optionally choose an open window to fill the opposite half; minimized windows can be selected and are restored into place
@@ -43,6 +53,8 @@ Cai_OS is not a traditional portfolio page — it is a fully functional simulate
 - **Desktop-only snap controls**: snap settings and shortcuts are hidden on mobile, where windows remain full-screen
 - **Shared UI controls**: accessible custom dropdown and dedicated adjacent-window picker
 - **Test suite**: 861 passing tests across 69 files (`ng test`)
+
+</details>
 
 <details>
 <summary>Previous release — v3.2.0</summary>
@@ -108,9 +120,9 @@ When you first access Cai_OS, a boot screen with a simulated progress bar appear
 | Terminal | Run shell-like commands against the virtual file system |
 | Settings | Configure appearance, desktop, sound, language, Hermes, and system tips |
 | About the project | Explore the project and download the resume |
-| Photos | Browse, zoom, rotate, and navigate images |
-| Documents | View PDF, Markdown, and plain-text files |
-| Musics | Play audio and follow synchronized lyrics |
+| Photos | Browse, zoom, rotate, and navigate images; slideshow, filters, and image info |
+| Documents | View PDF, Markdown, and plain-text files with text search and dark reading mode |
+| Musics | Play audio with shuffle, repeat, a spectrum visualizer, and synchronized lyrics |
 | System Monitor | View system graphs and active processes |
 | Hermes | Chat with the AI assistant and control the OS |
 
@@ -203,6 +215,7 @@ Open the notification center from the bell in the top bar or swipe down on mobil
 │  │  │  AgentMode  SpeechRecognition  WakeWord    │  │   │
 │  │  │  SpeechSynthesis  AudioPlayer  Lyrics Sound│  │   │
 │  │  │  TerminalCommands  Autocomplete  History   │  │   │
+│  │  │  DocumentSearch  Slideshow  Spectrum       │  │   │
 │  │  └────────────────────────────────────────────┘  │   │
 │  └──────────────────────────────────────────────────┘   │
 │                                                         │
@@ -340,7 +353,10 @@ src/
 │   │   │   ├── terminal-commands.ts # Built-in terminal commands
 │   │   │   ├── terminal-autocomplete.ts # Command/path suggestions (localized)
 │   │   │   ├── terminal-history.ts  # Per-terminal command history navigation
-│   │   │   ├── audio-player.ts      # HTML Audio element wrapper
+│   │   │   ├── audio-player.ts      # HTML Audio element wrapper + Web Audio analyser
+│   │   │   ├── spectrum-visualizer.ts # Canvas spectrum bars for the music player
+│   │   │   ├── slideshow.ts         # Interval-based slideshow timer (photos)
+│   │   │   ├── document-search.ts   # In-document text search + highlights
 │   │   │   ├── lyrics.service.ts    # LRCLIB fetch + LRC parsing
 │   │   │   ├── system-info.ts       # Browser/device info
 │   │   │   ├── system-tips.ts       # Random tip notifications
@@ -439,9 +455,9 @@ public/
 | `Browser` | `features/browser/browser.ts` | Embedded iframe browser with URL history and back navigation | Windowed | Windowed |
 | `Terminal` | `features/terminal/terminal.ts` | Unix-like terminal: command history, Tab autocomplete, path navigation, touch key bar, suggestion chips, tappable `ls` output, history sheet | Windowed | Windowed |
 | `Files` | `features/files/files.ts` | File manager with collapsible sidebar, grid/list views, search, resizable sidebar | Windowed | Windowed (no sidebar resize) |
-| `ImageViewer` | `features/image-viewer/image-viewer.ts` | Image gallery with zoom, rotate, pan, pinch-to-zoom, keyboard arrow navigation | Windowed | Windowed |
-| `DocumentViewer` | `features/document-viewer/document-viewer.ts` | PDF, Markdown, and text viewer with zoom, anchor scroll, keyboard navigation | Windowed (lazy-loaded) | Windowed |
-| `Musics` | `features/musics/musics.ts` | Music player with library, playback controls, seek, synced lyrics | Windowed | Windowed (compact) |
+| `ImageViewer` | `features/image-viewer/image-viewer.ts` | Image gallery with zoom, rotate, pan, pinch-to-zoom, keyboard arrow navigation, slideshow, filter presets, info panel | Windowed | Windowed |
+| `DocumentViewer` | `features/document-viewer/document-viewer.ts` | PDF, Markdown, and text viewer with zoom, anchor scroll, keyboard navigation, text search with highlights, dark reading mode | Windowed (lazy-loaded) | Windowed |
+| `Musics` | `features/musics/musics.ts` | Music player with library, playback controls, shuffle/repeat, spectrum visualizer, seek, synced lyrics | Windowed | Windowed (compact) |
 | `SettingsComponent` | `features/settings/settings.ts` | Settings: appearance, desktop (snap layouts, sensitivity, pairing), sound, language, Hermes (agent mode, model, spoken replies), system info | Windowed | Windowed (narrow layout; snap options hidden) |
 | `SystemMonitor` | `features/system-monitor/system-monitor.ts` | CPU/RAM graph (simulated), network stats, process list with kill | Windowed | Windowed |
 | `Hermes` | `features/hermes/hermes.ts` | AI chat with Gemini, image attachment, model picker, streaming response | Windowed | Windowed |
@@ -597,11 +613,13 @@ Parses `<!--caios:action {...} -->` tags from AI responses and dispatches to `He
 ---
 
 ### `AudioPlayer` — `core/services/audio-player.ts`
-HTML5 `Audio` element wrapper with seek debouncing, disc spin state, and playlist support.
+HTML5 `Audio` element wrapper with seek debouncing, disc spin state, playlist support, shuffle, repeat modes, and a Web Audio `AnalyserNode` (created lazily on the first `play()`).
 
-**Signals:** `currentTrack`, `trackList`, `isPlaying`, `isLoading`, `hasError`, `currentTime`, `duration`, `volume`, `isMuted`, `discSpinState`
+**Signals:** `currentTrack`, `trackList`, `isPlaying`, `isLoading`, `hasError`, `currentTime`, `duration`, `volume`, `isMuted`, `discSpinState`, `isShuffleEnabled`, `repeatMode` (`'off' | 'all' | 'one'`), `analyser`
 
-**Public API:** `play(track, playlist?)`, `togglePlay()`, `stop()`, `nextTrack()`, `prevTrack()`, `seek(time, immediate?)`, `setVolume(volume)`, `toggleMute()`
+**Public API:** `play(track, playlist?)`, `togglePlay()`, `stop()`, `nextTrack()`, `prevTrack()`, `seek(time, immediate?)`, `setVolume(volume)`, `toggleMute()`, `toggleShuffle()`, `cycleRepeat()`
+
+`nextTrack()` picks a random different track when shuffle is on, and wraps to the first track when repeat is `'all'`. With repeat `'one'`, a finished track restarts.
 
 ---
 
@@ -659,6 +677,29 @@ Loads and processes documents for the DocumentViewer. Detects PDF, Markdown, tex
 **Signals:** `isLoading`, `hasError`
 
 **Public API:** `loadAllDocs()`, `loadLibraryForUrl(url)`, `processFile(file)`, `resetState()`
+
+---
+
+### `DocumentSearch` — `core/services/document-search.ts`
+Text search for the DocumentViewer. Finds case-insensitive matches in the rendered text nodes, highlights them through the CSS Custom Highlight API (`doc-search` and `doc-search-active`, styled in `styles.scss`), and scrolls the active match to the center of the scroll container. Without that API it still counts and scrolls.
+
+**Public API:** `find(container, query): number`, `highlight(activeIndex, container)`, `clear()`
+
+---
+
+### `Slideshow` — `core/services/slideshow.ts`
+Interval timer for the ImageViewer (provided at component level).
+
+**Signals:** `isRunning`
+
+**Public API:** `start(onTick, intervalMs)`, `stop()`
+
+---
+
+### `SpectrumVisualizer` — `core/services/spectrum-visualizer.ts`
+Draws the frequency bars of an `AnalyserNode` on a canvas with `requestAnimationFrame` (provided at component level in `Musics`).
+
+**Public API:** `start(canvas, analyser)`, `stop()`, `clear(canvas)`
 
 ---
 
@@ -1027,7 +1068,7 @@ Both `environment.ts` and `environment.development.ts` are git-ignored. Never co
 npm test
 ```
 
-> Last validated: 861 tests passed across 69 files. Run `npm test` to rerun the suite.
+> Last validated: 1023 tests passed across 76 files. Run `npm test` to rerun the suite.
 
 ---
 
@@ -1111,13 +1152,13 @@ This project is public, and contributions are welcome. Feel free to open an issu
 
 | Metric | Value |
 |---|---|
-| Version | 3.3.0 |
+| Version | 3.4.0 |
 | Angular version | 22.2.1 |
 | TypeScript version | 6.0.3 |
 | Applications | 10 |
 | Layout components | 9 |
 | Shared UI components | 4 |
-| Core services | 32 |
+| Core services | 35 |
 | Data models | 14 files |
 | Languages supported | 2 (PT, EN) |
 | Platforms | Desktop, Mobile |
