@@ -15,7 +15,7 @@ import { APP_VERSION } from '../../../core/version';
 @Component({
   selector: 'app-boot',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './boot.html',
 })
 export class Boot {

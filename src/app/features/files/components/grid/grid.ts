@@ -7,7 +7,7 @@ import { InputCapabilityService } from '../../../../core/services/input-capabili
   selector: 'app-files-grid',
   imports: [],
   templateUrl: './grid.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './grid.scss',
 })
 export class FilesGrid {

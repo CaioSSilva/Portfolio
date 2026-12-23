@@ -7,7 +7,7 @@ import { LanguageService } from '../../../../core/services/language';
   selector: 'app-files-sidebar',
   imports: [NgTemplateOutlet],
   templateUrl: './sidebar.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './sidebar.scss',
 })
 export class FilesSidebar {

@@ -33,7 +33,7 @@ interface NavigatorWithNetwork extends Navigator {
   standalone: true,
   imports: [],
   templateUrl: './system-monitor.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './system-monitor.scss',
 })
 export class SystemMonitor extends Base {
@@ -56,11 +56,11 @@ export class SystemMonitor extends Base {
   readonly downPoints = computed(() => this.calculatePoints(this.downHistory()));
 
   private readonly historyLimit = 20;
-  private readonly simulation = this.startSimulation();
-  private readonly networkMonitoring = this.initNetworkMonitoring();
 
   constructor() {
     super();
+    this.startSimulation();
+    this.initNetworkMonitoring();
   }
 
   getProcessTitle(appId: string, fallback: string): string {
@@ -139,24 +139,17 @@ export class SystemMonitor extends Base {
       .subscribe(() => this.runSimulatedNetworkTick());
   }
 
-  private async runSimulatedNetworkTick(): Promise<void> {
-    if (!navigator.onLine) {
+  private runSimulatedNetworkTick(): void {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
       this.downlink.set('0');
       this.rtt.set(0);
       this.updateHistory(this.downHistory, 0);
       return;
     }
-    try {
-      const start = performance.now();
-      await fetch('/favicon.png', { method: 'HEAD', cache: 'no-store' });
-      const latency = Math.floor(performance.now() - start);
-      const simulatedDownlink = Math.max(1, (1000 / latency) * 10);
-      this.rtt.set(latency);
-      this.downlink.set(simulatedDownlink.toFixed(2));
-      this.updateHistory(this.downHistory, simulatedDownlink);
-    } catch {
-      this.downlink.set('0');
-      this.updateHistory(this.downHistory, 0);
-    }
+    const simulatedLatency = Math.floor(Math.random() * 25) + 15;
+    const simulatedDownlink = (Math.random() * 35 + 45).toFixed(2);
+    this.rtt.set(simulatedLatency);
+    this.downlink.set(simulatedDownlink);
+    this.updateHistory(this.downHistory, Number(simulatedDownlink));
   }
 }

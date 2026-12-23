@@ -16,7 +16,7 @@ let nextDropdownId = 0;
   selector: 'app-dropdown',
   standalone: true,
   templateUrl: './dropdown.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dropdown {
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);

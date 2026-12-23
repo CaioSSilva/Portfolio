@@ -29,7 +29,7 @@ const RESIZE_SETTLE_MS = WINDOW_ANIMATION_DURATION_MS + 70;
   standalone: true,
   imports: [NgClass],
   templateUrl: './musics.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './musics.scss',
 })
 export class Musics extends Base {

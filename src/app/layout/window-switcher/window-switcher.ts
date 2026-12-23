@@ -13,7 +13,7 @@ import { ProcessManager } from '../../core/services/process-manager';
   standalone: true,
   imports: [],
   templateUrl: './window-switcher.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './window-switcher.scss',
 })
 export class WindowSwitcher {

@@ -4,7 +4,7 @@ import { Component, input, output, ChangeDetectionStrategy } from '@angular/core
   selector: 'app-files-breadcrumbs',
   imports: [],
   templateUrl: './breadcrumbs.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './breadcrumbs.scss',
 })
 export class FilesBreadcrumbs {

@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ScreenService, MOBILE_BREAKPOINT, TABLET_BREAKPOINT } from './screen';
+import {
+  ScreenService,
+  MOBILE_BREAKPOINT,
+  TABLET_BREAKPOINT,
+  MOBILE_MEDIA_QUERY,
+  DESKTOP_MEDIA_QUERY,
+} from './screen';
 
 describe('ScreenService', () => {
   let service: ScreenService;
@@ -41,5 +47,12 @@ describe('ScreenService', () => {
 
   it('height signal is initialized to a positive number', () => {
     expect(service.height()).toBeGreaterThan(0);
+  });
+
+  it('exposes correctly formatted media query strings derived from breakpoints', () => {
+    expect(service.mobileMediaQuery).toBe(MOBILE_MEDIA_QUERY);
+    expect(service.desktopMediaQuery).toBe(DESKTOP_MEDIA_QUERY);
+    expect(service.mobileMediaQuery).toBe('(max-width: 767px)');
+    expect(service.desktopMediaQuery).toBe('(min-width: 768px)');
   });
 });

@@ -20,7 +20,7 @@ import { Apps } from '../../../core/services/apps';
   selector: 'app-context-menu',
   imports: [],
   templateUrl: './context-menu.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './context-menu.scss',
 })
 export class ContextMenu {

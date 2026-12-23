@@ -29,7 +29,7 @@ import { WINDOW_ANIMATION_DURATION_MS } from '../../core/services/window-constan
   selector: 'app-document-viewer',
   standalone: true,
   templateUrl: './document-viewer.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './document-viewer.scss',
   imports: [PdfViewerModule, MarkdownPipe],
 })

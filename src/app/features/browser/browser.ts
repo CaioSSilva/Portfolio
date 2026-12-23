@@ -19,7 +19,7 @@ import { LanguageService } from '../../core/services/language';
   selector: 'app-browser',
   standalone: true,
   imports: [FormsModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './browser.html',
 })
 export class Browser extends Base {

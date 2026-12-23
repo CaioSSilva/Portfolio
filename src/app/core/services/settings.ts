@@ -34,6 +34,8 @@ export class Settings {
     this.screen.isMobile() ? this.mobileWallpaper() : this.desktopWallpaper(),
   );
 
+  private readonly memoryStorage = new Map<string, string>();
+
   constructor() {
     effect(() => this.save('dockSize', this.dockSize()));
     effect(() => this.save('desktopSize', this.desktopSize()));
@@ -125,7 +127,7 @@ export class Settings {
       localStorage.setItem('tipsVisitStage', 'done');
       return stage === 'first' ? false : this.load('tipsEnabled', true);
     } catch {
-      return true;
+      return this.load('tipsEnabled', true);
     }
   }
 
@@ -140,26 +142,37 @@ export class Settings {
       const value = localStorage.getItem('windowSnapMode');
       return value === 'halves' || value === 'thirds' ? value : 'classic';
     } catch {
-      return 'classic';
+      const fallback = this.memoryStorage.get('windowSnapMode');
+      return fallback === 'halves' || fallback === 'thirds' ? fallback : 'classic';
     }
   }
 
   private load<T>(key: string, defaultValue: T): T {
     try {
       const value = localStorage.getItem(key);
-      if (value === null) return defaultValue;
-
-      if (typeof defaultValue === 'boolean') return (value === 'true') as T;
-      if (typeof defaultValue === 'number') return Number(value) as T;
-      return value as T;
+      if (value !== null) return this.parseStoredValue(value, defaultValue);
     } catch {
-      return defaultValue;
+      const fallback = this.memoryStorage.get(key);
+      if (fallback !== undefined) return this.parseStoredValue(fallback, defaultValue);
     }
+    return defaultValue;
+  }
+
+  private parseStoredValue<T>(value: string, defaultValue: T): T {
+    if (typeof defaultValue === 'boolean') return (value === 'true') as T;
+    if (typeof defaultValue === 'number') return Number(value) as T;
+    return value as T;
   }
 
   private save(key: string, value: string | number | boolean): void {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(key, value.toString());
+    const stringValue = value.toString();
+    this.memoryStorage.set(key, stringValue);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(key, stringValue);
+      }
+    } catch {
+      this.memoryStorage.set(key, stringValue);
     }
   }
 }

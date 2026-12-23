@@ -29,7 +29,7 @@ import { AgentModeService } from '../../core/services/agent-mode';
   standalone: true,
   imports: [Dropdown],
   templateUrl: './settings.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './settings.scss',
 })
 export class SettingsComponent extends Base {

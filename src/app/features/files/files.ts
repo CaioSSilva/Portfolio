@@ -26,7 +26,7 @@ import { ProcessManager } from '../../core/services/process-manager';
   selector: 'app-files',
   standalone: true,
   imports: [CommonModule, FormsModule, FilesSidebar, FilesBreadcrumbs, FilesGrid, FilesList],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './files.html',
   styleUrl: './files.scss',
 })

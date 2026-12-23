@@ -20,7 +20,7 @@ import { InputCapabilityService } from '../../../core/services/input-capability'
   imports: [CommonModule],
   providers: [WindowService],
   templateUrl: './window.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './window.scss',
 })
 export class Window implements AfterViewInit {

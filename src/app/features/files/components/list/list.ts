@@ -8,7 +8,7 @@ import { InputCapabilityService } from '../../../../core/services/input-capabili
   selector: 'app-files-list',
   imports: [],
   templateUrl: './list.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './list.scss',
 })
 export class FilesList {

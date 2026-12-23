@@ -6,7 +6,7 @@ import { LanguageService } from '../../../core/services/language';
   selector: 'app-snap-pair-picker',
   standalone: true,
   templateUrl: './snap-pair-picker.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SnapPairPicker {
   readonly processManager = inject(ProcessManager);

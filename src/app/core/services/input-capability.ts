@@ -69,7 +69,10 @@ export class InputCapabilityService {
   };
 
   private readonly onPointerActivity = (event: PointerEvent): void => {
-    this.activeInput.set(event.pointerType === 'touch' ? 'touch' : 'mouse');
+    const nextInput: InputKind = event.pointerType === 'touch' ? 'touch' : 'mouse';
+    if (this.activeInput() !== nextInput) {
+      this.activeInput.set(nextInput);
+    }
   };
 
   private readonly onKeydown = (event: KeyboardEvent): void => {

@@ -6,7 +6,7 @@ import { LanguageService } from '../../../core/services/language';
 @Component({
   selector: 'app-shutdown',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shutdown.html',
 })
 export class Shutdown {

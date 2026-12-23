@@ -36,7 +36,9 @@ export class Sound {
 
       const buffer = await this.getAudioBuffer(soundName, ctx);
       this.createAndStartSource(buffer, ctx);
-    } catch {}
+    } catch {
+      this.bufferCache.delete(soundName);
+    }
   }
 
   private async getAudioBuffer(soundName: string, ctx: AudioContext): Promise<AudioBuffer> {

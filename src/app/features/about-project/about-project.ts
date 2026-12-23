@@ -24,7 +24,7 @@ type AboutAppEntry = {
   standalone: true,
   imports: [],
   templateUrl: './about-project.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './about-project.scss',
 })
 export class AboutProject extends Base {

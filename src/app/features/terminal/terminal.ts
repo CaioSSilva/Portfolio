@@ -30,7 +30,7 @@ import { FileSystem } from '../../core/services/file-system';
 @Component({
   selector: 'app-terminal',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './terminal.html',
   providers: [TerminalHistoryService],
 })

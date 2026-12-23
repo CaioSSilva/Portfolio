@@ -62,6 +62,8 @@ export class WindowService {
   private unregisterSnapHandler: (() => void) | null = null;
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.cleanup());
+
     effect(() => {
       const updated = this.processManager.processes().find((proc) => proc.id === this.process?.id);
       if (!updated) {
@@ -158,6 +160,14 @@ export class WindowService {
         }
       }
     });
+  }
+
+  private cleanup(): void {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.setBottomOverlap(false);
   }
 
   private assertInitialized(): void {

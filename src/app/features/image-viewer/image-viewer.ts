@@ -22,7 +22,7 @@ import { FileItem, IMAGE_EXTENSIONS } from '../../core/models/file';
   selector: 'app-image-viewer',
   standalone: true,
   imports: [DecimalPipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './image-viewer.html',
 })
 export class ImageViewer extends Base {

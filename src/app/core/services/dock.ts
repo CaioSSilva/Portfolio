@@ -21,11 +21,16 @@ export class DockService {
   readonly pinnedAppIds = signal<string[]>(this.loadPinnedIds());
   readonly forceShow = signal<boolean>(false);
 
+  private readonly fallbackPinnedIds: string[] = [...DOCK_DEFAULTS];
+
   constructor() {
     effect(() => {
       try {
         localStorage.setItem(DOCK_STORAGE_KEY, JSON.stringify(this.pinnedAppIds()));
-      } catch {}
+      } catch {
+        this.fallbackPinnedIds.length = 0;
+        this.fallbackPinnedIds.push(...this.pinnedAppIds());
+      }
     });
   }
 
@@ -38,7 +43,9 @@ export class DockService {
           return parsed;
         }
       }
-    } catch {}
+    } catch {
+      return [...this.fallbackPinnedIds];
+    }
     return DOCK_DEFAULTS;
   }
 

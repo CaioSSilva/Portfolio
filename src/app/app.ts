@@ -37,7 +37,7 @@ import { SnapPairPicker } from './shared/ui/snap-pair-picker/snap-pair-picker';
   selector: 'app-root',
   standalone: true,
   templateUrl: './app.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AppsGrid,
     Dock,
