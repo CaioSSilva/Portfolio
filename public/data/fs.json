@@ -496,16 +496,6 @@
             "children": [
               {
                 "id": "mus1",
-                "name": "Ready or Not - Bridgit Mendler.mp3",
-                "type": "file",
-                "icon": "fas fa-music",
-                "color": "#0077b6",
-                "size": 8336332,
-                "url": "/data/root/home/musics/Ready or Not - Bridgit Mendler.mp3",
-                "thumb": "/data/root/home/musics/covers/Ready or Not - Bridgit Mendler.jpg"
-              },
-              {
-                "id": "mus2",
                 "name": "I Can Do It With a Broken Heart - Taylor Swift.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
@@ -515,27 +505,27 @@
                 "thumb": "/data/root/home/musics/covers/I Can Do It With a Broken Heart - Taylor Swift.jpg"
               },
               {
-                "id": "mus3",
+                "id": "mus2",
                 "name": "Big Star - Kenny Chesney.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
                 "color": "#0077b6",
-                "size": 12328887,
+                "size": 5497054,
                 "url": "/data/root/home/musics/Big Star - Kenny Chesney.mp3",
                 "thumb": "/data/root/home/musics/covers/Big Star - Kenny Chesney.jpg"
               },
               {
-                "id": "mus4",
+                "id": "mus3",
                 "name": "Saúde - Rita Lee.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
                 "color": "#0077b6",
-                "size": 8221393,
+                "size": 6900976,
                 "url": "/data/root/home/musics/Saúde - Rita Lee.mp3",
                 "thumb": "/data/root/home/musics/covers/Saúde - Rita Lee.jpg"
               },
               {
-                "id": "mus5",
+                "id": "mus4",
                 "name": "Crazier - Taylor Swift.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
@@ -545,27 +535,27 @@
                 "thumb": "/data/root/home/musics/covers/Crazier - Taylor Swift.jpg"
               },
               {
-                "id": "mus6",
+                "id": "mus5",
                 "name": "Our Song - Taylor Swift.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
                 "color": "#0077b6",
-                "size": 11605817,
+                "size": 4760861,
                 "url": "/data/root/home/musics/Our Song - Taylor Swift.mp3",
                 "thumb": "/data/root/home/musics/covers/Our Song - Taylor Swift.jpg"
               },
               {
-                "id": "mus7",
+                "id": "mus6",
                 "name": "Sangue latino - Ney Matogrosso.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
                 "color": "#0077b6",
-                "size": 8688462,
+                "size": 3490881,
                 "url": "/data/root/home/musics/Sangue latino - Ney Matogrosso.mp3",
                 "thumb": "/data/root/home/musics/covers/Sangue latino - Ney Matogrosso.jpg"
               },
               {
-                "id": "mus8",
+                "id": "mus7",
                 "name": "Mastermind - Taylor Swift.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
@@ -575,7 +565,7 @@
                 "thumb": "/data/root/home/musics/covers/Mastermind - Taylor Swift.jpg"
               },
               {
-                "id": "mus9",
+                "id": "mus8",
                 "name": "The Alcott - The National.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
@@ -585,7 +575,7 @@
                 "thumb": "/data/root/home/musics/covers/The Alcott - The National.jpg"
               },
               {
-                "id": "mus10",
+                "id": "mus9",
                 "name": "Cure For Me - AURORA.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
@@ -595,7 +585,7 @@
                 "thumb": "/data/root/home/musics/covers/Cure For Me - AURORA.jpg"
               },
               {
-                "id": "mus11",
+                "id": "mus10",
                 "name": "Do You Feel - AURORA.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
@@ -605,7 +595,7 @@
                 "thumb": "/data/root/home/musics/covers/Do You Feel - AURORA.jpg"
               },
               {
-                "id": "mus12",
+                "id": "mus11",
                 "name": "To Be Alright - AURORA.mp3",
                 "type": "file",
                 "icon": "fas fa-music",
@@ -613,6 +603,26 @@
                 "size": 9806367,
                 "url": "/data/root/home/musics/To Be Alright - AURORA.mp3",
                 "thumb": "/data/root/home/musics/covers/To Be Alright - AURORA.jpg"
+              },
+              {
+                "id": "mus12",
+                "name": "Hard - Hayley Williams.mp3",
+                "type": "file",
+                "icon": "fas fa-music",
+                "color": "#0077b6",
+                "size": 4334791,
+                "url": "/data/root/home/musics/Hard - Hayley Williams.mp3",
+                "thumb": "/data/root/home/musics/covers/Hard - Hayley Williams.jpg"
+              },
+              {
+                "id": "mus13",
+                "name": "Kill Me - Hayley Williams.mp3",
+                "type": "file",
+                "icon": "fas fa-music",
+                "color": "#0077b6",
+                "size": 4018814,
+                "url": "/data/root/home/musics/Kill Me - Hayley Williams.mp3",
+                "thumb": "/data/root/home/musics/covers/Kill Me - Hayley Williams.jpg"
               }
             ]
           }
