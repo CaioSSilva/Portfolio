@@ -22,7 +22,7 @@
 - **Acessibilidade**: foco visível, papéis e rótulos ARIA em dock, barra superior, janelas, Arquivos, visualizadores, Configurações, notificações e overlays, e navegação por Tab no Terminal
 - **Fonte única das informações do sistema**: o `SystemInfoService` monta o SO e o kernel (`APP_VERSION`), e Configurações → Sobre, `about` e `neofetch` no Terminal mostram os mesmos dados do `SystemInfo`. O navegador é detectado pelo user agent (Chrome não aparece mais como Safari), a arquitetura usa `userAgentData` no Chromium (`arm64` / `x86_64`), a RAM aparece aproximada (`≈ N GB`) porque os navegadores arredondam `deviceMemory`, e Idioma mostra o idioma do Cai_OS
 - **Correção em dev**: o service worker não fica mais ativo em desenvolvimento (servia chunks antigos e causava erros 404 em `chunk-*.js`)
-- **Testes**: 1045 testes aprovados em 77 arquivos (`ng test`)
+- **Testes**: 1046 testes aprovados em 77 arquivos (`ng test`)
 
 <details>
 <summary>Versão anterior — 3.4.0</summary>
@@ -739,7 +739,7 @@ public/
 | `npm test` | Executa `ng test` pelo unit-test builder do Angular |
 | `npm run watch` | Build incremental de desenvolvimento |
 
-**Última validação:** 1045 testes passaram em 77 arquivos de teste.
+**Última validação:** 1046 testes passaram em 77 arquivos de teste.
 
 ### Instalação e execução local
 

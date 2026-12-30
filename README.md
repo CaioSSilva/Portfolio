@@ -43,7 +43,7 @@ Cai_OS is not a traditional portfolio page — it is a fully functional simulate
 - **Accessibility**: visible focus ring, ARIA roles and labels across the dock, top bar, windows, Files, viewers, Settings, notifications and overlays, and Tab navigation inside the Terminal
 - **Single source for system info**: `SystemInfoService` builds the OS and kernel (`APP_VERSION`) strings, and Settings → About, `about` and `neofetch` in the Terminal show the same `SystemInfo` data. Browser name is detected from the user agent (no more Chrome shown as Safari), architecture uses `userAgentData` on Chromium (`arm64` / `x86_64`), RAM is shown as approximate (`≈ N GB`) because browsers round `deviceMemory`, and Language shows the Cai_OS language
 - **Dev fix**: the service worker is no longer active in development (it served stale chunks and caused `chunk-*.js` 404 errors)
-- **Test suite**: 1045 passing tests across 77 files (`ng test`)
+- **Test suite**: 1046 passing tests across 77 files (`ng test`)
 
 <details>
 <summary>Previous release — v3.4.0</summary>
@@ -1093,7 +1093,7 @@ Both `environment.ts` and `environment.development.ts` are git-ignored. Never co
 npm test
 ```
 
-> Last validated: 1045 tests passed across 77 files. Run `npm test` to rerun the suite.
+> Last validated: 1046 tests passed across 77 files. Run `npm test` to rerun the suite.
 
 ---
 

@@ -184,6 +184,19 @@ describe('TerminalCommands', () => {
     expect(result.newPath).toBe('photos');
   });
 
+  it('should translate neofetch, about, theme and whoami labels to Portuguese', async () => {
+    TestBed.inject(LanguageService).setLanguage('pt');
+    const neofetch = await service.execute('neofetch', 'home');
+    expect(neofetch.output).toContain('SO:');
+    expect(neofetch.output).toContain('Memória:');
+    expect(neofetch.output).toContain('Resolução:');
+    expect(neofetch.output).not.toContain('Memory:');
+    const theme = await service.execute('theme', 'home');
+    expect(theme.output).toContain('Tema:');
+    const whoami = await service.execute('whoami', 'home');
+    expect(whoami.output).toContain('Desenvolvedor Frontend');
+  });
+
   it('should return not found for unknown command', async () => {
     const result = await service.execute('nonexistentcmd', 'home');
     expect(result.output).toContain('nonexistentcmd');

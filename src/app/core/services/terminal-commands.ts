@@ -145,7 +145,11 @@ export class TerminalCommands {
   private handleTheme(): CommandResult {
     this.theme.toggle();
     const modeKey = this.theme.isDarkMode() ? 'dark' : 'light';
-    return { output: `Theme: ${this.lang.t().settings.appearance[modeKey]}`, action: 'NONE' };
+    const { terminal, settings } = this.lang.t();
+    return {
+      output: `${terminal.system.theme}: ${settings.appearance[modeKey]}`,
+      action: 'NONE',
+    };
   }
 
   private handleClear(): CommandResult {
@@ -162,7 +166,7 @@ export class TerminalCommands {
     const output = [
       `┌──────────────────────────────────────────`,
       `│  ${terminal.whoami.name}: Caio Souza Silva`,
-      `│  ${terminal.whoami.role}: Frontend Developer`,
+      `│  ${terminal.whoami.role}: ${terminal.whoami.roleValue}`,
       `│  ${terminal.whoami.stack}: Angular`,
       `│  ${terminal.whoami.location}: ${terminal.location}`,
     ].join('\n');
@@ -179,16 +183,17 @@ export class TerminalCommands {
       '   .\\ooooo\\.',
     ];
     const system = this.systemInfo.info;
+    const labels = this.lang.t().terminal.system;
     const info = [
       'user@caios',
       '----------',
-      `OS: ${system.os}`,
-      `Kernel: ${system.kernel}`,
-      'Shell: Terminal',
-      'WM: VWE_UI',
-      `CPU: ${system.cpu}`,
-      `Memory: ${system.ram}`,
-      `Resolution: ${system.resolution}`,
+      `${labels.os}: ${system.os}`,
+      `${labels.kernel}: ${system.kernel}`,
+      `${labels.shell}: Terminal`,
+      `${labels.wm}: VWE_UI`,
+      `${labels.cpu}: ${system.cpu}`,
+      `${labels.memory}: ${system.ram}`,
+      `${labels.resolution}: ${system.resolution}`,
     ];
     const output = Array.from({ length: Math.max(logo.length, info.length) }, (_, index) =>
       `${(logo[index] ?? '').padEnd(16)} ${info[index] ?? ''}`.trimEnd(),
@@ -198,6 +203,6 @@ export class TerminalCommands {
 
   private handleAbout(): CommandResult {
     const { os, kernel } = this.systemInfo.info;
-    return { output: `${os}\nKernel: ${kernel}`, action: 'NONE' };
+    return { output: `${os}\n${this.lang.t().terminal.system.kernel}: ${kernel}`, action: 'NONE' };
   }
 }
