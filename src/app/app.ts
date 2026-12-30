@@ -77,6 +77,7 @@ export class App {
   constructor() {
     effect(() => this.shortcutService.enabled.set(this.systemReady()));
     effect(() => this.handleSystemReady());
+    effect(() => this.openAboutOnSystemReady());
     effect(() => this.handleWallpaperVideo());
   }
 
@@ -103,6 +104,10 @@ export class App {
     if (this.settingsService.tipsEnabled()) {
       this.tipsService.startRandomTips();
     }
+  }
+
+  private openAboutOnSystemReady(): void {
+    if (!this.systemReady()) return;
     const aboutApp = untracked(() => this.apps.appsRegistry().about);
     if (aboutApp) {
       timer(1000)
