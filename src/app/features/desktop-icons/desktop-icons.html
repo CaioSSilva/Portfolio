@@ -8,7 +8,7 @@
       (contextmenu)="appsService.onRightClickApp($event, item.id)"
       [attr.data-context-menu-app-id]="item.id"
       [attr.aria-label]="item.name"
-      class="group h-fit cursor-pointer flex flex-col items-center justify-center rounded-lg p-2 outline-none transition-all duration-150 hover:bg-gnome-text/[0.1] focus:bg-gnome-blue/30 focus:ring-1 focus:ring-gnome-blue/50"
+      class="group h-fit cursor-pointer flex flex-col items-center justify-center rounded-lg p-2 focus-visible:outline-none transition-all duration-150 hover:bg-gnome-text/[0.1] focus:bg-gnome-blue/30 focus-visible:ring-2 focus-visible:ring-gnome-blue"
     >
       <div
         class="mb-1 flex items-center justify-center rounded-2xl text-2xl text-white shadow-sm transition-transform group-active:scale-90"

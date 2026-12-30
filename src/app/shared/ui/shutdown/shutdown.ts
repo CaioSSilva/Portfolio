@@ -1,4 +1,14 @@
-import { Component, DestroyRef, inject, output, ChangeDetectionStrategy } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  inject,
+  output,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { timer } from 'rxjs';
 import { LanguageService } from '../../../core/services/language';
@@ -13,6 +23,17 @@ export class Shutdown {
   private readonly destroyRef = inject(DestroyRef);
   readonly lang = inject(LanguageService);
   readonly shutdown = output<boolean>();
+  private readonly cancelButton = viewChild<ElementRef<HTMLButtonElement>>('cancelButton');
+
+  constructor() {
+    afterNextRender(() => this.cancelButton()?.nativeElement.focus());
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscapeKey(event: Event): void {
+    event.preventDefault();
+    this.cancelShutdown();
+  }
 
   cancelShutdown(): void {
     this.shutdown.emit(false);

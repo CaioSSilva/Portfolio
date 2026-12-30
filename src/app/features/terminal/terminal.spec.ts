@@ -253,18 +253,25 @@ describe('Terminal', () => {
     expect(blurSpy).toHaveBeenCalled();
   });
 
-  it('should list all available commands when Tab is pressed on empty input', async () => {
-    autocompleteSpy.getCommandNames.mockReturnValue(['help', 'ls', 'clear']);
+  it('should not prevent default on Tab when terminal input is empty', () => {
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     input.value = '';
 
     const event = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
-    const preventDefaultSpy = vi.spyOn(event, 'preventDefault');
-
     component.handleKeydown(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(autocompleteSpy.getCommandNames).not.toHaveBeenCalled();
+  });
+
+  it('should list all available commands when touch Tab key is pressed on empty input', async () => {
+    autocompleteSpy.getCommandNames.mockReturnValue(['help', 'ls', 'clear']);
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    input.value = '';
+
+    component.onTouchKey({ label: 'Tab', key: 'Tab', action: 'key' });
     await fixture.whenStable();
 
-    expect(preventDefaultSpy).toHaveBeenCalled();
     expect(component.history().length).toBe(1);
     expect(component.history()[0].output).toContain('help  ls  clear');
   });
@@ -283,5 +290,22 @@ describe('Terminal', () => {
 
     expect(component.history().length).toBe(1);
     expect(component.history()[0].output).toContain('Documents/  Downloads/');
+  });
+
+  it('should not prevent default on Shift+Tab so keyboard navigation can exit the input', () => {
+    const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, cancelable: true });
+    component.handleKeydown(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(autocompleteSpy.getCommandNames).not.toHaveBeenCalled();
+  });
+
+  it('should blur terminal input when Escape is pressed', () => {
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const blurSpy = vi.spyOn(input, 'blur');
+
+    component.handleKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+    expect(blurSpy).toHaveBeenCalled();
   });
 });

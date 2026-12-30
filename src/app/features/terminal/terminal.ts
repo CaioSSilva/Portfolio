@@ -142,8 +142,12 @@ export class Terminal extends Base {
   handleKeydown(event: KeyboardEvent): void {
     const actions: Record<string, () => void> = {
       Tab: () => {
+        if (event.shiftKey || !this.termInput().nativeElement.value.trim()) return;
         event.preventDefault();
         this.applyFirstSuggestion();
+      },
+      Escape: () => {
+        this.termInput().nativeElement.blur();
       },
       ArrowUp: () => {
         event.preventDefault();

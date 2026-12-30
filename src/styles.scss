@@ -135,6 +135,11 @@ body {
   border-radius: 9999px;
   outline: none;
 
+  &:focus-visible {
+    outline: 2px solid var(--color-gnome-blue);
+    outline-offset: 4px;
+  }
+
   &::-webkit-slider-thumb {
     appearance: none;
     width: 12px;

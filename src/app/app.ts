@@ -75,7 +75,7 @@ export class App {
   private readonly videoPlayer = viewChild<ElementRef<HTMLVideoElement>>('bgVideo');
 
   constructor() {
-    effect(() => this.shortcutService.enabled.set(this.systemReady() && !this.isShuttingDown()));
+    effect(() => this.shortcutService.enabled.set(this.systemReady()));
     effect(() => this.handleSystemReady());
     effect(() => this.handleWallpaperVideo());
   }

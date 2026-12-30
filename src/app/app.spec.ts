@@ -137,6 +137,20 @@ describe('App', () => {
     expect(fixture.componentInstance.isShuttingDown()).toBe(false);
   });
 
+  it('marks background container inert while shutdown overlay is open', () => {
+    const fixture = setup();
+    fixture.componentInstance.systemReady.set(true);
+    fixture.componentInstance.isShuttingDown.set(true);
+    fixture.detectChanges();
+
+    const container = fixture.nativeElement.querySelector('[style*="100dvh"]') as HTMLElement;
+    expect(container.hasAttribute('inert')).toBe(true);
+
+    fixture.componentInstance.isShuttingDown.set(false);
+    fixture.detectChanges();
+    expect(container.hasAttribute('inert')).toBe(false);
+  });
+
   it('isAnimated returns false for non-video wallpaper', () => {
     settingsMock.wallpaper.set('mountains.jpg');
     const fixture = setup();

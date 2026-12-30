@@ -88,9 +88,9 @@ export const pt = {
       appSwitcher: {
         tag: 'Multitasking',
         title: 'App Switcher',
-        desc_part1: 'Navegação rápida entre processos. Utilizando o atalho',
+        desc_part1: 'Navegação rápida entre processos. Use',
         desc_part2:
-          'você acessa uma interface de troca rápida que sobrepõe o sistema, permitindo alternar o foco entre janelas ativas com agilidade e fluidez.',
+          'para alternar janelas, Super para a grade de apps, Super + D (ou Ctrl + Alt + D) para mostrar o desktop, Alt + F4 para fechar a janela ativa e Tab / Esc para navegar pelo teclado.',
       },
       notifications: {
         tag: 'Sistema',

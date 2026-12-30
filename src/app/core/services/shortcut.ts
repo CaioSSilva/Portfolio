@@ -18,7 +18,6 @@ const OVERLAY_SELECTORS = [
   'app-window-switcher [role="dialog"]',
   'app-apps-grid [role="dialog"]',
   'app-mobile-overview [role="dialog"]',
-  'app-notification-center [role="dialog"]',
 ];
 
 @Injectable({ providedIn: 'root' })
@@ -53,6 +52,11 @@ export class ShortcutService {
 
   handleKeyDown(event: KeyboardEvent): void {
     if (!this.enabled()) return;
+    if (this.isShutdownDialogOpen()) {
+      this.isSuperPressedAlone = false;
+      this.handleTabFocusTrap(event);
+      return;
+    }
     if (this.trackMetaKeyDown(event)) return;
 
     this.isSuperPressedAlone = false;
@@ -70,7 +74,7 @@ export class ShortcutService {
   }
 
   handleKeyUp(event: KeyboardEvent): void {
-    if (!this.enabled()) {
+    if (!this.enabled() || this.isShutdownDialogOpen()) {
       this.isSuperPressedAlone = false;
       return;
     }
@@ -216,6 +220,10 @@ export class ShortcutService {
     const nextElement = this.resolveNextTabElement(focusables, overlay, event.shiftKey);
     nextElement.focus();
     return true;
+  }
+
+  private isShutdownDialogOpen(): boolean {
+    return typeof document !== 'undefined' && Boolean(document.querySelector('app-shutdown [role="dialog"]'));
   }
 
   private getOpenOverlay(): HTMLElement | null {

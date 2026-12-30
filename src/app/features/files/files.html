@@ -74,7 +74,7 @@
           [disabled]="pathIds().length <= 1"
           [title]="lang.t().files.back"
           [attr.aria-label]="lang.t().files.back"
-          class="flex-none cursor-pointer w-7 h-7 rounded flex items-center justify-center hover:bg-black/5 disabled:opacity-20 transition-opacity outline-none touch-manipulation"
+          class="flex-none cursor-pointer w-7 h-7 rounded flex items-center justify-center hover:bg-black/5 disabled:opacity-20 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue touch-manipulation"
         >
           <i class="fas fa-chevron-left text-xs"></i>
         </button>
@@ -117,7 +117,7 @@
             [class.text-gnome-blue]="viewMode() === 'grid'"
             [title]="lang.t().files.gridView"
             [attr.aria-label]="lang.t().files.gridView"
-            class="w-8 h-7 cursor-pointer flex justify-center items-center bg-gnome-surface hover:bg-black/5 border-r border-gnome-border outline-none touch-manipulation"
+            class="w-8 h-7 cursor-pointer flex justify-center items-center bg-gnome-surface hover:bg-black/5 border-r border-gnome-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gnome-blue focus-visible:relative focus-visible:z-10 touch-manipulation"
           >
             <i class="fas fa-th-large text-[10px]"></i>
           </button>
@@ -127,7 +127,7 @@
             [class.text-gnome-blue]="viewMode() === 'list'"
             [title]="lang.t().files.listView"
             [attr.aria-label]="lang.t().files.listView"
-            class="w-8 cursor-pointer h-7 flex justify-center items-center bg-gnome-surface hover:bg-black/5 outline-none touch-manipulation"
+            class="w-8 cursor-pointer h-7 flex justify-center items-center bg-gnome-surface hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gnome-blue focus-visible:relative focus-visible:z-10 touch-manipulation"
           >
             <i class="fas fa-list text-[10px]"></i>
           </button>

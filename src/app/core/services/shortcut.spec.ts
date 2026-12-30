@@ -202,6 +202,57 @@ describe('ShortcutService', () => {
     }
   });
 
+  it('traps Tab inside shutdown dialog and blocks global shortcuts while it is open', () => {
+    const shutdown = document.createElement('app-shutdown');
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    const cancelBtn = document.createElement('button');
+    const powerBtn = document.createElement('button');
+    dialog.append(cancelBtn, powerBtn);
+    shutdown.append(dialog);
+
+    const desktopBtn = document.createElement('button');
+    document.body.append(shutdown, desktopBtn);
+
+    try {
+      cancelBtn.focus();
+      service.handleKeyDown(new KeyboardEvent('keydown', { key: 'Tab', cancelable: true }));
+      expect(document.activeElement).toBe(powerBtn);
+
+      service.handleKeyDown(new KeyboardEvent('keydown', { key: 'Tab', cancelable: true }));
+      expect(document.activeElement).toBe(cancelBtn);
+
+      service.handleKeyDown(
+        new KeyboardEvent('keydown', { key: 'd', metaKey: true, cancelable: true }),
+      );
+      expect(processManagerMock.toggleShowDesktop).not.toHaveBeenCalled();
+    } finally {
+      shutdown.remove();
+      desktopBtn.remove();
+    }
+  });
+
+  it('does not trap Tab inside notification center dialog', () => {
+    const notificationCenter = document.createElement('app-notification-center');
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    const clearBtn = document.createElement('button');
+    dialog.append(clearBtn);
+    notificationCenter.append(dialog);
+
+    const dockBtn = document.createElement('button');
+    document.body.append(notificationCenter, dockBtn);
+
+    try {
+      clearBtn.focus();
+      service.handleKeyDown(new KeyboardEvent('keydown', { key: 'Tab', cancelable: true }));
+      expect(document.activeElement).toBe(dockBtn);
+    } finally {
+      notificationCenter.remove();
+      dockBtn.remove();
+    }
+  });
+
   it('does not override Tab when already defaultPrevented', () => {
     const activeWindow = document.createElement('div');
     activeWindow.setAttribute('data-process-id', 'win-1');

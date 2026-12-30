@@ -35,6 +35,20 @@ describe('Shutdown', () => {
     expect(emitted).toBe(false);
   });
 
+  it('dismisses shutdown overlay when Escape is pressed', () => {
+    let emitted: boolean | undefined;
+    outputToObservable(component.shutdown).subscribe((v) => (emitted = v));
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+
+    expect(emitted).toBe(false);
+  });
+
+  it('focuses the cancel button when opened', () => {
+    const cancelBtn = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    expect(document.activeElement).toBe(cancelBtn);
+  });
+
   it('restart calls window.location.reload', () => {
     const reloadMock = vi.fn();
     const locationSave = window.location;

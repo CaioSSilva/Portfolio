@@ -5,7 +5,11 @@
     <app-shutdown (shutdown)="isShuttingDown.set($event)"></app-shutdown>
   }
 
-  <div class="relative w-screen overflow-hidden bg-gnome-bg" style="height: 100dvh">
+  <div
+    class="relative w-screen overflow-hidden bg-gnome-bg"
+    style="height: 100dvh"
+    [attr.inert]="isShuttingDown() ? '' : null"
+  >
     <div class="absolute inset-0 z-0">
       @if (isAnimated()) {
         <video

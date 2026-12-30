@@ -88,9 +88,9 @@ export const en = {
       appSwitcher: {
         tag: 'Multitasking',
         title: 'App Switcher',
-        desc_part1: 'Quick navigation between processes. Using the',
+        desc_part1: 'Quick navigation between processes. Use',
         desc_part2:
-          'shortcut, you access a quick toggle interface that overlays the system, allowing you to switch focus between active windows with speed and fluidity.',
+          'to switch active windows, Super for the app grid, Super + D (or Ctrl + Alt + D) to show the desktop, Alt + F4 to close the active window, and Tab / Esc for keyboard navigation.',
       },
       notifications: {
         tag: 'System',

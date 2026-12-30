@@ -1,4 +1,11 @@
-import { Component, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  HostListener,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
 import { NotificationService } from '../../core/services/notification';
@@ -27,6 +34,13 @@ export class NotificationCenter {
 
   constructor() {
     this.initClock();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.notifications.isPanelOpen()) {
+      this.notifications.isPanelOpen.set(false);
+    }
   }
 
   private initClock(): void {

@@ -33,7 +33,7 @@
           [attr.aria-selected]="value() === option.value"
           (click)="select(option)"
           (keydown)="onOptionKeydown($event, option.value)"
-          class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm text-gnome-text transition-colors hover:bg-gnome-header focus-visible:bg-gnome-header focus-visible:outline-none cursor-pointer"
+          class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm text-gnome-text transition-colors hover:bg-gnome-header focus-visible:bg-gnome-header focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gnome-blue cursor-pointer"
           [class.bg-gnome-blue/10]="value() === option.value"
           [class.text-gnome-blue]="value() === option.value"
         >
