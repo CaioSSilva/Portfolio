@@ -223,13 +223,18 @@
       }
 
       <section
-        class="flex flex-col @min-[600px]:flex-row items-center gap-8 animate-in fade-in slide-in-from-bottom-8 duration-700"
+        class="flex items-center animate-in fade-in slide-in-from-bottom-8 duration-700"
+        [class]="
+          screen.isMobile()
+            ? 'flex-col-reverse @min-[600px]:flex-row gap-8'
+            : 'flex-col @min-[600px]:flex-row gap-8'
+        "
       >
         <div
           class="relative group overflow-hidden rounded-2xl border border-gnome-border bg-black/20 shadow-xl"
           [class]="
             screen.isMobile()
-              ? 'aspect-[1080/2020] w-full max-w-[260px]'
+              ? 'aspect-[1080/2020] w-full max-w-[260px] shrink-0'
               : 'aspect-video w-full @min-[600px]:w-[60%]'
           "
         >
@@ -267,13 +272,18 @@
       </section>
 
       <section
-        class="flex flex-col @min-[600px]:flex-row-reverse items-center gap-8 animate-in fade-in slide-in-from-bottom-8 duration-700"
+        class="flex items-center animate-in fade-in slide-in-from-bottom-8 duration-700"
+        [class]="
+          screen.isMobile()
+            ? 'flex-col-reverse @min-[600px]:flex-row-reverse gap-8'
+            : 'flex-col @min-[600px]:flex-row-reverse gap-8'
+        "
       >
         <div
           class="relative group overflow-hidden rounded-2xl border border-gnome-border bg-black/20 shadow-xl"
           [class]="
             screen.isMobile()
-              ? 'aspect-[1080/2020] w-full max-w-[260px]'
+              ? 'aspect-[1080/2020] w-full max-w-[260px] shrink-0'
               : 'aspect-video w-full @min-[600px]:w-[60%]'
           "
         >
@@ -346,13 +356,18 @@
       }
 
       <section
-        class="flex flex-col @min-[600px]:flex-row-reverse items-center gap-8 animate-in fade-in slide-in-from-bottom-8 duration-700"
+        class="flex items-center animate-in fade-in slide-in-from-bottom-8 duration-700"
+        [class]="
+          screen.isMobile()
+            ? 'flex-col-reverse @min-[600px]:flex-row gap-8'
+            : 'flex-col @min-[600px]:flex-row-reverse gap-8'
+        "
       >
         <div
           class="relative group overflow-hidden rounded-2xl border border-gnome-border bg-black/20 shadow-xl"
           [class]="
             screen.isMobile()
-              ? 'aspect-[1080/2020] w-full max-w-[260px]'
+              ? 'aspect-[1080/2020] w-full max-w-[260px] shrink-0'
               : 'aspect-video w-full @min-[600px]:w-[60%]'
           "
         >
