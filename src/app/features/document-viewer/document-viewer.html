@@ -124,6 +124,8 @@
         <input
           #searchInput
           type="text"
+          id="document-search-input"
+          name="documentSearch"
           [value]="searchQuery()"
           (input)="onSearchInput($event)"
           (keydown.enter)="navigateMatch(1)"

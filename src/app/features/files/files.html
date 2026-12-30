@@ -92,6 +92,8 @@
             ></i>
             <input
               type="text"
+              id="files-search-input"
+              name="search"
               [ngModel]="searchQuery()"
               (ngModelChange)="searchQuery.set($event)"
               [placeholder]="lang.t().files.searchPlaceholder"
@@ -141,6 +143,8 @@
             ></i>
             <input
               type="text"
+              id="files-search-narrow-input"
+              name="searchNarrow"
               [ngModel]="searchQuery()"
               (ngModelChange)="searchQuery.set($event)"
               [placeholder]="lang.t().files.searchPlaceholder"
@@ -201,6 +205,8 @@
             <i class="fas fa-minus text-[8px] text-gnome-text-secondary opacity-40"></i>
             <input
               type="range"
+              id="files-grid-size"
+              name="gridSize"
               min="80"
               max="300"
               step="10"

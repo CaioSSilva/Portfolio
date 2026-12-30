@@ -204,6 +204,8 @@
             <div class="mb-2">
               <input
                 type="range"
+                id="music-seek-slider"
+                name="seek"
                 aria-label="Seek"
                 [min]="0"
                 [max]="player.duration()"
@@ -292,6 +294,8 @@
               </button>
               <input
                 type="range"
+                id="music-volume-slider"
+                name="volume"
                 aria-label="Volume"
                 min="0"
                 max="1"

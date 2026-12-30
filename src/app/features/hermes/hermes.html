@@ -169,6 +169,8 @@
         <i class="fas fa-image text-lg @sm:text-xl" [class.text-[#00916E]]="selectedFile()"></i>
         <input
           type="file"
+          id="hermes-file-input"
+          name="attachment"
           class="hidden"
           aria-label="Attach image"
           (change)="onFileSelected($event)"
@@ -178,6 +180,8 @@
 
       <input
         type="text"
+        id="hermes-message-input"
+        name="message"
         [(ngModel)]="userInput"
         (keyup.enter)="handleSendMessage()"
         [placeholder]="lang.t().hermes.ask"

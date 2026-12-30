@@ -270,6 +270,8 @@
                 <div class="flex items-center gap-3 shrink-0">
                   <input
                     type="range"
+                    id="settings-dock-size"
+                    name="dockSize"
                     [attr.aria-label]="lang.t().settings.desktop.iconSize"
                     min="28"
                     max="64"
@@ -314,6 +316,8 @@
                 <div class="flex w-40 items-center gap-3 shrink-0">
                   <input
                     type="range"
+                    id="settings-snap-edge-size"
+                    name="snapEdgeSize"
                     min="16"
                     max="64"
                     step="4"
@@ -515,6 +519,8 @@
               <div class="flex items-center gap-3 shrink-0">
                 <input
                   type="range"
+                  id="settings-desktop-size"
+                  name="desktopSize"
                   [attr.aria-label]="lang.t().settings.desktop.iconSize"
                   min="32"
                   max="80"
