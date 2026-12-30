@@ -136,6 +136,20 @@ describe('Dock', () => {
     expect(dockElement.classList.contains('translate-y-[150%]')).toBe(true);
   });
 
+  it('keeps the dock visible while the apps grid is open', () => {
+    fixture.detectChanges();
+    const dockElement = fixture.nativeElement.querySelector('[data-dock-area]') as HTMLElement;
+    expect(dockElement.classList.contains('translate-y-[150%]')).toBe(true);
+
+    appsMock.isAppsGridOpen.set(true);
+    fixture.detectChanges();
+    expect(dockElement.classList.contains('translate-y-[150%]')).toBe(false);
+
+    appsMock.isAppsGridOpen.set(false);
+    fixture.detectChanges();
+    expect(dockElement.classList.contains('translate-y-[150%]')).toBe(true);
+  });
+
   it('marks a long-press context menu as originating from the dock', () => {
     vi.useFakeTimers();
     const event = new Event('touchstart');
