@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SystemInfoService } from './system-info';
+import { APP_VERSION } from '../version';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TerminalCommands } from './terminal-commands';
@@ -107,7 +108,7 @@ describe('TerminalCommands', () => {
     const result = await service.execute('neofetch', 'home');
     expect(result.action).toBe('NONE');
     expect(result.output).toContain('Cai_OS');
-    expect(result.output).toContain('Kernel: Linux');
+    expect(result.output).toContain(`Kernel: ${APP_VERSION}`);
     expect(result.output).toContain('Resolution:');
   });
 

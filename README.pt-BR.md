@@ -20,8 +20,9 @@
 - **Atalhos globais**: `Ctrl` + `` ` `` (`Shift` inverte) alterna entre janelas e confirma ao soltar o `Ctrl`; tocar `Super` sozinha abre/fecha a grade de apps; `Super` + `D` ou `Ctrl` + `Alt` + `D` mostra a área de trabalho; `Alt` + `F4` fecha a janela ativa; `Esc` dispensa o seletor de janela adjacente ou o seletor de janelas
 - **Navegação por teclado**: `Tab` / `Shift` + `Tab` fica preso no overlay aberto mais acima (diálogo de desligar, menu de contexto, seletor de janela adjacente, seletor de janelas, grade de apps, visão geral mobile) e, sem overlay, permanece no desktop e na janela ativa
 - **Acessibilidade**: foco visível, papéis e rótulos ARIA em dock, barra superior, janelas, Arquivos, visualizadores, Configurações, notificações e overlays, e navegação por Tab no Terminal
-- **Fonte única das informações do sistema**: o `SystemInfoService` monta o texto do SO a partir de `APP_VERSION`, e Configurações → Sobre (SO, kernel, arquitetura, idioma, navegador), `about` e `neofetch` no Terminal passam a mostrar os mesmos dados do `SystemInfo`
-- **Testes**: 1037 testes aprovados em 77 arquivos (`ng test`)
+- **Fonte única das informações do sistema**: o `SystemInfoService` monta o SO e o kernel (`APP_VERSION`), e Configurações → Sobre, `about` e `neofetch` no Terminal mostram os mesmos dados do `SystemInfo`. O navegador é detectado pelo user agent (Chrome não aparece mais como Safari), a arquitetura usa `userAgentData` no Chromium (`arm64` / `x86_64`), a RAM aparece aproximada (`≈ N GB`) porque os navegadores arredondam `deviceMemory`, e Idioma mostra o idioma do Cai_OS
+- **Correção em dev**: o service worker não fica mais ativo em desenvolvimento (servia chunks antigos e causava erros 404 em `chunk-*.js`)
+- **Testes**: 1045 testes aprovados em 77 arquivos (`ng test`)
 
 <details>
 <summary>Versão anterior — 3.4.0</summary>
@@ -738,7 +739,7 @@ public/
 | `npm test` | Executa `ng test` pelo unit-test builder do Angular |
 | `npm run watch` | Build incremental de desenvolvimento |
 
-**Última validação:** 1037 testes passaram em 77 arquivos de teste.
+**Última validação:** 1045 testes passaram em 77 arquivos de teste.
 
 ### Instalação e execução local
 

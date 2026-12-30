@@ -7,6 +7,7 @@ import { LanguageService } from './language';
 import { signal } from '@angular/core';
 import { Process } from '../models/process';
 import { SystemInfo } from '../models/setting';
+import { APP_VERSION } from '../version';
 
 describe('HermesInfoActionsService', () => {
   let service: HermesInfoActionsService;
@@ -19,8 +20,8 @@ describe('HermesInfoActionsService', () => {
     processManagerSpy = { processes: signal<Process[]>([]) };
     systemInfoSpy = {
       info: {
-        os: 'Cai_OS 2.0.1',
-        kernel: 'Linux 6.8.0',
+        os: `Cai_OS ${APP_VERSION}`,
+        kernel: APP_VERSION,
         arch: 'x86_64',
         cpu: 4,
         ram: '8 GB',
@@ -69,7 +70,7 @@ describe('HermesInfoActionsService', () => {
       );
       const call = notificationSpy.show.mock.calls[0][0];
       expect(call.message).toContain('Active processes: 2');
-      expect(call.message).toContain('Cai_OS 2.0.1');
+      expect(call.message).toContain(`Cai_OS ${APP_VERSION}`);
     });
 
     it('uses Portuguese label when lang is pt', () => {
