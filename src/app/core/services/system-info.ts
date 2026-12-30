@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ScreenService } from './screen';
 import { SystemInfo } from '../models/setting';
+import { APP_VERSION } from '../version';
 
 export type { SystemInfo };
 
@@ -9,7 +10,7 @@ export class SystemInfoService {
   private readonly screen = inject(ScreenService);
 
   readonly info: SystemInfo = {
-    os: 'Cai_OS 3.4.0',
+    os: `Cai_OS ${APP_VERSION}`,
     kernel: 'Linux 6.8.0-generic (WebAssembly Runtime)',
     arch: typeof navigator !== 'undefined' ? navigator.platform : 'x86_64',
     cpu:

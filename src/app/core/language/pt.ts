@@ -278,6 +278,10 @@ export const pt = {
       virtualEngine: 'Virtual Web Engine',
       vweUI: 'VWE UI',
       version: 'Versão',
+      kernel: 'Kernel',
+      architecture: 'Arquitetura',
+      language: 'Idioma',
+      browser: 'Navegador',
       description:
         'Um sistema operacional web construído com Angular 22, inspirado na elegância do GNOME Desktop Environment.',
 

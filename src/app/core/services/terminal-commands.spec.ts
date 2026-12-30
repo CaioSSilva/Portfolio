@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { SystemInfoService } from './system-info';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TerminalCommands } from './terminal-commands';
@@ -106,12 +107,16 @@ describe('TerminalCommands', () => {
     const result = await service.execute('neofetch', 'home');
     expect(result.action).toBe('NONE');
     expect(result.output).toContain('Cai_OS');
+    expect(result.output).toContain('Kernel: Linux');
+    expect(result.output).toContain('Resolution:');
   });
 
   it('should execute about command', async () => {
     const result = await service.execute('about', 'home');
     expect(result.action).toBe('NONE');
-    expect(result.output).toContain('Cai_OS');
+    expect(result.output).toBe(
+      `${TestBed.inject(SystemInfoService).info.os}\nKernel: ${TestBed.inject(SystemInfoService).info.kernel}`,
+    );
   });
 
   it('should execute theme command and toggle theme', async () => {

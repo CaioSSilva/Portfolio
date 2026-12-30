@@ -2,26 +2,37 @@
 
 [🇧🇷 Português (Brasil)](https://github.com/CaioSSilva/Portfolio/blob/main/README.pt-BR.md) | [🇺🇸 English](https://github.com/CaioSSilva/Portfolio/blob/main/README.md)
 
-![Versão](https://img.shields.io/badge/version-3.4.0-blue)
+![Versão](https://img.shields.io/badge/version-3.4.1-blue)
 ![Angular](https://img.shields.io/badge/Angular-22-red)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)
 ![Vitest](https://img.shields.io/badge/tests-Vitest-brightgreen)
 ![Deploy](https://img.shields.io/badge/deploy-Vercel-black)
 
-**Versão:** 3.4.0 · **Plataforma:** Web (Angular 22) · **Autor:** Caio Souza Silva
+**Versão:** 3.4.1 · **Plataforma:** Web (Angular 22) · **Autor:** Caio Souza Silva
 
 ---
 
 > **Demonstração:** [https://caiossilva.com](https://caiossilva.com)
 
-## Destaques da versão 3.4.0
+## Destaques da versão 3.4.1
+
+- **Atalhos de teclado centralizados**: o novo `ShortcutService` concentra todos os atalhos globais em um único listener de `keydown` / `keyup`, substituindo os `@HostListener` espalhados em `WindowSwitcher` e `Window`. Cada janela registra seu próprio handler (snap com `Alt` + setas), chamado só para o processo ativo, e os atalhos ficam desativados até o sistema estar pronto
+- **Atalhos globais**: `Ctrl` + `` ` `` (`Shift` inverte) alterna entre janelas e confirma ao soltar o `Ctrl`; tocar `Super` sozinha abre/fecha a grade de apps; `Super` + `D` ou `Ctrl` + `Alt` + `D` mostra a área de trabalho; `Alt` + `F4` fecha a janela ativa; `Esc` dispensa o seletor de janela adjacente ou o seletor de janelas
+- **Navegação por teclado**: `Tab` / `Shift` + `Tab` fica preso no overlay aberto mais acima (diálogo de desligar, menu de contexto, seletor de janela adjacente, seletor de janelas, grade de apps, visão geral mobile) e, sem overlay, permanece no desktop e na janela ativa
+- **Acessibilidade**: foco visível, papéis e rótulos ARIA em dock, barra superior, janelas, Arquivos, visualizadores, Configurações, notificações e overlays, e navegação por Tab no Terminal
+- **Fonte única das informações do sistema**: o `SystemInfoService` monta o texto do SO a partir de `APP_VERSION`, e Configurações → Sobre (SO, kernel, arquitetura, idioma, navegador), `about` e `neofetch` no Terminal passam a mostrar os mesmos dados do `SystemInfo`
+- **Testes**: 1037 testes aprovados em 77 arquivos (`ng test`)
+
+<details>
+<summary>Versão anterior — 3.4.0</summary>
 
 - **Player de música**: modo aleatório, modos de repetição (desligado / todas / uma) e visualizador de espectro de áudio em tempo real com o `AnalyserNode` da Web Audio API
 - **Fotos**: apresentação de slides com temporizador de 3 segundos, filtros CSS prontos (Original, P&B, Sépia, Alto Contraste, Inverter) e painel de informações da imagem (nome, formato, dimensões, tamanho, posição)
 - **Documentos**: busca de texto em arquivos Markdown e texto simples com destaque das ocorrências (CSS Custom Highlight API), contador, navegação próxima/anterior e `Ctrl` / `Cmd` + `F`; modo de leitura escuro invertido para todos os tipos de documento, inclusive PDF
 - **Correção no dock**: restaurar um app minimizado pelo dock não reinicia mais o estado dele (uma foto ou documento aberto continua aberto)
 - **Novos serviços**: `DocumentSearch`, `Slideshow` e `SpectrumVisualizer` mantêm os visualizadores enxutos, seguindo as diretrizes do projeto
-- **Testes**: 1023 testes aprovados em 76 arquivos (`ng test`)
+
+</details>
 
 <details>
 <summary>Versão anterior — 3.3.0</summary>
@@ -119,6 +130,7 @@ Após o boot, o aplicativo **Sobre o projeto** abre automaticamente com informa�
 │  │  │  ContextMenu  MobileNav  DesktopIcons      │  │   │
 │  │  │  Settings  Theme  Language  Notifications  │  │   │
 │  │  │  SystemInfo  SystemTips                    │  │   │
+│  │  │  InputCapability  Shortcut  BrowserNav     │  │   │
 │  │  │  Gemini  HermesChat  HermesAction          │  │   │
 │  │  │  HermesApp/Info/Media/SystemActions        │  │   │
 │  │  │  AgentMode  SpeechRecognition  WakeWord    │  │   │
@@ -229,7 +241,11 @@ Cada janela aberta corresponde a um `Process` gerenciado pelo `ProcessManager`. 
 
 ### App Switcher (desktop)
 
-Pressione `Ctrl + \`` (backtick) para abrir o seletor de janelas. Pressione novamente para ciclar. Solte o `Ctrl` para confirmar.
+Pressione `Ctrl + \`` (backtick) para abrir o seletor de janelas. Pressione novamente para ciclar (`Shift` inverte). Solte o `Ctrl` para confirmar.
+
+### Outros atalhos globais
+
+Todos tratados pelo `ShortcutService`: tocar `Super` abre/fecha a grade de apps; `Super` + `D` ou `Ctrl` + `Alt` + `D` mostra a área de trabalho; `Alt` + `F4` fecha a janela ativa; `Esc` fecha o seletor de janelas ou o de janela adjacente; `Tab` / `Shift` + `Tab` permanece dentro do overlay aberto ou da janela ativa.
 
 ### Mobile
 
@@ -612,6 +628,7 @@ interface LoadedDoc {
 | `WindowService` | Arrastar, redimensionar e aplicar layouts de snap por janela (fornecido localmente) |
 | `WindowSnapService` | Calcular zonas de snap e resolver atalhos do teclado |
 | `ScreenService` | Largura/altura do viewport e sinais `isMobile` e `isDesktop` (apenas layout) |
+| `ShortcutService` | Atalhos globais de teclado, estado do seletor de janelas e prisão de foco com `Tab` |
 | `InputCapabilityService` | Detecção automática e reativa de ponteiro fino, toque, teclado físico e entrada ativa (`touch` ou `mouse`), para dispositivos híbridos |
 | `Apps` | Estado da grade de aplicativos, pesquisa e abertura via launcher |
 | `AppRegistry` | Catálogo reativo de apps, busca por ID e extensão de arquivo |
@@ -721,7 +738,7 @@ public/
 | `npm test` | Executa `ng test` pelo unit-test builder do Angular |
 | `npm run watch` | Build incremental de desenvolvimento |
 
-**Última validação:** 1023 testes passaram em 76 arquivos de teste.
+**Última validação:** 1037 testes passaram em 77 arquivos de teste.
 
 ### Instalação e execução local
 
@@ -806,13 +823,13 @@ Este projeto é público e toda colaboração é bem-vinda. Fique à vontade par
 
 | Métrica | Valor |
 |---|---|
-| Versão | 3.4.0 |
+| Versão | 3.4.1 |
 | Angular | 22.2.1 |
 | TypeScript | 6.0.3 |
 | Aplicativos | 10 |
 | Componentes de layout | 9 |
 | Componentes de UI compartilhados | 4 |
-| Serviços core | 35 |
+| Serviços core | 36 |
 | Idiomas | 2 (PT, EN) |
 | Plataformas | Desktop, mobile |
 | Testes | Vitest via Angular CLI |

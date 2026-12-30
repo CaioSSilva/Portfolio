@@ -5,7 +5,7 @@ import { FileSystem } from './file-system';
 import { FileItem } from '../models/file';
 import { CommandHandler, CommandResult } from '../models/terminal';
 import { ProcessManager } from './process-manager';
-import { APP_VERSION } from '../version';
+import { SystemInfoService } from './system-info';
 
 @Injectable({ providedIn: 'root' })
 export class TerminalCommands {
@@ -13,6 +13,7 @@ export class TerminalCommands {
   private readonly theme = inject(Theme);
   private readonly fileSystem = inject(FileSystem);
   private readonly processManager = inject(ProcessManager);
+  private readonly systemInfo = inject(SystemInfoService);
 
   private readonly commandMap: Record<string, CommandHandler> = {
     help: () => this.handleHelp(),
@@ -177,19 +178,26 @@ export class TerminalCommands {
       '  \\ooooooo\\',
       '   .\\ooooo\\.',
     ];
+    const system = this.systemInfo.info;
     const info = [
       'user@caios',
       '----------',
-      'OS: Cai_OS Web',
-      `Kernel: ${APP_VERSION}`,
+      `OS: ${system.os}`,
+      `Kernel: ${system.kernel}`,
       'Shell: Terminal',
       'WM: VWE_UI',
+      `CPU: ${system.cpu}`,
+      `Memory: ${system.ram}`,
+      `Resolution: ${system.resolution}`,
     ];
-    const output = logo.map((line, index) => `${line.padEnd(16)} ${info[index] || ''}`).join('\n');
+    const output = Array.from({ length: Math.max(logo.length, info.length) }, (_, index) =>
+      `${(logo[index] ?? '').padEnd(16)} ${info[index] ?? ''}`.trimEnd(),
+    ).join('\n');
     return { output, action: 'NONE' };
   }
 
   private handleAbout(): CommandResult {
-    return { output: `Cai_OS v${APP_VERSION}\nKernel: Web Engine`, action: 'NONE' };
+    const { os, kernel } = this.systemInfo.info;
+    return { output: `${os}\nKernel: ${kernel}`, action: 'NONE' };
   }
 }

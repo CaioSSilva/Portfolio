@@ -2,7 +2,7 @@
 
 [🇺🇸 English](https://github.com/CaioSSilva/Portfolio/blob/main/README.md) | [🇧🇷 Português (Brasil)](https://github.com/CaioSSilva/Portfolio/blob/main/README.pt-BR.md)
 
-![Version](https://img.shields.io/badge/version-3.4.0-blue)
+![Version](https://img.shields.io/badge/version-3.4.1-blue)
 ![Angular](https://img.shields.io/badge/Angular-22-red)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)
 ![Vitest](https://img.shields.io/badge/tests-Vitest-brightgreen)
@@ -35,14 +35,25 @@ Cai_OS is not a traditional portfolio page — it is a fully functional simulate
 
 ---
 
-## What's New — v3.4.0
+## What's New — v3.4.1
+
+- **Centralized keyboard shortcuts**: new `ShortcutService` owns every global shortcut through a single `keydown` / `keyup` listener, replacing the scattered `@HostListener`s in `WindowSwitcher` and `Window`. Windows register their own handler (`Alt` + arrows snap) for the active process only, and shortcuts stay disabled until the system is ready
+- **Global shortcuts**: `Ctrl` + `` ` `` (`Shift` reverses) cycles windows and confirms on `Ctrl` release; tapping `Super` alone toggles the apps grid; `Super` + `D` or `Ctrl` + `Alt` + `D` shows the desktop; `Alt` + `F4` closes the active window; `Esc` dismisses the snap-pair picker or the window switcher
+- **Keyboard navigation**: `Tab` / `Shift` + `Tab` is trapped inside the topmost open overlay (shutdown dialog, context menu, snap-pair picker, window switcher, apps grid, mobile overview) and, with no overlay open, stays on the desktop and the active window
+- **Accessibility**: visible focus ring, ARIA roles and labels across the dock, top bar, windows, Files, viewers, Settings, notifications and overlays, and Tab navigation inside the Terminal
+- **Single source for system info**: `SystemInfoService` builds the OS string from `APP_VERSION`, and Settings → About (OS, kernel, architecture, language, browser), `about` and `neofetch` in the Terminal now show the same `SystemInfo` data
+- **Test suite**: 1037 passing tests across 77 files (`ng test`)
+
+<details>
+<summary>Previous release — v3.4.0</summary>
 
 - **Music player**: shuffle, repeat modes (off / all / one) and a real-time audio spectrum visualizer built on the Web Audio API `AnalyserNode`
 - **Photos**: slideshow with a 3-second timer, CSS filter presets (Original, B&W, Sepia, High Contrast, Invert) and an image information panel (name, format, dimensions, size, position)
 - **Documents**: in-document text search for Markdown and plain-text files with match highlighting (CSS Custom Highlight API), match counter, next/previous navigation and `Ctrl` / `Cmd` + `F`; inverted dark reading mode for every document type, including PDF
 - **Dock fix**: restoring a minimized app from the dock no longer resets its state (an open photo or document stays open)
 - **New services**: `DocumentSearch`, `Slideshow` and `SpectrumVisualizer` keep the viewers thin, following the project guidelines
-- **Test suite**: 1023 passing tests across 76 files (`ng test`)
+
+</details>
 
 <details>
 <summary>Previous release — v3.3.0</summary>
@@ -130,7 +141,7 @@ When you first access Cai_OS, a boot screen with a simulated progress bar appear
 
 On desktop, windows can be dragged, resized, maximized, minimized, closed, and cascaded. Drag a window to a screen edge to snap it using the selected Classic, Halves, or Thirds layout. Classic and Halves layouts can pair the snapped window with another open window. Snap sensitivity, layout, and pairing are configurable under **Settings → Desktop**.
 
-Keyboard shortcuts: `Alt` + `←` / `→` snaps to a side; `Alt` + `↑` maximizes or restores; `Alt` + `↓` snaps to the lower zone. In Classic mode, `Alt` + `Shift` + `←` / `→` snaps to upper corners and `Alt` + `Ctrl` + `←` / `→` to lower corners. Press `Ctrl` + `` ` `` to switch between windows.
+Keyboard shortcuts: `Alt` + `←` / `→` snaps to a side; `Alt` + `↑` maximizes or restores; `Alt` + `↓` snaps to the lower zone. In Classic mode, `Alt` + `Shift` + `←` / `→` snaps to upper corners and `Alt` + `Ctrl` + `←` / `→` to lower corners. Press `Ctrl` + `` ` `` to switch between windows (`Shift` reverses; release `Ctrl` to confirm), tap `Super` to toggle the apps grid, press `Super` + `D` or `Ctrl` + `Alt` + `D` to show the desktop, and `Alt` + `F4` to close the active window. `Tab` stays inside the open overlay or the active window. All global shortcuts are handled by `ShortcutService`.
 
 On mobile, apps open full-screen and use a dedicated navigation bar, overview, and app drawer. Dragging, resizing, and window snapping are disabled.
 
@@ -210,6 +221,7 @@ Open the notification center from the bell in the top bar or swipe down on mobil
 │  │  │  ContextMenu  MobileNav  DesktopIcons      │  │   │
 │  │  │  Settings  Theme  Language  Notifications  │  │   │
 │  │  │  SystemInfo  SystemTips                    │  │   │
+│  │  │  InputCapability  Shortcut  BrowserNav     │  │   │
 │  │  │  Gemini  HermesChat  HermesAction          │  │   │
 │  │  │  HermesApp/Info/Media/SystemActions        │  │   │
 │  │  │  AgentMode  SpeechRecognition  WakeWord    │  │   │
@@ -328,6 +340,7 @@ src/
 │   │   │   ├── window-constants.ts  # Shared window layout constants
 │   │   │   ├── screen.ts            # Viewport size, isMobile, isDesktop
 │   │   │   ├── input-capability.ts  # Detected pointers, touch, keyboard and active input
+│   │   │   ├── shortcut.ts          # Global keyboard shortcuts, window switcher state, Tab focus trap
 │   │   │   ├── apps.ts              # App grid, search, context menu
 │   │   │   ├── app-launcher.ts      # Launch wrapper
 │   │   │   ├── app-registry.ts      # Registry computed from getInstalledApps()
@@ -432,7 +445,7 @@ public/
 | `MobileNavBar` | `layout/mobile-nav-bar/mobile-nav-bar.ts` | Bottom navigation: Home, Overview, All Apps | Hidden | Visible |
 | `MobileOverview` | `layout/mobile-overview/mobile-overview.ts` | Swipe-card overview of open processes | Hidden | Overlay |
 | `NotificationCenter` | `layout/notification-center/notification-center.ts` | Notification panel with history and music widget | Panel | Panel |
-| `WindowSwitcher` | `layout/window-switcher/window-switcher.ts` | `Ctrl+\`` overlay for cycling open windows | Overlay | N/A |
+| `WindowSwitcher` | `layout/window-switcher/window-switcher.ts` | `Ctrl+\`` overlay for cycling open windows (state in `ShortcutService`) | Overlay | N/A |
 | `MusicWidget` | `layout/music-widget/music-widget.ts` | Mini player inside the notification panel | Inside panel | Inside panel |
 | `NowPlayingWidget` | `layout/now-playing-widget/now-playing-widget.ts` | Compact now-playing indicator in the top bar | Visible when playing | Visible when playing |
 
@@ -514,6 +527,17 @@ Detects, automatically and reactively, what the device can do. Layout (width) an
 `hasPhysicalKeyboard` starts from `(pointer: fine) and (hover: hover)` and becomes `true` as soon as a shortcut modifier, navigation key or function key is pressed. Capabilities update live on `matchMedia` changes (plugging in a mouse, switching a 2-in-1 to tablet mode).
 
 Used by: dock and top bar (stay visible while touching, since there is no hover), window resize handle (larger and always visible on touch), Files (single tap opens an item), Apps grid (HTML5 drag disabled on touch), Terminal (touch key bar only without a physical keyboard), Document viewer (pinch and swipe wherever a touch screen exists), window switcher (`Ctrl` + `` ` `` available on narrow layouts with a keyboard) and mouse click sounds (muted while touching).
+
+---
+
+### `ShortcutService` — `core/services/shortcut.ts`
+Single owner of global keyboard shortcuts. Registers one `keydown`, `keyup` and `blur` listener on `window` and does nothing while `enabled` is `false` (set from the app's `systemReady`).
+
+**Signals:** `enabled`, `switcherVisible`, `switcherSelectedIndex`, `switcherProcesses` (computed, sorted by `zIndex`)
+
+**Shortcuts:** `Ctrl` + `` ` `` (window switcher, `Shift` reverses), `Super` tap (apps grid), `Super` + `D` / `Ctrl` + `Alt` + `D` (show desktop), `Alt` + `F4` (close active window), `Esc` (dismiss snap-pair picker or switcher), `Tab` / `Shift` + `Tab` (focus trap in the topmost overlay, otherwise the desktop and active window). While the shutdown dialog is open only the `Tab` trap runs.
+
+`registerWindowHandler(processId, handler)` lets each `Window` handle its own shortcuts (snap); only the active process' handler is called, and it returns an unregister function.
 
 ---
 
@@ -1068,7 +1092,7 @@ Both `environment.ts` and `environment.development.ts` are git-ignored. Never co
 npm test
 ```
 
-> Last validated: 1023 tests passed across 76 files. Run `npm test` to rerun the suite.
+> Last validated: 1037 tests passed across 77 files. Run `npm test` to rerun the suite.
 
 ---
 
@@ -1152,13 +1176,13 @@ This project is public, and contributions are welcome. Feel free to open an issu
 
 | Metric | Value |
 |---|---|
-| Version | 3.4.0 |
+| Version | 3.4.1 |
 | Angular version | 22.2.1 |
 | TypeScript version | 6.0.3 |
 | Applications | 10 |
 | Layout components | 9 |
 | Shared UI components | 4 |
-| Core services | 35 |
+| Core services | 36 |
 | Data models | 14 files |
 | Languages supported | 2 (PT, EN) |
 | Platforms | Desktop, Mobile |

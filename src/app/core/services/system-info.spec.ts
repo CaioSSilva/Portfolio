@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SystemInfoService } from './system-info';
+import { APP_VERSION } from '../version';
 import { ScreenService } from './screen';
 
 describe('SystemInfoService', () => {
@@ -21,7 +22,7 @@ describe('SystemInfoService', () => {
   });
 
   it('should have os set to CaiOS string', () => {
-    expect(service.info.os).toBe('Cai_OS 3.4.0');
+    expect(service.info.os).toBe(`Cai_OS ${APP_VERSION}`);
   });
 
   it('should have kernel set to Linux string', () => {

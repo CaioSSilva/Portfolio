@@ -772,11 +772,29 @@
           <div
             class="mt-8 w-full bg-gnome-surface rounded-xl border border-gnome-border text-left overflow-hidden"
           >
-            <div class="p-4 flex justify-between border-b border-gnome-border">
+            <div class="p-4 flex justify-between gap-4 border-b border-gnome-border">
               <span class="text-gnome-text-secondary">{{
                 lang.t().settings.about.systemName
               }}</span>
-              <span class="font-medium">Cai_OS</span>
+              <span class="font-medium text-right">{{ systemInfo.os }}</span>
+            </div>
+            <div class="p-4 flex justify-between gap-4 border-b border-gnome-border">
+              <span class="text-gnome-text-secondary">{{ lang.t().settings.about.kernel }}</span>
+              <span class="font-medium text-right">{{ systemInfo.kernel }}</span>
+            </div>
+            <div class="p-4 flex justify-between gap-4 border-b border-gnome-border">
+              <span class="text-gnome-text-secondary">{{
+                lang.t().settings.about.architecture
+              }}</span>
+              <span class="font-medium text-right">{{ systemInfo.arch }}</span>
+            </div>
+            <div class="p-4 flex justify-between gap-4 border-b border-gnome-border">
+              <span class="text-gnome-text-secondary">{{ lang.t().settings.about.language }}</span>
+              <span class="font-medium text-right">{{ systemInfo.language }}</span>
+            </div>
+            <div class="p-4 flex justify-between gap-4 border-b border-gnome-border">
+              <span class="text-gnome-text-secondary">{{ lang.t().settings.about.browser }}</span>
+              <span class="font-medium text-right">{{ systemInfo.browser }}</span>
             </div>
             <div class="p-4 flex justify-between">
               <span class="text-gnome-text-secondary">{{ lang.t().settings.about.interface }}</span>
