@@ -9,6 +9,8 @@
   ></div>
   <div
     #menuElement
+    role="menu"
+    aria-label="Context Menu"
     data-context-menu
     (click)="$event.stopPropagation()"
     [style.visibility]="hasPositionedMenu() ? 'visible' : 'hidden'"
@@ -20,16 +22,22 @@
     @if (screen.isMobile()) {
       @if (processManager.hasActiveProcessesById(contextMenu.activeAppId()!)) {
         <button
+          type="button"
+          role="menuitem"
+          [attr.aria-label]="lang.t().common.openApp"
           (click)="dock.focusActiveApp()"
-          class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 rounded-md transition-colors"
+          class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue rounded-md transition-colors"
         >
           <i class="fas fa-arrow-up-right-from-square"></i>
           {{ lang.t().common.openApp }}
         </button>
       } @else {
         <button
+          type="button"
+          role="menuitem"
+          [attr.aria-label]="lang.t().common.openApp"
           (click)="dock.openActiveApp()"
-          class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 rounded-md transition-colors"
+          class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue rounded-md transition-colors"
         >
           <i class="fas fa-plus"></i>
           {{ lang.t().common.openApp }}
@@ -37,8 +45,15 @@
       }
     } @else {
       <button
+        type="button"
+        role="menuitem"
+        [attr.aria-label]="
+          processManager.hasActiveProcessesById(contextMenu.activeAppId()!)
+            ? lang.t().common.newInstance
+            : lang.t().common.openApp
+        "
         (click)="dock.openActiveApp()"
-        class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 rounded-md transition-colors"
+        class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue rounded-md transition-colors"
       >
         <i class="fas fa-plus"></i>
         {{
@@ -48,12 +63,19 @@
         }}
       </button>
       <button
+        type="button"
+        role="menuitem"
+        [attr.aria-label]="
+          dock.hasPinnedAppWithId(contextMenu.activeAppId()!)
+            ? lang.t().common.removeFromDock
+            : lang.t().common.addToDock
+        "
         (click)="
           dock.hasPinnedAppWithId(contextMenu.activeAppId()!)
             ? dock.unPinActiveApp()
             : dock.pinApp(contextMenu.activeAppId()!)
         "
-        class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 rounded-md transition-colors"
+        class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue rounded-md transition-colors"
       >
         <i
           [class]="
@@ -71,13 +93,20 @@
     }
 
     <button
+      type="button"
+      role="menuitem"
+      [attr.aria-label]="
+        desktop.hasPinnedAppWithId(contextMenu.activeAppId()!)
+          ? lang.t().common.removeFromDesktop
+          : lang.t().common.addToDesktop
+      "
       (click)="
         desktop.hasPinnedAppWithId(contextMenu.activeAppId()!)
           ? desktop.unpinApp(contextMenu.activeAppId()!)
           : desktop.pinApp(contextMenu.activeAppId()!);
         contextMenu.close()
       "
-      class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 rounded-md transition-colors"
+      class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue rounded-md transition-colors"
     >
       <i
         [class]="
@@ -95,8 +124,11 @@
 
     @if (processManager.hasActiveProcessesById(contextMenu.activeAppId()!)) {
       <button
+        type="button"
+        role="menuitem"
+        [attr.aria-label]="lang.t().common.closeApp"
         (click)="dock.closeActiveApp()"
-        class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 rounded-md transition-colors"
+        class="w-full cursor-pointer flex items-center gap-3 px-3 py-2 text-sm text-gnome-text hover:bg-gnome-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue rounded-md transition-colors"
       >
         <i class="fas fa-x"></i>
         {{ lang.t().common.closeApp }}

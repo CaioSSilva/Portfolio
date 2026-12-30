@@ -78,16 +78,19 @@
 
   <div class="flex items-center gap-2">
     @if (!screen.isMobile()) {
-      <div
+      <button
+        type="button"
         (click)="notificationService.togglePanel()"
-        class="flex items-center gap-1 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full hover:bg-gnome-text/20 transition-colors cursor-pointer text-[11px] font-bold"
+        [attr.aria-expanded]="notificationService.isPanelOpen()"
+        [attr.aria-label]="lang.t().notifications.title"
+        class="flex items-center gap-1 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full hover:bg-gnome-text/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue transition-colors cursor-pointer text-[11px] font-bold"
         [class.bg-gnome-text/10]="notificationService.isPanelOpen()"
       >
         <span>
           {{ now() | date: 'longDate' : '' : (lang.currentLang() === 'pt' ? 'pt-BR' : 'en-US') }}
         </span>
         <span class="opacity-50 font-medium ml-1">{{ now() | date: 'HH:mm' }}</span>
-      </div>
+      </button>
     } @else {
       <app-now-playing-widget />
     }
@@ -95,9 +98,10 @@
   <div class="flex items-center gap-2">
     @if (settings.agentModeEnabled() && agentMode.isSupported()) {
       <button
+        type="button"
         (click)="agentMode.toggleAgentMode()"
         [attr.aria-label]="lang.t().settings.hermes.agentActive"
-        class="flex items-center justify-center w-7 h-7 rounded-full transition-colors outline-none border-none cursor-pointer active:scale-90"
+        class="flex items-center justify-center w-7 h-7 rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue border-none cursor-pointer active:scale-90"
         [class.bg-gnome-blue/20]="agentMode.state() === 'listening'"
         [class.bg-gnome-blue]="
           agentMode.state() === 'awake' ||
@@ -126,8 +130,9 @@
     >
       @if (!screen.isMobile()) {
         <button
+          type="button"
           (click)="handlePowerOff()"
-          class="flex cursor-pointer items-center justify-center w-6 h-6 hover:bg-gnome-red/20 hover:text-gnome-red rounded-full transition-colors outline-none border-none active:scale-90"
+          class="flex cursor-pointer items-center justify-center w-6 h-6 hover:bg-gnome-red/20 hover:text-gnome-red rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue border-none active:scale-90"
           [attr.aria-label]="lang.t().shutdown.powerOff"
         >
           <i class="fas fa-power-off" style="font-size: 10px"></i>

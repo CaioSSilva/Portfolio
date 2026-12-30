@@ -1,8 +1,10 @@
 @if (player.currentTrack()) {
   <button
+    type="button"
     (click)="openPlayer()"
+    [attr.aria-label]="lang.t().audioPlayer.nowPlaying + ': ' + displayTitle()"
     title="{{ lang.t().audioPlayer.nowPlaying }}"
-    class="now-playing-widget flex items-center gap-1.5 px-2 py-1 rounded-full cursor-pointer select-none bg-gnome-text/8 hover:bg-gnome-text/15 border border-gnome-border/20 transition-colors duration-150 max-w-[180px] sm:max-w-[220px] overflow-hidden"
+    class="now-playing-widget flex items-center gap-1.5 px-2 py-1 rounded-full cursor-pointer select-none bg-gnome-text/8 hover:bg-gnome-text/15 border border-gnome-border/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue transition-colors duration-150 max-w-[180px] sm:max-w-[220px] overflow-hidden"
   >
     <i
       class="fas fa-compact-disc text-[13px] shrink-0"

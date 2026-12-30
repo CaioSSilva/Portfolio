@@ -21,28 +21,32 @@
       [class.hover:bg-gnome-blue/10]="!isSelected(item)"
     >
       <button
+        type="button"
         (click)="onToggle.emit(item.id)"
         [attr.aria-label]="lang.t().files.toggleFolder"
-        class="w-4 h-4 flex items-center justify-center transition-transform opacity-50 cursor-pointer"
+        class="w-4 h-4 flex items-center justify-center transition-transform opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue rounded"
         [class.rotate-90]="isExpanded(item.id)"
         [class.invisible]="item.type === 'file' || !item.children?.length"
       >
-        <i class="fas fa-chevron-right text-[8px]"></i>
+        <i class="fas fa-chevron-right text-[8px]" aria-hidden="true"></i>
       </button>
 
-      <div
+      <button
+        type="button"
         (click)="onNavigate.emit(item)"
-        class="flex-1 flex items-center gap-2 truncate cursor-default"
+        [attr.aria-label]="getFileLabel(item.id, item.name)"
+        class="flex-1 flex items-center gap-2 truncate cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue rounded"
       >
         <i
           [class]="item.icon + ' text-[14px] w-4 text-center'"
           [style.color]="isSelected(item) ? 'white' : item.color || '#3584e4'"
+          aria-hidden="true"
         ></i>
 
         <span class="truncate">
           {{ getFileLabel(item.id, item.name) }}
         </span>
-      </div>
+      </button>
     </div>
     @if (isExpanded(item.id) && item.children?.length) {
       <div

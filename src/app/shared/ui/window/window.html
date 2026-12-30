@@ -10,6 +10,7 @@
 
 <div
   #windowFrame
+  [attr.data-process-id]="process().id"
   class="will-change-transform"
   [ngClass]="{
     'fixed top-0 left-0': windowService.isMaximized() || windowService.screen.isMobile(),
@@ -51,15 +52,17 @@
 
         <div class="flex items-center gap-2" (pointerdown)="$event.stopPropagation()">
           <button
+            type="button"
             (click)="windowService.minimize()"
-            class="cursor-pointer w-6 h-6 rounded-full hover:bg-gnome-text/5 flex items-center justify-center transition-colors text-gnome-text-secondary"
+            class="cursor-pointer w-6 h-6 rounded-full hover:bg-gnome-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue flex items-center justify-center transition-colors text-gnome-text-secondary"
             [attr.aria-label]="lang.t().window.minimize"
           >
-            <i class="fas fa-minus text-xs"></i>
+            <i class="fas fa-minus text-xs" aria-hidden="true"></i>
           </button>
           <button
+            type="button"
             (click)="windowService.toggleMaximize()"
-            class="cursor-pointer w-6 h-6 rounded-full hover:bg-gnome-text/5 flex items-center justify-center transition-colors text-gnome-text-secondary"
+            class="cursor-pointer w-6 h-6 rounded-full hover:bg-gnome-text/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue flex items-center justify-center transition-colors text-gnome-text-secondary"
             [attr.aria-label]="
               windowService.isMaximized() ? lang.t().window.restore : lang.t().window.maximize
             "
@@ -67,14 +70,16 @@
             <i
               [class]="windowService.isMaximized() ? 'far fa-clone' : 'far fa-square'"
               class="text-xs"
+              aria-hidden="true"
             ></i>
           </button>
           <button
+            type="button"
             (click)="windowService.close()"
-            class="cursor-pointer w-6 h-6 rounded-full hover:bg-gnome-red hover:text-white flex items-center justify-center transition-colors text-gnome-text-secondary group active:scale-95"
+            class="cursor-pointer w-6 h-6 rounded-full hover:bg-gnome-red hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue flex items-center justify-center transition-colors text-gnome-text-secondary group active:scale-95"
             [attr.aria-label]="lang.t().window.close"
           >
-            <i class="fas fa-xmark text-xs group-hover:text-white mb-[1px]"></i>
+            <i class="fas fa-xmark text-xs group-hover:text-white mb-[1px]" aria-hidden="true"></i>
           </button>
         </div>
       </div>

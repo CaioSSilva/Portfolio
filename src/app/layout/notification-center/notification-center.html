@@ -5,8 +5,12 @@
     @for (n of notifications.activeNotifications().slice(-4); track n.id) {
       <div
         (click)="n.action?.()"
+        (keydown.enter)="n.action?.()"
+        (keydown.space)="n.action && $event.preventDefault(); n.action?.()"
+        [attr.tabindex]="n.action ? 0 : null"
+        [attr.role]="n.action ? 'button' : null"
         [style.cursor]="n.action ? 'pointer' : 'default'"
-        class="flex items-center gap-4 p-4 w-full bg-gnome-bg/95 backdrop-blur-xl border border-gnome-border/40 rounded-2xl shadow-2xl shrink-0 animate-in slide-in-from-top-4 pointer-events-auto"
+        class="flex items-center gap-4 p-4 w-full bg-gnome-bg/95 backdrop-blur-xl border border-gnome-border/40 rounded-2xl shadow-2xl shrink-0 animate-in slide-in-from-top-4 pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue"
       >
         <div
           class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
@@ -34,6 +38,9 @@
 
   @if (screen.isMobile()) {
     <div
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="lang.t().notifications.title"
       class="fixed inset-x-0 top-0 max-h-[85vh] z-[9501] bg-gnome-bg/95 backdrop-blur-3xl border-b border-gnome-border/80 rounded-b-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-top duration-150 select-none pb-4"
       (click)="$event.stopPropagation()"
     >
@@ -56,16 +63,19 @@
           <div class="flex items-center gap-2">
             @if (notifications.history().length > 0) {
               <button
+                type="button"
                 (click)="notifications.clearHistory()"
-                class="text-[12px] font-semibold px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-gnome-text transition-all cursor-pointer"
+                [attr.aria-label]="lang.t().notifications.clearAll"
+                class="text-[12px] font-semibold px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue active:scale-95 text-gnome-text transition-all cursor-pointer"
               >
                 {{ lang.t().notifications.clearAll }}
               </button>
             }
             <button
+              type="button"
               (click)="notifications.closePanel()"
               [attr.aria-label]="lang.t().notifications.closePanel"
-              class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-gnome-text active:scale-90 transition-all cursor-pointer"
+              class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-gnome-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue active:scale-90 transition-all cursor-pointer"
             >
               <i class="fas fa-times text-xs"></i>
             </button>
@@ -84,10 +94,11 @@
         }
         @for (n of notifications.history(); track n.id) {
           <button
+            type="button"
             (click)="n.action?.(); notifications.closePanel()"
             [attr.aria-label]="n.title"
             [disabled]="!n.action"
-            class="w-full text-left bg-gnome-surface/70 active:bg-gnome-surface p-3.5 rounded-2xl flex items-center gap-4 border border-gnome-border/40 shadow-xs disabled:cursor-default"
+            class="w-full text-left bg-gnome-surface/70 active:bg-gnome-surface p-3.5 rounded-2xl flex items-center gap-4 border border-gnome-border/40 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue disabled:cursor-default"
           >
             <div
               class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
@@ -125,6 +136,9 @@
     </div>
   } @else {
     <div
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="lang.t().notifications.title"
       class="fixed top-10 left-1/2 -translate-x-1/2 w-[90vw] max-w-[420px] max-h-[80vh] z-[9501] bg-gnome-bg/90 backdrop-blur-2xl border border-gnome-border/60 rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 fade-in duration-200"
       (click)="$event.stopPropagation()"
     >
@@ -135,8 +149,10 @@
           lang.t().notifications.title
         }}</span>
         <button
+          type="button"
           (click)="notifications.clearHistory()"
-          class="text-[12px] cursor-pointer font-medium bg-gnome-surface hover:bg-gnome-border text-gnome-text px-3.5 py-1 rounded-full transition-all active:scale-95 border border-gnome-border/50"
+          [attr.aria-label]="lang.t().notifications.clearAll"
+          class="text-[12px] cursor-pointer font-medium bg-gnome-surface hover:bg-gnome-border text-gnome-text px-3.5 py-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue transition-all active:scale-95 border border-gnome-border/50"
         >
           {{ lang.t().notifications.clearAll }}
         </button>
@@ -155,10 +171,11 @@
         }
         @for (n of notifications.history(); track n.id) {
           <button
+            type="button"
             (click)="n.action?.()"
             [attr.aria-label]="n.title"
             [disabled]="!n.action"
-            class="w-full text-left bg-gnome-surface/60 hover:bg-gnome-surface p-3.5 rounded-2xl flex items-center gap-4 transition-all border border-gnome-border/30 shrink-0 disabled:cursor-default"
+            class="w-full text-left bg-gnome-surface/60 hover:bg-gnome-surface p-3.5 rounded-2xl flex items-center gap-4 transition-all border border-gnome-border/30 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue disabled:cursor-default"
           >
             <div
               class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"

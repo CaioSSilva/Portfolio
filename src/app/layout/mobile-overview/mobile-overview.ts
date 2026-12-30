@@ -115,7 +115,7 @@ export class MobileOverview {
     }
   }
 
-  onCardClick(event: MouseEvent, process: Process): void {
+  onCardClick(event: Event, process: Process): void {
     event.stopPropagation();
     if (this.isClosing() || this.isDismissing(process.id)) return;
     if (Date.now() - this.lastTapTime < 250) {

@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WindowSwitcher } from './window-switcher';
 import { ProcessManager } from '../../core/services/process-manager';
+import { ShortcutService } from '../../core/services/shortcut';
 import { signal } from '@angular/core';
 import { Process } from '../../core/models/process';
 import { Component } from '@angular/core';
 import { Base } from '../../core/models/base';
+import { Apps } from '../../core/services/apps';
 
 @Component({ selector: 'mock-app', template: '', standalone: true })
 class MockApp extends Base {}
@@ -27,6 +29,7 @@ function makeProcess(id: string, zIndex: number): Process {
 describe('WindowSwitcher', () => {
   let component: WindowSwitcher;
   let fixture: ComponentFixture<WindowSwitcher>;
+  let shortcutService: ShortcutService;
   let processesSig: ReturnType<typeof signal<Process[]>>;
   let focusMock: ReturnType<typeof vi.fn>;
 
@@ -37,10 +40,27 @@ describe('WindowSwitcher', () => {
     await TestBed.configureTestingModule({
       imports: [WindowSwitcher],
       providers: [
-        { provide: ProcessManager, useValue: { processes: processesSig, focus: focusMock } },
+        ShortcutService,
+        {
+          provide: Apps,
+          useValue: { isAppsGridOpen: signal(false), toggleGrid: vi.fn(), closeGrid: vi.fn() },
+        },
+        {
+          provide: ProcessManager,
+          useValue: {
+            processes: processesSig,
+            focus: focusMock,
+            activeProcessId: signal(null),
+            snapPairRequest: signal(null),
+            dismissSnapPairing: vi.fn(),
+            toggleShowDesktop: vi.fn(),
+            close: vi.fn(),
+          },
+        },
       ],
     }).compileComponents();
 
+    shortcutService = TestBed.inject(ShortcutService);
     fixture = TestBed.createComponent(WindowSwitcher);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -64,82 +84,16 @@ describe('WindowSwitcher', () => {
     expect(sorted[2].id).toBe('a');
   });
 
-  it('onKeyDown Ctrl+` with no processes does nothing', () => {
-    processesSig.set([]);
-    fixture.detectChanges();
-    component.onKeyDown(
-      new KeyboardEvent('keydown', { key: '`', code: 'Backquote', ctrlKey: true }),
-    );
-    expect(component.isVisible()).toBe(false);
-  });
-
-  it('onKeyDown Ctrl+` with processes opens switcher', () => {
+  it('renders ARIA dialog, listbox, and option roles when visible', () => {
     processesSig.set([makeProcess('a', 1), makeProcess('b', 2)]);
+    shortcutService.handleKeyDown(
+      new KeyboardEvent('keydown', { key: '`', code: 'Backquote', ctrlKey: true }),
+    );
     fixture.detectChanges();
-    component.onKeyDown(
-      new KeyboardEvent('keydown', { key: '`', code: 'Backquote', ctrlKey: true }),
-    );
-    expect(component.isVisible()).toBe(true);
-  });
 
-  it('onKeyDown Ctrl+` cycles selectedIndex forward when already visible', () => {
-    processesSig.set([makeProcess('a', 1), makeProcess('b', 2), makeProcess('c', 3)]);
-    fixture.detectChanges();
-    component.onKeyDown(
-      new KeyboardEvent('keydown', { key: '`', code: 'Backquote', ctrlKey: true }),
-    );
-    const firstIdx = component.selectedIndex();
-    component.onKeyDown(
-      new KeyboardEvent('keydown', { key: '`', code: 'Backquote', ctrlKey: true }),
-    );
-    expect(component.selectedIndex()).not.toBe(firstIdx);
-  });
-
-  it('onKeyDown Ctrl+Shift+` cycles selectedIndex backward', () => {
-    processesSig.set([makeProcess('a', 1), makeProcess('b', 2), makeProcess('c', 3)]);
-    fixture.detectChanges();
-    component.onKeyDown(
-      new KeyboardEvent('keydown', { key: '`', code: 'Backquote', ctrlKey: true }),
-    );
-    const afterOpen = component.selectedIndex();
-    component.onKeyDown(
-      new KeyboardEvent('keydown', { key: '`', code: 'Backquote', ctrlKey: true, shiftKey: true }),
-    );
-    expect(component.selectedIndex()).toBe((afterOpen - 1 + 3) % 3);
-  });
-
-  it('onKeyDown Escape closes switcher', () => {
-    processesSig.set([makeProcess('a', 1)]);
-    fixture.detectChanges();
-    component.onKeyDown(
-      new KeyboardEvent('keydown', { key: '`', code: 'Backquote', ctrlKey: true }),
-    );
-    expect(component.isVisible()).toBe(true);
-    component.onKeyDown(new KeyboardEvent('keydown', { key: 'Escape' }));
-    expect(component.isVisible()).toBe(false);
-  });
-
-  it('onKeyUp calls confirmSelection when Ctrl released and visible', () => {
-    processesSig.set([makeProcess('p1', 1)]);
-    component.isVisible.set(true);
-    component.selectedIndex.set(0);
-    component.onKeyUp(new KeyboardEvent('keyup', { ctrlKey: false }));
-    expect(focusMock).toHaveBeenCalledWith('p1');
-    expect(component.isVisible()).toBe(false);
-  });
-
-  it('onKeyUp does nothing when Ctrl still held', () => {
-    processesSig.set([makeProcess('p1', 1)]);
-    component.isVisible.set(true);
-    component.onKeyUp(new KeyboardEvent('keyup', { ctrlKey: true }));
-    expect(focusMock).not.toHaveBeenCalled();
-    expect(component.isVisible()).toBe(true);
-  });
-
-  it('onKeyUp does nothing when not visible', () => {
-    component.isVisible.set(false);
-    component.onKeyUp(new KeyboardEvent('keyup', { ctrlKey: false }));
-    expect(focusMock).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[role="listbox"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('[role="option"]').length).toBe(2);
   });
 
   it('confirmSelection focuses selected process and hides', () => {

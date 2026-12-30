@@ -4,7 +4,9 @@
   >
     @for (item of menuItems(); track item.id) {
       <button
+        type="button"
         (click)="setSection(item.id)"
+        [attr.aria-label]="item.label"
         [class.bg-gnome-blue]="activeSection() === item.id"
         [class.text-white]="activeSection() === item.id"
         [class.hover:bg-gnome-blue/10]="activeSection() !== item.id"
@@ -15,7 +17,9 @@
     }
     <div class="mt-auto border-t border-gnome-border pt-4">
       <button
+        type="button"
         (click)="setSection('about')"
+        [attr.aria-label]="lang.t().settings.about.title"
         [class.bg-gnome-blue]="activeSection() === 'about'"
         [class.text-white]="activeSection() === 'about'"
         [class.hover:bg-gnome-blue/10]="activeSection() !== 'about'"
@@ -33,7 +37,9 @@
     >
       @for (item of menuItems(); track item.id) {
         <button
+          type="button"
           (click)="setSection(item.id)"
+          [attr.aria-label]="item.label"
           [class.bg-gnome-blue]="activeSection() === item.id"
           [class.text-white]="activeSection() === item.id"
           [class.bg-black/5]="activeSection() !== item.id"
@@ -44,7 +50,9 @@
         </button>
       }
       <button
+        type="button"
         (click)="setSection('about')"
+        [attr.aria-label]="lang.t().settings.about.title"
         [class.bg-gnome-blue]="activeSection() === 'about'"
         [class.text-white]="activeSection() === 'about'"
         [class.bg-black/5]="activeSection() !== 'about'"
@@ -69,7 +77,9 @@
               class="grid grid-cols-2 gap-4 @min-[680px]:gap-6 bg-gnome-surface p-4 @min-[680px]:p-6 rounded-2xl border border-gnome-border"
             >
               <button
+                type="button"
                 (click)="theme.setDark(false)"
+                [attr.aria-label]="lang.t().settings.appearance.light"
                 class="flex flex-col items-center gap-3 p-3 @min-[680px]:p-4 rounded-xl transition-all duration-200 group cursor-pointer"
                 [class.ring-4]="!theme.isDarkMode()"
                 [class.ring-gnome-blue]="!theme.isDarkMode()"
@@ -88,7 +98,9 @@
                 }}</span>
               </button>
               <button
+                type="button"
                 (click)="theme.setDark(true)"
+                [attr.aria-label]="lang.t().settings.appearance.dark"
                 class="flex flex-col items-center gap-3 p-3 @min-[680px]:p-4 rounded-xl transition-all duration-200 group cursor-pointer"
                 [class.ring-4]="theme.isDarkMode()"
                 [class.ring-gnome-blue]="theme.isDarkMode()"
@@ -258,6 +270,7 @@
                 <div class="flex items-center gap-3 shrink-0">
                   <input
                     type="range"
+                    [attr.aria-label]="lang.t().settings.desktop.iconSize"
                     min="28"
                     max="64"
                     step="2"
@@ -502,6 +515,7 @@
               <div class="flex items-center gap-3 shrink-0">
                 <input
                   type="range"
+                  [attr.aria-label]="lang.t().settings.desktop.iconSize"
                   min="32"
                   max="80"
                   step="2"
@@ -558,7 +572,9 @@
         </h2>
         <div class="grid grid-cols-1 @min-[680px]:grid-cols-2 gap-4">
           <button
+            type="button"
             (click)="setLanguage('pt')"
+            [attr.aria-label]="lang.t().settings.language.portuguese"
             [class.border-gnome-blue]="lang.currentLang() === 'pt'"
             [class.bg-gnome-blue/5]="lang.currentLang() === 'pt'"
             class="flex items-center gap-4 p-4 rounded-2xl border-2 border-gnome-border bg-gnome-surface transition-all cursor-pointer text-left active:scale-95"
@@ -574,7 +590,9 @@
             </div>
           </button>
           <button
+            type="button"
             (click)="setLanguage('en')"
+            [attr.aria-label]="lang.t().settings.language.english"
             [class.border-gnome-blue]="lang.currentLang() === 'en'"
             [class.bg-gnome-blue/5]="lang.currentLang() === 'en'"
             class="flex items-center gap-4 p-4 rounded-2xl border-2 border-gnome-border bg-gnome-surface transition-all cursor-pointer text-left active:scale-95"

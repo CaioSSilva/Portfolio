@@ -25,7 +25,9 @@
     <div class="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar">
       @for (track of musicLibrary(); track track.url) {
         <button
+          type="button"
           (click)="player.play(track, musicLibrary()); isSidebarOpen.set(false)"
+          [attr.aria-label]="track.name"
           class="w-full flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors text-left group"
           [ngClass]="{
             'bg-gnome-blue text-white': player.currentTrack()?.url === track.url,
@@ -202,6 +204,7 @@
             <div class="mb-2">
               <input
                 type="range"
+                aria-label="Seek"
                 [min]="0"
                 [max]="player.duration()"
                 [value]="displayTime()"
@@ -289,6 +292,7 @@
               </button>
               <input
                 type="range"
+                aria-label="Volume"
                 min="0"
                 max="1"
                 step="0.01"
@@ -303,7 +307,11 @@
               <div
                 class="lyrics-card"
                 [class.lyrics-card--clickable]="lyrics.hasLyrics()"
+                [attr.tabindex]="lyrics.hasLyrics() ? 0 : null"
+                [attr.role]="lyrics.hasLyrics() ? 'button' : null"
                 (click)="lyrics.hasLyrics() && showLyrics.set(true)"
+                (keydown.enter)="lyrics.hasLyrics() && showLyrics.set(true)"
+                (keydown.space)="lyrics.hasLyrics() && $event.preventDefault(); lyrics.hasLyrics() && showLyrics.set(true)"
               >
                 <div class="lyrics-card__header">
                   <span class="lyrics-card__label">
@@ -330,6 +338,8 @@
             <i class="fas fa-circle-xmark text-4xl @min-[680px]:text-5xl text-red-500 mb-4"></i>
             <h2 class="text-sm font-bold">{{ lang.t().audioPlayer.errorTitle }}</h2>
             <button
+              type="button"
+              aria-label="Voltar"
               (click)="player.currentTrack.set(null)"
               class="mt-6 text-gnome-blue font-bold cursor-pointer"
             >

@@ -28,6 +28,7 @@
         <button
           type="button"
           role="option"
+          [attr.aria-label]="option.label"
           [attr.data-dropdown-option]="option.value"
           [attr.aria-selected]="value() === option.value"
           (click)="select(option)"

@@ -112,6 +112,7 @@
             <button
               type="button"
               (click)="navigateToUrl()"
+              [attr.aria-label]="lang.t().browser.tryAgain"
               class="flex-1 basis-[11rem] px-5 py-2.5 flex items-center justify-center whitespace-nowrap rounded-lg bg-gnome-surface border border-gnome-border text-sm font-medium cursor-pointer transition-all hover:bg-gnome-header focus-visible:ring-2 focus-visible:ring-gnome-blue/50 outline-none"
             >
               {{ lang.t().browser.tryAgain }}

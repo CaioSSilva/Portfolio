@@ -199,12 +199,17 @@
               <div class="grid grid-cols-2 @sm:grid-cols-3 @md:grid-cols-4 @lg:grid-cols-6 gap-4">
                 @for (doc of availableDocs(); track doc.id) {
                   <div
+                    tabindex="0"
+                    role="button"
+                    [attr.aria-label]="doc.name"
                     (click)="selectFile(doc)"
                     (dblclick)="openSelectedDocument()"
+                    (keydown.enter)="openSelectedDocument()"
+                    (keydown.space)="$event.preventDefault(); selectFile(doc)"
                     [class.ring-2]="selectedFile()?.id === doc.id"
                     [class.ring-gnome-blue]="selectedFile()?.id === doc.id"
                     [class.bg-gnome-surface]="selectedFile()?.id === doc.id"
-                    class="flex flex-col items-center p-4 rounded-2xl hover:bg-gnome-surface/50 transition-all cursor-pointer group"
+                    class="flex flex-col items-center p-4 rounded-2xl hover:bg-gnome-surface/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue transition-all cursor-pointer group"
                   >
                     <div class="w-16 h-16 flex items-center justify-center mb-3">
                       <i
@@ -232,7 +237,9 @@
                 <i class="fas fa-folder-open text-5xl mb-4 text-gnome-text-secondary"></i>
                 <p class="text-sm text-gnome-text">{{ lang.t().documents.noDocsFound }}</p>
                 <button
+                  type="button"
                   (click)="goToFiles()"
+                  [attr.aria-label]="lang.t().common.openFiles"
                   class="mt-4 cursor-pointer text-gnome-blue font-bold text-xs hover:underline"
                 >
                   {{ lang.t().common.openFiles }}
@@ -245,8 +252,10 @@
             class="h-20 bg-gnome-surface border-t border-gnome-border flex items-center justify-end px-8 shrink-0"
           >
             <button
+              type="button"
               [disabled]="!selectedFile()"
               (click)="openSelectedDocument()"
+              [attr.aria-label]="lang.t().documents.openButton"
               [class.opacity-50]="!selectedFile()"
               class="bg-gnome-blue cursor-pointer hover:bg-gnome-blue-dark text-white text-xs font-bold py-3 px-10 rounded-full shadow-lg transition-all active:scale-95 disabled:cursor-not-allowed"
             >
@@ -265,7 +274,9 @@
             {{ lang.t().documents.errorDescription }}
           </p>
           <button
+            type="button"
             (click)="closeDocumentView()"
+            [attr.aria-label]="lang.t().imageViewer.backToList"
             class="text-gnome-blue cursor-pointer mt-6 text-xs font-bold hover:underline"
           >
             {{ lang.t().imageViewer.backToList }}

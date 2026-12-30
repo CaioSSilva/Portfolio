@@ -28,6 +28,16 @@
     --color-gnome-text-secondary: #9a9996;
     --color-gnome-border: #3a3a3a;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  [role='button']:focus-visible,
+  [role='menuitem']:focus-visible,
+  [role='option']:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-gnome-blue);
+    outline-offset: 2px;
+  }
 }
 
 @theme {

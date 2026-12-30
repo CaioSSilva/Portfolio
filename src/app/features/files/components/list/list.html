@@ -8,9 +8,14 @@
 
   @for (file of files(); track file.id) {
     <div
+      tabindex="0"
+      role="button"
+      [attr.aria-label]="file.name"
       (click)="onItemClick($event, file)"
       (dblclick)="onNavigate.emit(file)"
-      class="flex items-center px-4 py-1.5 text-[13px] border-b border-gnome-border/10 cursor-default transition-colors cursor-pointer"
+      (keydown.enter)="onNavigate.emit(file)"
+      (keydown.space)="$event.preventDefault(); onItemClick($event, file)"
+      class="flex items-center px-4 py-1.5 text-[13px] border-b border-gnome-border/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue transition-colors cursor-pointer"
       [class.bg-gnome-blue]="selectedId() === file.id"
       [class.text-white]="selectedId() === file.id"
       [class.hover:bg-gnome-blue/10]="selectedId() !== file.id"

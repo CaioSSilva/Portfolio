@@ -20,6 +20,7 @@ import { ScreenService } from './core/services/screen';
 import { InputCapabilityService } from './core/services/input-capability';
 import { Apps } from './core/services/apps';
 import { SystemTips } from './core/services/system-tips';
+import { ShortcutService } from './core/services/shortcut';
 import { AppsGrid } from './layout/apps-grid/apps-grid';
 import { Dock } from './layout/dock/dock';
 import { WindowSwitcher } from './layout/window-switcher/window-switcher';
@@ -57,6 +58,7 @@ export class App {
   private readonly destroyRef = inject(DestroyRef);
   private readonly sound = inject(Sound);
   private readonly tipsService = inject(SystemTips);
+  private readonly shortcutService = inject(ShortcutService);
   readonly apps = inject(Apps);
   readonly processManager = inject(ProcessManager);
   readonly settingsService = inject(Settings);
@@ -73,6 +75,7 @@ export class App {
   private readonly videoPlayer = viewChild<ElementRef<HTMLVideoElement>>('bgVideo');
 
   constructor() {
+    effect(() => this.shortcutService.enabled.set(this.systemReady() && !this.isShuttingDown()));
     effect(() => this.handleSystemReady());
     effect(() => this.handleWallpaperVideo());
   }

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Window } from './window';
 import { WindowService, TOP_BAR_HEIGHT } from '../../../core/services/window';
 import { LanguageService } from '../../../core/services/language';
+import { ShortcutService } from '../../../core/services/shortcut';
 import { Process } from '../../../core/models/process';
 import { Component, NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { Base } from '../../../core/models/base';
@@ -53,13 +54,18 @@ describe('Window', () => {
   let component: Window;
   let fixture: ComponentFixture<Window>;
   let windowServiceMock: ReturnType<typeof makeWindowServiceMock>;
+  let shortcutServiceMock: { registerWindowHandler: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     windowServiceMock = makeWindowServiceMock();
+    shortcutServiceMock = { registerWindowHandler: vi.fn().mockReturnValue(vi.fn()) };
 
     await TestBed.configureTestingModule({
       imports: [Window],
-      providers: [LanguageService],
+      providers: [
+        LanguageService,
+        { provide: ShortcutService, useValue: shortcutServiceMock },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     })
       .overrideComponent(Window, {
@@ -96,9 +102,16 @@ describe('Window', () => {
     expect(windowServiceMock.focus).toHaveBeenCalled();
   });
 
-  it('forwards keyboard shortcuts to WindowService', () => {
+  it('registers keyboard shortcut handler with ShortcutService', () => {
+    expect(shortcutServiceMock.registerWindowHandler).toHaveBeenCalledWith(
+      'p1',
+      expect.any(Function),
+    );
+    const registeredHandler = shortcutServiceMock.registerWindowHandler.mock.calls[0][1] as (
+      event: KeyboardEvent,
+    ) => boolean;
     const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true });
-    component.onWindowKeydown(event);
+    registeredHandler(event);
     expect(windowServiceMock.handleWindowShortcut).toHaveBeenCalledWith(event);
   });
 });

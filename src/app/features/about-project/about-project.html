@@ -48,15 +48,17 @@
     class="w-full max-w-6xl grid grid-cols-1 @min-[500px]:grid-cols-2 @min-[800px]:grid-cols-3 gap-4 animate-in slide-in-from-bottom-4 duration-700 delay-300 pb-6"
   >
     @for (app of aboutApps(); track app.config.id) {
-      <div
+      <button
+        type="button"
         (click)="handleOpenApp(app.config)"
-        class="group cursor-pointer flex items-center gap-4 bg-gnome-surface border border-gnome-border p-5 rounded-2xl hover:bg-gnome-header hover:border-gnome-blue/30 transition-all active:scale-[0.98]"
+        [attr.aria-label]="app.info.name"
+        class="group cursor-pointer flex items-center gap-4 bg-gnome-surface border border-gnome-border p-5 rounded-2xl hover:bg-gnome-header hover:border-gnome-blue/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue transition-all active:scale-[0.98] text-left"
       >
         <div
           [style.background-color]="app.config.color"
           class="w-12 h-12 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
         >
-          <i [class]="app.config.icon + ' text-xl'"></i>
+          <i [class]="app.config.icon + ' text-xl'" aria-hidden="true"></i>
         </div>
         <div class="text-left">
           <h4 class="font-bold text-sm text-gnome-text">
@@ -66,7 +68,7 @@
             {{ app.info.desc }}
           </p>
         </div>
-      </div>
+      </button>
     }
   </div>
 
@@ -96,12 +98,13 @@
         <button
           type="button"
           (click)="openReadme()"
-          class="group w-full cursor-pointer flex items-center gap-4 bg-gnome-surface border border-gnome-border p-5 rounded-2xl hover:bg-gnome-header hover:border-gnome-blue/30 transition-all active:scale-[0.98]"
+          [attr.aria-label]="readmeName()"
+          class="group w-full cursor-pointer flex items-center gap-4 bg-gnome-surface border border-gnome-border p-5 rounded-2xl hover:bg-gnome-header hover:border-gnome-blue/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue transition-all active:scale-[0.98]"
         >
           <div
             class="w-12 h-12 text-white rounded-2xl flex bg-gnome-blue items-center justify-center shrink-0 shadow-sm"
           >
-            <i class="fas fa-book"></i>
+            <i class="fas fa-book" aria-hidden="true"></i>
           </div>
           <span class="font-bold text-sm text-gnome-text">
             {{ readmeName() }}
@@ -110,28 +113,31 @@
 
         <p class="text-center p-2 font-bold">{{ lang.t().common.or }}</p>
 
-        <div
+        <button
+          type="button"
+          aria-label="Portfolio-main.zip"
           (click)="
             fileSystem.downloadFile(
               'https://github.com/CaioSSilva/Portfolio/archive/refs/heads/main.zip',
               `Portfolio-main.zip`
             )
           "
-          class="group w-full cursor-pointer flex items-center gap-4 bg-gnome-surface border border-gnome-border p-5 rounded-2xl hover:bg-gnome-header hover:border-gnome-blue/30 transition-all active:scale-[0.98]"
+          class="group w-full cursor-pointer flex items-center gap-4 bg-gnome-surface border border-gnome-border p-5 rounded-2xl hover:bg-gnome-header hover:border-gnome-blue/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue transition-all active:scale-[0.98]"
         >
           <div
             class="w-12 h-12 text-white rounded-2xl flex bg-purple-500 items-center justify-center shrink-0 shadow-sm"
           >
-            <i class="fas fa-file-zipper"></i>
+            <i class="fas fa-file-zipper" aria-hidden="true"></i>
           </div>
-          <h4 class="font-bold text-sm text-gnome-text">Portfolio-main.zip</h4>
-        </div>
+          <span class="font-bold text-sm text-gnome-text">Portfolio-main.zip</span>
+        </button>
         <p class="text-center p-2 font-bold">{{ lang.t().common.or }}</p>
 
         <button
           type="button"
           (click)="openResume()"
-          class="group w-full cursor-pointer flex items-center gap-4 bg-gnome-surface border border-gnome-border p-5 rounded-2xl hover:bg-gnome-header hover:border-gnome-blue/30 transition-all active:scale-[0.98]"
+          [attr.aria-label]="'Caio Souza Silva - ' + resumeName()"
+          class="group w-full cursor-pointer flex items-center gap-4 bg-gnome-surface border border-gnome-border p-5 rounded-2xl hover:bg-gnome-header hover:border-gnome-blue/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue transition-all active:scale-[0.98]"
         >
           <div
             class="w-12 h-12 text-white rounded-2xl flex bg-red-400 items-center justify-center shrink-0 shadow-sm"

@@ -1,5 +1,8 @@
 @if (appsService.isAppsGridOpen()) {
   <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Applications"
     (click)="onBackdropClick()"
     class="fixed inset-0 z-[9600] bg-gnome-bg/80 backdrop-blur-[40px] flex flex-col items-center pt-[6vh] sm:pt-[8vh] animate-in fade-in duration-150"
   >
@@ -15,6 +18,7 @@
         <input
           type="text"
           [placeholder]="lang.t().common.search"
+          [attr.aria-label]="lang.t().common.search"
           class="block w-full pl-10 pr-10 py-2.5 bg-gnome-surface/80 border border-gnome-border rounded-full text-sm text-gnome-text placeholder:text-gnome-text-secondary/60 outline-none focus:ring-2 focus:ring-gnome-blue/40 focus:border-gnome-blue/40 shadow-lg transition-all duration-200"
           [value]="appsService.searchQuery()"
           (input)="onSearch($event)"
@@ -22,9 +26,10 @@
         />
         @if (appsService.searchQuery()) {
           <button
+            type="button"
             (click)="appsService.searchQuery.set(''); $event.stopPropagation()"
             aria-label="Clear search"
-            class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer text-gnome-text-secondary hover:text-gnome-text transition-colors"
+            class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer text-gnome-text-secondary hover:text-gnome-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue focus-visible:rounded-full transition-colors"
           >
             <i class="fas fa-times-circle text-sm" aria-hidden="true"></i>
           </button>
@@ -35,6 +40,7 @@
       >
         @for (app of appsService.appSearchResult(); track app.id) {
           <button
+            type="button"
             [attr.draggable]="!screen.isMobile() && !inputCapability.isTouchActive()"
             (dragstart)="onDragStart($event, app)"
             (contextmenu)="appsService.onRightClickApp($event, app.id)"
@@ -44,7 +50,7 @@
             (touchend)="onAppTouchEnd($event, app)"
             [attr.aria-label]="getAppLabel(app.id, app.title)"
             [attr.data-context-menu-app-id]="app.id"
-            class="group relative flex cursor-pointer flex-col items-center gap-2 sm:gap-3 outline-none transition-all touch-manipulation"
+            class="group relative flex cursor-pointer flex-col items-center gap-2 sm:gap-3 outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue focus-visible:rounded-2xl transition-all touch-manipulation"
           >
             <div
               class="relative w-[52px] h-[52px] sm:w-[60px] sm:h-[60px] flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-active:scale-95"

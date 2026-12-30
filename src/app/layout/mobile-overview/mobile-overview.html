@@ -1,5 +1,8 @@
 @if (nav.isOverviewOpen()) {
   <div
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="lang.t().mobileNav.recentApps"
     class="fixed inset-0 z-[9600] bg-gnome-bg/90 backdrop-blur-xl flex flex-col justify-between py-18 select-none transition-opacity duration-100 ease-out"
     [class.overview-enter]="settings.windowAnimationsEnabled()"
     [class.opacity-0]="isClosing() && settings.windowAnimationsEnabled()"
@@ -10,8 +13,10 @@
     <div class="flex items-center justify-end px-4 min-h-[32px]" (click)="$event.stopPropagation()">
       @if (processes().length > 0) {
         <button
+          type="button"
           (click)="closeAll()"
-          class="px-3 py-1.5 rounded-full bg-gnome-text/10 hover:bg-red-500/20 text-gnome-text hover:text-red-400 text-xs font-semibold transition-colors active:scale-95 cursor-pointer border border-gnome-text/10 touch-manipulation"
+          [attr.aria-label]="lang.t().common.clearAll"
+          class="px-3 py-1.5 rounded-full bg-gnome-text/10 hover:bg-red-500/20 text-gnome-text hover:text-red-400 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue transition-colors active:scale-95 cursor-pointer border border-gnome-text/10 touch-manipulation"
         >
           <i class="fas fa-trash-alt mr-1.5 text-[10px]"></i>
           {{ lang.t().common.clearAll }}
@@ -37,7 +42,12 @@
       >
         @for (proc of processes(); track proc.id) {
           <div
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="getAppLabel(proc.appId, proc.title)"
             (click)="onCardClick($event, proc)"
+            (keydown.enter)="onCardClick($event, proc)"
+            (keydown.space)="$event.preventDefault(); onCardClick($event, proc)"
             (touchstart)="onCardTouchStart($event, proc)"
             (touchmove)="onCardTouchMove($event, proc)"
             (touchend)="onCardTouchEnd($event, proc)"
@@ -56,7 +66,7 @@
                         ? 'none'
                         : 'transform 100ms cubic-bezier(0.16, 1, 0.3, 1), opacity 100ms ease'
             "
-            class="snap-center shrink-0 w-[65vw] max-w-[320px] h-[45vh] max-h-[460px] bg-gnome-surface border border-gnome-text/15 rounded-3xl shadow-2xl overflow-hidden flex flex-col cursor-pointer group relative touch-manipulation will-change-transform active:scale-[0.98]"
+            class="snap-center shrink-0 w-[65vw] max-w-[320px] h-[45vh] max-h-[460px] bg-gnome-surface border border-gnome-text/15 rounded-3xl shadow-2xl overflow-hidden flex flex-col cursor-pointer group relative touch-manipulation will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue active:scale-[0.98]"
           >
             <div
               class="h-12 bg-gnome-header px-4 flex items-center justify-between border-b border-gnome-border/40 shrink-0"

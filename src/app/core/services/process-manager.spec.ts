@@ -330,4 +330,19 @@ describe('ProcessManager', () => {
     const indices = service.processes().map((p) => p.cascadeIndex);
     expect(indices).toEqual([0, 1]);
   });
+
+  it('toggleShowDesktop minimizes all visible windows and restores only those on second toggle', () => {
+    service.open(mockApp);
+    service.open(musicApp);
+    const firstId = service.processes()[0].id;
+    const secondId = service.processes()[1].id;
+    service.toggleMinimize(firstId);
+
+    service.toggleShowDesktop();
+    expect(service.processes().every((proc) => proc.isMinimized)).toBe(true);
+
+    service.toggleShowDesktop();
+    expect(service.processes().find((proc) => proc.id === firstId)?.isMinimized).toBe(true);
+    expect(service.processes().find((proc) => proc.id === secondId)?.isMinimized).toBe(false);
+  });
 });

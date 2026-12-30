@@ -1,5 +1,8 @@
 @if (isVisible()) {
   <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Window Switcher"
     class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/20"
     (click)="isVisible.set(false)"
   >
@@ -7,9 +10,11 @@
       class="flex gap-2 p-4 bg-gnome-bg/80 backdrop-blur-xl border border-gnome-border rounded-[28px] shadow-2xl animate-in"
       (click)="$event.stopPropagation()"
     >
-      <div class="flex gap-2">
+      <div class="flex gap-2" role="listbox" aria-label="Open windows">
         @for (proc of processes(); track proc.id; let i = $index) {
           <div
+            role="option"
+            [attr.aria-selected]="i === selectedIndex()"
             (mouseenter)="selectedIndex.set(i)"
             (click)="selectAndFocus(i)"
             class="flex flex-col items-center gap-3 p-4 rounded-2xl transition-all duration-150 w-28 text-center cursor-pointer"

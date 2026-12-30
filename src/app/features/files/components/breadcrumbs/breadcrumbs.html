@@ -4,8 +4,10 @@
   <div class="flex items-center whitespace-nowrap px-1 overflow-x-auto custom-scrollbar w-full">
     @for (crumb of items(); track crumb.id) {
       <button
+        type="button"
         (click)="onJump.emit($index)"
-        class="flex-none px-2 py-0.5 cursor-pointer rounded flex items-center gap-1.5 text-[12.5px] outline-none hover:bg-black/10"
+        [attr.aria-label]="crumb.name"
+        class="flex-none px-2 py-0.5 cursor-pointer rounded flex items-center gap-1.5 text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue hover:bg-black/10"
         [class.font-semibold]="$last"
         [class.text-gnome-text-secondary]="!$last"
       >

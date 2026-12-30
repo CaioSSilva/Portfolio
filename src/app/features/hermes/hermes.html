@@ -61,7 +61,10 @@
   <div class="relative w-full max-w-2xl mx-auto shrink-0">
     <div class="relative mb-2">
       <button
+        type="button"
         (click)="toggleModelPicker()"
+        [attr.aria-label]="settings.geminiModel()"
+        [attr.aria-expanded]="modelPickerOpen()"
         class="flex items-center gap-1.5 text-[11px] text-gnome-text-secondary hover:text-gnome-text transition-colors cursor-pointer px-1"
       >
         <i class="fas fa-microchip text-[10px] text-[#00916E]"></i>
@@ -96,7 +99,9 @@
               <div class="flex flex-col gap-2 px-3 py-3">
                 <p class="text-xs text-gnome-red">{{ lang.t().settings.hermes.errorModels }}</p>
                 <button
+                  type="button"
                   (click)="loadModels()"
+                  [attr.aria-label]="lang.t().settings.hermes.retryModels"
                   class="self-start text-xs font-bold text-gnome-blue hover:underline cursor-pointer"
                 >
                   {{ lang.t().settings.hermes.retryModels }}
@@ -105,7 +110,9 @@
             } @else {
               @for (model of geminiModels(); track model.name) {
                 <button
+                  type="button"
                   (click)="settings.setGeminiModel(model.name); modelPickerOpen.set(false)"
+                  [attr.aria-label]="model.displayName"
                   class="w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors cursor-pointer"
                   [class.bg-[#00916E]/10]="settings.geminiModel() === model.name"
                   [class.hover:bg-gnome-header]="settings.geminiModel() !== model.name"
@@ -160,7 +167,13 @@
         title="Attach image"
       >
         <i class="fas fa-image text-lg @sm:text-xl" [class.text-[#00916E]]="selectedFile()"></i>
-        <input type="file" class="hidden" (change)="onFileSelected($event)" accept="image/*" />
+        <input
+          type="file"
+          class="hidden"
+          aria-label="Attach image"
+          (change)="onFileSelected($event)"
+          accept="image/*"
+        />
       </label>
 
       <input
@@ -168,6 +181,7 @@
         [(ngModel)]="userInput"
         (keyup.enter)="handleSendMessage()"
         [placeholder]="lang.t().hermes.ask"
+        [attr.aria-label]="lang.t().hermes.ask"
         class="w-full p-3 @sm:p-4 pl-11 @sm:pl-12 pr-11 @sm:pr-12 rounded-2xl border outline-none text-sm @sm:text-base transition-all duration-300 bg-gnome-surface border-gnome-border text-gnome-text focus:border-[#00916E] focus:ring-4 focus:ring-[#00916E]/15 shadow-lg"
       />
 

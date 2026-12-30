@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ProcessManager } from '../../../core/services/process-manager';
 import { LanguageService } from '../../../core/services/language';
+import { ShortcutService } from '../../../core/services/shortcut';
 
 @Component({
   selector: 'app-snap-pair-picker',
@@ -9,13 +10,7 @@ import { LanguageService } from '../../../core/services/language';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SnapPairPicker {
+  private readonly shortcutService = inject(ShortcutService);
   readonly processManager = inject(ProcessManager);
   readonly lang = inject(LanguageService);
-
-  @HostListener('window:keydown.escape')
-  dismissOnEscape(): void {
-    if (this.processManager.snapPairRequest()) {
-      this.processManager.dismissSnapPairing();
-    }
-  }
 }

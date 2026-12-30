@@ -54,6 +54,7 @@ export class ProcessManager {
   });
 
   private globalCascadeIndex = 0;
+  private minimizedByShowDesktopIds = new Set<string>();
   private readonly windowSnapHandlers = new Map<
     string,
     {
@@ -248,6 +249,37 @@ export class ProcessManager {
     this.processes.update((current) =>
       current.map((proc) => (proc.isMinimized ? proc : { ...proc, isMinimized: true })),
     );
+  }
+
+  toggleShowDesktop(): void {
+    const current = this.processes();
+    if (current.length === 0) return;
+
+    const visible = current.filter((proc) => !proc.isMinimized);
+    if (visible.length > 0) {
+      this.dismissSnapPairing();
+      this.minimizedByShowDesktopIds = new Set(visible.map((proc) => proc.id));
+      this.minimizeAllVisible();
+      return;
+    }
+
+    this.restoreMinimizedWindows(current);
+  }
+
+  private restoreMinimizedWindows(current: Process[]): void {
+    const idsToRestore = this.minimizedByShowDesktopIds;
+    const hasMatchingSaved = current.some((proc) => idsToRestore.has(proc.id));
+    for (const proc of current) {
+      if (!hasMatchingSaved || idsToRestore.has(proc.id)) {
+        this.prepareWindowRestore(proc.id);
+      }
+    }
+    this.processes.update((list) =>
+      list.map((proc) =>
+        !hasMatchingSaved || idsToRestore.has(proc.id) ? { ...proc, isMinimized: false } : proc,
+      ),
+    );
+    this.minimizedByShowDesktopIds.clear();
   }
 
   updateTopOverlap(isOverlapping: boolean): void {

@@ -26,6 +26,7 @@
         @for (process of processManager.snapPairCandidates(); track process.id) {
           <button
             type="button"
+            [attr.aria-label]="process.title"
             (click)="processManager.chooseSnapPairCandidate(process.id)"
             class="flex min-h-24 items-center gap-3 rounded-2xl border border-gnome-border bg-gnome-surface p-4 text-left shadow-sm transition hover:border-gnome-blue hover:bg-gnome-header focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue active:scale-[0.98] cursor-pointer"
           >
@@ -48,6 +49,7 @@
 
       <button
         type="button"
+        [attr.aria-label]="lang.t().settings.desktop.snapPairPickerCancel"
         (click)="processManager.dismissSnapPairing()"
         class="rounded-lg px-4 py-2 text-sm font-medium text-gnome-text-secondary transition hover:bg-gnome-header hover:text-gnome-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gnome-blue cursor-pointer"
       >
